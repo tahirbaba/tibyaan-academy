@@ -248,9 +248,9 @@ export default function SignupPage() {
                 id="password"
                 name="password"
                 type="password"
-                placeholder={t("passwordPlaceholder")}
+                placeholder={t("newPasswordPlaceholder")}
                 required
-                minLength={6}
+                minLength={8}
                 className="h-12"
               />
             </div>
