@@ -23,7 +23,47 @@ const securityHeaders = [
   // checker could never record (verified on the live site, Dec 2026).
   // Same-origin only; embedded third-party frames still get no microphone.
   { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+  // Report-Only: the browser enforces nothing, it only reports what this
+  // policy WOULD block. Watch the reports (Sentry, or the browser console)
+  // for a few weeks, add any legitimate origin that shows up, and only then
+  // rename the header to Content-Security-Policy. Switching straight to an
+  // enforced policy risks blanking captcha, payments or analytics silently.
+  { key: "Content-Security-Policy-Report-Only", value: buildCsp() },
 ];
+
+/** Sentry's CSP report endpoint, derived from the public DSN when present. */
+function cspReportUri(): string | null {
+  const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+  if (!dsn) return null;
+  try {
+    const u = new URL(dsn);
+    const projectId = u.pathname.replace(/\//g, "");
+    return `${u.protocol}//${u.host}/api/${projectId}/security/?sentry_key=${u.username}`;
+  } catch {
+    return null;
+  }
+}
+
+function buildCsp(): string {
+  const directives = [
+    "default-src 'self'",
+    // 'unsafe-inline' is needed until Next's inline bootstrap scripts carry nonces.
+    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://va.vercel-scripts.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob: https:",
+    "connect-src 'self' https: wss:",
+    "frame-src 'self' https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com https://checkout.stripe.com",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'self'",
+  ];
+  const report = cspReportUri();
+  if (report) directives.push(`report-uri ${report}`);
+  return directives.join("; ");
+}
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
