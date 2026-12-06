@@ -11,7 +11,7 @@ import { FloatingWhatsApp } from "@/components/shared/floating-whatsapp";
 import { ExitIntentPopup } from "@/components/shared/exit-intent-popup";
 import { WhatsAppClickTracker } from "@/components/shared/whatsapp-click-tracker";
 
-import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
+import { localeMetadataAlternates, absoluteUrl, openGraphBase, shareLocale } from "@/lib/site-config";
 import { getPricingOrNull } from "@/lib/pricing-server";
 import { feeSentence } from "@/lib/pricing";
 
@@ -74,14 +74,24 @@ export async function generateMetadata({
       : base.description,
   };
 
+  // Link previews: English for Urdu pages (see shareLocale).
+  const shareLang = shareLocale(locale);
+  const shareBase = localeMetadata[shareLang] || localeMetadata.en;
+  const share = {
+    title: shareBase.title,
+    description: pricing
+      ? `${shareBase.description} ${feeSentence(shareLang, pricing)}`
+      : shareBase.description,
+  };
+
   return {
     title: meta.title,
     description: meta.description,
     alternates: localeMetadataAlternates(locale),
     openGraph: {
       ...openGraphBase(locale),
-      title: meta.title,
-      description: meta.description,
+      title: share.title,
+      description: share.description,
       url: absoluteUrl(locale),
       locale: locale,
       alternateLocale: routing.locales.filter((l) => l !== locale),
