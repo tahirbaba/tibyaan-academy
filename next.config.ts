@@ -73,6 +73,24 @@ const nextConfig: NextConfig = {
       // rendered only teacher uploads and was linked from nowhere, so students
       // never saw them; /student/class-recordings now shows both sources.
       // Redirected rather than dropped so any existing link keeps working.
+      // Addresses people guess or older links use. Each points at the page
+      // that exists, instead of a 404 (Search Console listed 72 not-found).
+      ...[
+        ["/:locale(ur|ar|en|fr|id)/home", "/:locale"],
+        ["/:locale(ur|ar|en|fr|id)/nazra", "/:locale/courses/nazra-quran"],
+        ["/:locale(ur|ar|en|fr|id)/hifz", "/:locale/courses/hifz-quran"],
+        ["/:locale(ur|ar|en|fr|id)/arabic", "/:locale/courses/arabic-language"],
+        ["/:locale(ur|ar|en|fr|id)/aalim", "/:locale/courses/aalim-course"],
+        ["/:locale(ur|ar|en|fr|id)/course/:slug", "/:locale/courses/:slug"],
+        ["/:locale(ur|ar|en|fr|id)/group-class", "/:locale/group-classes"],
+        ["/:locale(ur|ar|en|fr|id)/privacy-policy", "/:locale/privacy"],
+        ["/:locale(ur|ar|en|fr|id)/terms-of-service", "/:locale/terms"],
+        ["/:locale(ur|ar|en|fr|id)/register", "/:locale/signup"],
+        ["/:locale(ur|ar|en|fr|id)/sign-up", "/:locale/signup"],
+        ["/:locale(ur|ar|en|fr|id)/signin", "/:locale/login"],
+        ["/:locale(ur|ar|en|fr|id)/sign-in", "/:locale/login"],
+        ["/index.html", "/"],
+      ].map(([source, destination]) => ({ source, destination, permanent: true })),
       {
         source: "/:locale/student/recordings",
         destination: "/:locale/student/class-recordings",

@@ -121,5 +121,11 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/(ur|ar|en|fr|id)/:path*"],
+  // Every page path, with or without a locale. It used to match only "/" and
+  // locale-prefixed paths, so a link without a locale — /courses, /pricing,
+  // /login, the kind people type or old sites link to — was a 404 instead of
+  // being sent to the visitor's language (Search Console: 72 pages "Not
+  // found"). Excluded: API routes, Next internals, and anything with a file
+  // extension (sitemap.xml, robots.txt, feed.xml, images).
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };
