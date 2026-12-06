@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { notifyAdminNewSignup } from "@/lib/utils/notify-admin";
+import { selfServiceRole } from "@/lib/auth/signup-role";
 
 async function uploadAvatar(userId: string, file: File): Promise<string | null> {
   try {
@@ -35,7 +36,8 @@ export async function signupWithEmail(formData: FormData) {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
   const fullName = formData.get("fullName") as string;
-  const role = formData.get("role") as string;
+  // Never "admin", whatever the form says — see selfServiceRole.
+  const role = selfServiceRole(formData.get("role"));
   const language = formData.get("language") as string;
   const locale = formData.get("locale") as string;
   const parentWhatsapp = (formData.get("parentWhatsapp") as string) || null;
@@ -47,7 +49,7 @@ export async function signupWithEmail(formData: FormData) {
     options: {
       data: {
         full_name: fullName,
-        role: role || "student",
+        role,
         preferred_language: language || "ur",
         needs_onboarding: true,
         parent_whatsapp: parentWhatsapp || null,
@@ -71,7 +73,7 @@ export async function signupWithEmail(formData: FormData) {
       await admin.auth.admin.updateUserById(data.user.id, {
         user_metadata: {
           full_name: fullName,
-          role: role || "student",
+          role,
           preferred_language: language || "ur",
           needs_onboarding: true,
           parent_whatsapp: parentWhatsapp || null,
@@ -95,7 +97,7 @@ export async function signupWithEmail(formData: FormData) {
   notifyAdminNewSignup({
     email,
     fullName,
-    role: role || "student",
+    role,
   }).catch(() => {});
 
   // If email confirmation is required, user won't have a session yet

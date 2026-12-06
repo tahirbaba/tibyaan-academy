@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireDbAdmin } from "@/lib/db-role";
 import { getDb } from "@/lib/db";
 import { adminSettings } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -10,11 +10,8 @@ const SYSTEM_PROMPT_KEY = "ai_ustaz_system_prompt";
 
 export async function GET() {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user || user.user_metadata?.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+    const auth = await requireDbAdmin();
+    if (!auth.ok) return auth.response;
 
     const db = getDb();
     const [setting] = await db
@@ -33,11 +30,9 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user || user.user_metadata?.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+    const auth = await requireDbAdmin();
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
 
     const body = await request.json();
     const db = getDb();

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { sql } from "drizzle-orm";
-import { requireAdmin } from "@/lib/api-auth";
+import { requireDbAdmin as requireAdmin } from "@/lib/db-role";
 
 export async function PATCH(
   req: NextRequest,

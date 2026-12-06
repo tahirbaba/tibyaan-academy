@@ -7,9 +7,9 @@ import { requireUser } from "@/lib/api-auth";
 /**
  * Role guards that read the role from the `users` table.
  *
- * `requireAdmin` in api-auth.ts trusts `user_metadata.role`, which a signed-in
- * user can rewrite for themselves with `supabase.auth.updateUser`. Anything
- * that moves money or sets prices is guarded by the database role instead.
+ * Every role check in an API route goes through here. `user_metadata.role` is
+ * rewritable by the signed-in user (`supabase.auth.updateUser`), so it is only
+ * a hint for redirects in src/proxy.ts and never decides access to data.
  */
 type DbGuard =
   | { ok: true; user: { id: string; email?: string; role: string } }

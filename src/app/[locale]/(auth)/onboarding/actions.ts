@@ -10,6 +10,7 @@ import {
   teacherProfiles,
 } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { selfServiceRole } from "@/lib/auth/signup-role";
 
 export async function completeOnboarding(formData: {
   age: number;
@@ -44,9 +45,8 @@ export async function completeOnboarding(formData: {
         email: user.email!,
         fullName:
           user.user_metadata?.full_name || user.email!.split("@")[0],
-        role:
-          (user.user_metadata?.role as "student" | "teacher" | "admin") ||
-          "student",
+        // user_metadata is writable by the user; never "admin" from here.
+        role: selfServiceRole(user.user_metadata?.role),
         preferredLanguage:
           (user.user_metadata?.preferred_language as
             | "ur"

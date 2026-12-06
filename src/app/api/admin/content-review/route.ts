@@ -4,24 +4,18 @@ import { getDarsBySlug } from "@/lib/db/dars-queries";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { blogPosts, dailyDars } from "@/lib/db/schema";
-import { createClient } from "@/lib/supabase/server";
+import { requireDbAdmin } from "@/lib/db-role";
 import { REVIEW_QUEUE_STATUSES } from "@/lib/content/publication";
 import { renderPostContent } from "@/lib/markdown";
 import { generateAndStorePoster, type PosterResult } from "@/lib/og/store-poster";
 
 type PostType = "dars" | "blog";
 
+/** Admin check against the role in the users table, not user_metadata. */
 async function requireAdmin() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
-  if (user.user_metadata?.role !== "admin") {
-    return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
-  }
-  return { user };
+  const auth = await requireDbAdmin();
+  if (!auth.ok) return { error: auth.response };
+  return { user: auth.user };
 }
 
 /** GET — the pending queue, newest first, plus a count for the badge. */
