@@ -265,8 +265,11 @@ export default function SignupPage() {
             <div className="space-y-2">
               <Label>{t("selectLanguage")}</Label>
               <Select name="language" defaultValue={locale}>
-                <SelectTrigger className="h-12">
-                  <SelectValue />
+                <SelectTrigger className="h-12 w-full">
+                  {/* Show the language's name, not its code ("English", not "en"). */}
+                  <SelectValue>
+                    {(value: string) => languages.find((l) => l.value === value)?.label ?? value}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {languages.map((lang) => (
@@ -286,8 +289,10 @@ export default function SignupPage() {
                 defaultValue="student"
                 onValueChange={(val) => setSelectedRole(val ?? "student")}
               >
-                <SelectTrigger className="h-12">
-                  <SelectValue />
+                <SelectTrigger className="h-12 w-full">
+                  <SelectValue>
+                    {(value: string) => (value === "teacher" ? t("roleTeacher") : t("roleStudent"))}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="student">{t("roleStudent")}</SelectItem>
