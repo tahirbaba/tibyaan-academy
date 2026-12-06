@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 /**
@@ -10,8 +12,11 @@ import { ImageResponse } from "next/og";
  * image. For an academy that grows by parents forwarding links to each other
  * on WhatsApp, that is the single most visible gap.
  *
- * One branded card for the whole site, drawn here (no image file to keep in
- * sync, no network request). The wording is Latin-script on every locale on
+ * One branded card for the whole site: the brand and offer on the left, a
+ * real photo of an online class on the right (src/assets/og/online-class.jpg,
+ * cropped from the homepage hero video's poster) — a card with a person in
+ * it gets noticed in a WhatsApp chat far more than a pattern does. No prices
+ * on it: fees are admin-configurable and an image cannot follow them. The wording is Latin-script on every locale on
  * purpose: the renderer cannot shape Arabic or Urdu correctly (see
  * docs/dars-poster-arabic.md), and a broken ayah-style line on the academy's
  * own share card would be worse than an English one.
@@ -30,7 +35,20 @@ function star(cx: number, cy: number, outer: number, inner: number): string {
   return points.join(" ");
 }
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const photo = await readFile(join(process.cwd(), "src/assets/og/online-class.jpg"));
+  const photoSrc = `data:image/jpeg;base64,${photo.toString("base64")}`;
+  const chip = {
+    display: "flex",
+    padding: "10px 22px",
+    borderRadius: 999,
+    background: "rgba(201,168,76,0.14)",
+    border: "1.5px solid rgba(201,168,76,0.55)",
+    color: "#F1E2B0",
+    fontSize: 22,
+    marginRight: 12,
+  } as const;
+
   return new ImageResponse(
     (
       <div
@@ -38,52 +56,75 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "70px 80px",
-          background: "linear-gradient(135deg, #0F2922 0%, #1B4332 55%, #143528 100%)",
+          background: "linear-gradient(135deg, #0F2922 0%, #1B4332 60%, #143528 100%)",
           color: "#FFFFFF",
           position: "relative",
         }}
       >
-        <svg
-          width="560"
-          height="560"
-          viewBox="0 0 560 560"
-          style={{ position: "absolute", right: -90, top: 35 }}
-        >
-          <polygon points={star(280, 280, 270, 210)} fill="none" stroke="#C9A84C" strokeOpacity="0.35" strokeWidth="2" />
-          <polygon points={star(280, 280, 200, 150)} fill="none" stroke="#C9A84C" strokeOpacity="0.55" strokeWidth="2" />
-          <polygon points={star(280, 280, 120, 84)} fill="#C9A84C" fillOpacity="0.08" stroke="#C9A84C" strokeOpacity="0.9" strokeWidth="2.5" />
-        </svg>
+        {/* The photo, fading into the green on its left edge. */}
+        <img
+          src={photoSrc}
+          width={560}
+          height={630}
+          alt=""
+          style={{ position: "absolute", right: 0, top: 0, width: 560, height: 630, objectFit: "cover" }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            right: 360,
+            top: 0,
+            width: 200,
+            height: 630,
+            display: "flex",
+            background: "linear-gradient(90deg, #163A2C 0%, rgba(22,58,44,0) 100%)",
+          }}
+        />
 
         <div
           style={{
             display: "flex",
-            alignSelf: "flex-start",
-            border: "2px solid rgba(201,168,76,0.55)",
-            borderRadius: 999,
-            padding: "10px 26px",
-            fontSize: 24,
-            letterSpacing: 6,
-            color: "#E3CE8A",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            width: 720,
+            height: "100%",
+            padding: "58px 0 54px 70px",
           }}
         >
-          ONLINE ISLAMIC ACADEMY
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", maxWidth: 780 }}>
-          <div style={{ display: "flex", fontSize: 92, fontWeight: 700, lineHeight: 1.05 }}>
-            Tibyaan Academy
+          <div
+            style={{
+              display: "flex",
+              alignSelf: "flex-start",
+              border: "2px solid rgba(201,168,76,0.55)",
+              borderRadius: 999,
+              padding: "9px 24px",
+              flexShrink: 0,
+              fontSize: 22,
+              letterSpacing: 6,
+              color: "#E3CE8A",
+            }}
+          >
+            ONLINE QURAN ACADEMY
           </div>
-          <div style={{ display: "flex", marginTop: 22, fontSize: 38, color: "rgba(255,255,255,0.86)", lineHeight: 1.3 }}>
-            Quran, Hifz, Arabic & Islamic Sciences — live teachers with an AI Ustaz
-          </div>
-        </div>
 
-        <div style={{ display: "flex", alignItems: "center", fontSize: 28, color: "#E3CE8A" }}>
-          <div style={{ display: "flex", width: 64, height: 3, background: "#C9A84C", marginRight: 20 }} />
-          tibyaanacademy.com · 5-day free trial · 5 languages
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", fontSize: 74, fontWeight: 700, lineHeight: 1.02, whiteSpace: "nowrap" }}>
+              Tibyaan Academy
+            </div>
+            <div style={{ display: "flex", marginTop: 18, fontSize: 32, color: "rgba(255,255,255,0.9)", lineHeight: 1.3, maxWidth: 600 }}>
+              Live 1-on-1 Quran, Hifz & Arabic classes from home — with an AI Ustaz
+            </div>
+            <div style={{ display: "flex", alignItems: "flex-start", marginTop: 28 }}>
+              <div style={chip}>5-day free trial</div>
+              <div style={chip}>Kids & adults</div>
+              <div style={chip}>5 languages</div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", fontSize: 28, color: "#E3CE8A" }}>
+            <div style={{ display: "flex", width: 56, height: 3, background: "#C9A84C", marginRight: 18 }} />
+            tibyaanacademy.com
+          </div>
         </div>
       </div>
     ),

@@ -46,6 +46,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/admin/content-review": ["./src/assets/fonts/**"],
     "/api/admin/dars/[slug]/regenerate-poster": ["./src/assets/fonts/**"],
+    "/[locale]/opengraph-image": ["./src/assets/og/**"],
+    "/[locale]/twitter-image": ["./src/assets/og/**"],
   },
   images: {
     formats: ["image/avif", "image/webp"],
