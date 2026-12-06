@@ -11,9 +11,18 @@ export async function GET(request: NextRequest) {
   // string, which would make this an open redirect.
   const next = searchParams.get("next") === "reset-password" ? "reset-password" : null;
 
-  if (code) {
+  // A password-reset email links straight here with a one-time token_hash
+  // (see the recovery email template in Supabase), so the link in the email is
+  // on tibyaanacademy.com. A link to *.supabase.co from a tibyaanacademy.com
+  // sender is what Gmail flagged as "might be dangerous".
+  const tokenHash = searchParams.get("token_hash");
+  const otpType = searchParams.get("type") === "recovery" ? "recovery" : null;
+
+  if (code || (tokenHash && otpType)) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { error } = code
+      ? await supabase.auth.exchangeCodeForSession(code)
+      : await supabase.auth.verifyOtp({ type: otpType!, token_hash: tokenHash! });
 
     if (!error) {
       const {
