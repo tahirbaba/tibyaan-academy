@@ -5,6 +5,7 @@ import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { notifyAdminNewSignup } from "@/lib/utils/notify-admin";
 import { selfServiceRole } from "@/lib/auth/signup-role";
+import { captchaTokenFrom } from "@/lib/auth/captcha-token";
 
 async function uploadAvatar(userId: string, file: File): Promise<string | null> {
   try {
@@ -47,6 +48,7 @@ export async function signupWithEmail(formData: FormData) {
     email,
     password,
     options: {
+      captchaToken: captchaTokenFrom(formData),
       data: {
         full_name: fullName,
         role,

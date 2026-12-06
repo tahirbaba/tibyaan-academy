@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Captcha } from "@/components/auth/captcha";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,8 @@ export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A captcha token is single-use: a failed attempt re-mounts the widget.
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   async function submit(formData: FormData) {
     setLoading(true);
@@ -27,9 +30,11 @@ export default function ForgotPasswordPage() {
         setSent(true);
       } else {
         setError(result.error === "rate_limited" ? t("errRateLimited") : t("errSendFailed"));
+        setCaptchaKey((k) => k + 1);
       }
     } catch {
       setError(t("errSendFailed"));
+      setCaptchaKey((k) => k + 1);
     } finally {
       setLoading(false);
     }
@@ -53,6 +58,7 @@ export default function ForgotPasswordPage() {
           <Label htmlFor="email">{t("email")}</Label>
           <Input id="email" name="email" type="email" required autoComplete="email" className="h-12" />
         </div>
+        <Captcha key={captchaKey} locale={locale} />
         {error && (
           <p role="alert" className="text-center text-sm text-destructive">
             {error}

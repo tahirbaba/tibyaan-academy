@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { Captcha } from "@/components/auth/captcha";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Camera } from "lucide-react";
@@ -83,6 +84,8 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  // A captcha token is single-use: a failed attempt re-mounts the widget.
+  const [captchaKey, setCaptchaKey] = useState(0);
   const [selectedRole, setSelectedRole] = useState("student");
   const [countryCode, setCountryCode] = useState("+92");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -101,6 +104,7 @@ export default function SignupPage() {
     const result = await signupWithEmail(formData);
     if (result?.error) {
       setError(result.error);
+      setCaptchaKey((k) => k + 1);
       setLoading(false);
     }
   }
@@ -346,6 +350,8 @@ export default function SignupPage() {
                 {t("acceptTerms")}
               </Label>
             </div>
+
+<Captcha key={captchaKey} locale={locale} />
 
             {error && (
               <p className="text-sm text-destructive text-center">{error}</p>

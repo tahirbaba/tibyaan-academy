@@ -7,6 +7,7 @@ import { SESSION_ONLY_COOKIE } from "@/lib/supabase/remember";
 import { SITE_URL } from "@/lib/site-config";
 import { getDashboardPath } from "@/lib/auth/get-dashboard-path";
 import { getUserById } from "@/lib/db/queries";
+import { captchaTokenFrom } from "@/lib/auth/captcha-token";
 
 /**
  * Record the "Remember me" choice BEFORE the session cookies are written, so
@@ -33,6 +34,7 @@ export async function loginWithEmail(formData: FormData) {
   const { error, data } = await supabase.auth.signInWithPassword({
     email,
     password,
+    options: { captchaToken: captchaTokenFrom(formData) },
   });
 
   if (error) {
@@ -118,6 +120,7 @@ export async function requestPasswordReset(formData: FormData) {
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/api/auth/callback?locale=${locale}&next=reset-password`,
+    captchaToken: captchaTokenFrom(formData),
   });
 
   if (error) {
