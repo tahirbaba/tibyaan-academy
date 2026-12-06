@@ -25,16 +25,36 @@ export default function EnrollmentRequestsClient() {
   const [requests, setRequests] = useState<Request[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const fetch_ = () => {
     setLoading(true);
-    fetch("/api/enrollment-requests")
-      .then((r) => r.json())
-      .then((d) => setRequests(d.requests ?? []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    setReloadKey((k) => k + 1);
   };
 
-  useEffect(() => { fetch_(); }, []);
+  // A failed load says so; it used to swallow the error and show no leads.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/enrollment-requests")
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((d) => {
+        if (cancelled) return;
+        setRequests(d.requests ?? []);
+        setLoadError(null);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setLoadError(e instanceof Error ? e.message : "failed");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
   const markContacted = async (id: string) => {
     await fetch(`/api/enrollment-requests/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "contacted" }) });
@@ -42,6 +62,15 @@ export default function EnrollmentRequestsClient() {
   };
 
   if (loading) return <div className="p-8 text-muted-foreground">Loading...</div>;
+  if (loadError)
+    return (
+      <div role="alert" className="p-8 text-destructive">
+        Enrollment requests could not be loaded ({loadError}).{" "}
+        <button type="button" className="underline" onClick={fetch_}>
+          Try again
+        </button>
+      </div>
+    );
 
   const pending = requests.filter((r) => r.status === "pending");
   const contacted = requests.filter((r) => r.status !== "pending");
