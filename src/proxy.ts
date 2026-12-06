@@ -108,32 +108,13 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL(dashboardPath, request.url));
     }
 
-    // Role-based access control for admin routes
-    if (user && isUnderSection(pathWithoutLocale, "/admin")) {
-      if (role !== "admin") {
-        const redirectPath = getDashboardByRole(role, locale);
-        return NextResponse.redirect(new URL(redirectPath, request.url));
-      }
-    }
-
-    // Role-based access control for teacher routes
-    if (user && isUnderSection(pathWithoutLocale, "/teacher")) {
-      if (role !== "teacher" && role !== "admin") {
-        const redirectPath = getDashboardByRole(role, locale);
-        return NextResponse.redirect(new URL(redirectPath, request.url));
-      }
-    }
-
-    // Role-based access control for student routes
-    if (user && isUnderSection(pathWithoutLocale, "/student")) {
-      if (role !== "student" && role !== undefined) {
-        // Admin/teacher shouldn't be on student routes
-        if (role === "admin" || role === "teacher") {
-          const redirectPath = getDashboardByRole(role, locale);
-          return NextResponse.redirect(new URL(redirectPath, request.url));
-        }
-      }
-    }
+    // No role checks here. The role in user_metadata can be stale (or
+    // missing, for Google sign-ins) and it disagreed with the users table:
+    // the proxy sent people to one dashboard, that dashboard's layout (which
+    // checks the users table) sent them to the home page — "I press Login and
+    // land on the home page". The admin, teacher and student layouts check the
+    // role in the users table and send a wrong-role visitor to their own
+    // dashboard; the admin API checks it too (src/lib/db-role.ts).
   }
 
   return intlResponse;
