@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getTeacherLessons } from "@/lib/db/teacher-queries";
 import { LessonsClient } from "./lessons-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherLessonsPage({
   params,
@@ -40,7 +41,14 @@ export default async function TeacherLessonsPage({
       teacherNotes: r.lesson.teacherNotes,
     }));
   } catch (err) {
-    console.error("Failed to load lessons:", err);
+    // Alert and rethrow — never fall through to an empty list: a teacher would otherwise see no lessons recorded.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/lessons",
+      summary: "Query failed on /teacher/lessons — a teacher would otherwise see no lessons recorded.",
+      error: err,
+    });
+    throw err;
   }
 
   return <LessonsClient lessons={lessons} />;

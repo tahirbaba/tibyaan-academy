@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getTeacherStudents } from "@/lib/db/teacher-queries";
 import { StudentsClient } from "./students-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherStudentsPage({
   params,
@@ -40,7 +41,14 @@ export default async function TeacherStudentsPage({
       enrolledAt: r.enrollment?.createdAt?.toISOString() ?? "",
     }));
   } catch (err) {
-    console.error("Failed to load students:", err);
+    // Alert and rethrow — never fall through to an empty list: a teacher would otherwise see no students assigned.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/students",
+      summary: "Query failed on /teacher/students — a teacher would otherwise see no students assigned.",
+      error: err,
+    });
+    throw err;
   }
 
   return <StudentsClient students={students} />;

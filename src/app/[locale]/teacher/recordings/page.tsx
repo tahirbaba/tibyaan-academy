@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getTeacherRecordings } from "@/lib/db/teacher-queries";
 import { RecordingsClient } from "./recordings-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherRecordingsPage({
   params,
@@ -36,7 +37,14 @@ export default async function TeacherRecordingsPage({
       expiresAt: r.recording.expiresAt.toISOString(),
     }));
   } catch (err) {
-    console.error("Failed to load recordings:", err);
+    // Alert and rethrow — never fall through to an empty list: recordings would otherwise look like none were made.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/recordings",
+      summary: "Query failed on /teacher/recordings — recordings would otherwise look like none were made.",
+      error: err,
+    });
+    throw err;
   }
 
   return <RecordingsClient recordings={recordings} />;

@@ -3,6 +3,7 @@ import { getStudentEnrollments, getStudentStats, getUpcomingClasses } from "@/li
 import { DashboardClient } from "./dashboard-client";
 import { redirect } from "next/navigation";
 import { StudentGroupClassesWidget } from "@/components/cohorts/dashboard-widgets";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function DashboardPage({
   params,
@@ -29,7 +30,14 @@ export default async function DashboardPage({
       getUpcomingClasses(user.id),
     ]);
   } catch (error) {
-    console.error("Dashboard data fetch error:", error);
+    // Alert and rethrow — never fall through to an empty list: the student dashboard would otherwise render empty.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/student/dashboard",
+      summary: "Query failed on /student/dashboard — the student dashboard would otherwise render empty.",
+      error: error,
+    });
+    throw error;
   }
 
   const userName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Student";

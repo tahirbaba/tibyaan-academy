@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getTeacherMatches } from "@/lib/db/teacher-queries";
 import { MessagesClient } from "./messages-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherMessagesPage({
   params,
@@ -36,7 +37,14 @@ export default async function TeacherMessagesPage({
       createdAt: r.match.createdAt.toISOString(),
     }));
   } catch (err) {
-    console.error("Failed to load teacher matches:", err);
+    // Alert and rethrow — never fall through to an empty list: a teacher would otherwise see no conversations.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/messages",
+      summary: "Query failed on /teacher/messages — a teacher would otherwise see no conversations.",
+      error: err,
+    });
+    throw err;
   }
 
   return <MessagesClient matches={matches} currentUserId={user.id} role="teacher" />;
