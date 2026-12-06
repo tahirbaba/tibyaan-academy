@@ -40,18 +40,20 @@ function timeAgo(dateString: string): string {
 export function MyNotifications({ heading }: { heading: string }) {
   const [items, setItems] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/notifications");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setItems(Array.isArray(data.notifications) ? data.notifications : []);
+      setLoadError(false);
     } catch {
-      // A failed load is left as an empty list here, but the bell and this page
-      // both read the same endpoint — if it is truly down the user sees it
-      // everywhere, not a false "no notifications" on one screen only.
-      setItems([]);
+      // Say it failed; never show "No notifications yet." for a failed load
+      // (docs/silent-failure-sites.md). Whatever was already shown stays.
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -111,6 +113,17 @@ export function MyNotifications({ heading }: { heading: string }) {
       {loading ? (
         <div className="py-20 flex justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : loadError && items.length === 0 ? (
+        <div className="py-20 text-center">
+          <p className="text-sm text-destructive mb-3">Could not load notifications.</p>
+          <button
+            type="button"
+            onClick={() => { setLoading(true); load(); }}
+            className="text-sm font-medium text-primary underline"
+          >
+            Try again
+          </button>
         </div>
       ) : items.length === 0 ? (
         <div className="py-20 text-center">

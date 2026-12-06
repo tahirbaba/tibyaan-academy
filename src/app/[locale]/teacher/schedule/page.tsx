@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getTeacherSchedule } from "@/lib/db/teacher-queries";
 import { ScheduleClient } from "./schedule-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherSchedulePage({
   params,
@@ -38,7 +39,14 @@ export default async function TeacherSchedulePage({
       notes: r.class_.notes,
     }));
   } catch (err) {
-    console.error("Failed to load schedule:", err);
+    // Alert and rethrow — never fall through to an empty list: a teacher would otherwise see no classes scheduled.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/schedule",
+      summary: "Query failed on /teacher/schedule — a teacher would otherwise see no classes scheduled.",
+      error: err,
+    });
+    throw err;
   }
 
   return <ScheduleClient scheduleItems={scheduleItems} />;

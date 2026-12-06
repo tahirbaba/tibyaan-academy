@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getUserById } from "@/lib/db/queries";
+import { dashboardFor } from "@/lib/auth/get-dashboard-path";
 import { AdminShell } from "./admin-shell";
 
 export default async function AdminLayout({
@@ -22,8 +23,9 @@ export default async function AdminLayout({
 
   // Verify admin role
   const dbUser = await getUserById(user.id);
-  if (!dbUser || dbUser.role !== "admin") {
-    redirect(`/${locale}`);
+  if (!dbUser) redirect(`/${locale}/onboarding`);
+  if (dbUser.role !== "admin") {
+    redirect(dashboardFor(dbUser.role, locale));
   }
 
   const userName = dbUser.fullName || user.email?.split("@")[0] || "Admin";

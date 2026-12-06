@@ -21,7 +21,7 @@ import { GroupClassesSection } from "@/components/homepage/group-classes-section
 import { HomeMotion } from "@/components/homepage/primitives";
 import { getPricing } from "@/lib/pricing-server";
 
-import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
+import { localeMetadataAlternates, absoluteUrl, openGraphBase, shareLocale } from "@/lib/site-config";
 
 const homeMeta: Record<string, { title: string; description: string }> = {
   ur: {
@@ -58,6 +58,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const meta = homeMeta[locale] || homeMeta.en;
+  const share = homeMeta[shareLocale(locale)] || homeMeta.en;
 
   return {
     title: meta.title,
@@ -65,8 +66,9 @@ export async function generateMetadata({
     alternates: localeMetadataAlternates(locale),
     openGraph: {
       ...openGraphBase(locale),
-      title: meta.title,
-      description: meta.description,
+      // Link previews: English for Urdu pages (see shareLocale).
+      title: share.title,
+      description: share.description,
       url: absoluteUrl(locale),
     },
   };

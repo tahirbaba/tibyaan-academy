@@ -58,7 +58,7 @@ export function Captcha({ locale }: { locale?: string }) {
         id = t.render(ref.current, {
           sitekey: TURNSTILE_SITE_KEY,
           language: locale ?? "auto",
-          appearance: "interaction-only",
+          appearance: "always",
         });
       })
       .catch((err) => console.error("[captcha]", err));

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getUserById } from "@/lib/db/queries";
+import { dashboardFor } from "@/lib/auth/get-dashboard-path";
 import { TeacherShell } from "./teacher-shell";
 
 export default async function TeacherLayout({
@@ -22,8 +23,10 @@ export default async function TeacherLayout({
 
   // Verify teacher role
   const dbUser = await getUserById(user.id);
-  if (!dbUser || dbUser.role !== "teacher") {
-    redirect(`/${locale}`);
+  if (!dbUser) redirect(`/${locale}/onboarding`);
+  if (dbUser.role !== "teacher") {
+    // Their own dashboard, not the home page (which looked like a failed login).
+    redirect(dashboardFor(dbUser.role, locale));
   }
 
   const userName = dbUser.fullName || user.email?.split("@")[0] || "Teacher";

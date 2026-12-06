@@ -29,7 +29,8 @@
     "email": "البريد الإلكتروني",
     "emailPlaceholder": "بريدك@email.com",
     "password": "كلمة المرور",
-    "passwordPlaceholder": "6 أحرف على الأقل",
+    "passwordPlaceholder": "كلمة المرور",
+    "newPasswordPlaceholder": "8 أحرف على الأقل",
     "confirmPassword": "تأكيد كلمة المرور",
     "fullName": "الاسم الكامل",
     "fullNamePlaceholder": "اسمك الكامل",
@@ -1863,5 +1864,13 @@
     "sendNewLink": "إرسال رابط جديد",
     "doneTitle": "تم تغيير كلمة المرور",
     "doneBody": "جارٍ نقلك إلى لوحة التحكم…"
+  },
+  "passwordStrength": {
+    "label": "قوة كلمة المرور",
+    "weak": "ضعيفة",
+    "fair": "مقبولة",
+    "good": "جيدة",
+    "strong": "قوية",
+    "hint": "استخدم 12 حرفًا أو أكثر مع أرقام ورمز."
   }
 }

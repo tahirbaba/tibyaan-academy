@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { users, agentLogs } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { AgentLogsClient } from "./agent-logs-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function AdminAgentsPage({
   params,
@@ -56,7 +57,14 @@ export default async function AdminAgentsPage({
       createdAt: l.createdAt.toISOString(),
     }));
   } catch (err) {
-    console.error("Failed to load agent logs:", err);
+    // Alert and rethrow — never fall through to an empty list: agent logs would otherwise show empty, hiding whether AI jobs ran.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/admin/agents",
+      summary: "Query failed on /admin/agents — agent logs would otherwise show empty, hiding whether AI jobs ran.",
+      error: err,
+    });
+    throw err;
   }
 
   return <AgentLogsClient logs={logs} />;

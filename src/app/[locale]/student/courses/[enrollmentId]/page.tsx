@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getEnrollmentById, getEnrollmentLessons } from "@/lib/db/queries";
 import { CourseDetailClient } from "./course-detail-client";
 import { redirect, notFound } from "next/navigation";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function CourseDetailPage({
   params,
@@ -25,7 +26,14 @@ export default async function CourseDetailPage({
       lessonsData = await getEnrollmentLessons(enrollmentId);
     }
   } catch (error) {
-    console.error("Course detail fetch error:", error);
+    // Alert and rethrow — never fall through to an empty list: a student's course would otherwise 404 as if it did not exist.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/student/courses/[enrollmentId]",
+      summary: "Query failed on /student/courses/[enrollmentId] — a student's course would otherwise 404 as if it did not exist.",
+      error: error,
+    });
+    throw error;
   }
 
   if (!enrollmentData) {

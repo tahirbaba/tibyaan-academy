@@ -88,10 +88,11 @@ export function EnrollmentFormSection() {
         >
           {/* Name */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor="enq-name" className="block text-sm font-medium text-foreground mb-1">
               {t("name")} <span className="text-accent">*</span>
             </label>
             <input
+              id="enq-name"
               type="text"
               required
               value={form.name}
@@ -103,10 +104,11 @@ export function EnrollmentFormSection() {
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor="enq-email" className="block text-sm font-medium text-foreground mb-1">
               Email <span className="text-accent">*</span>
             </label>
             <input
+              id="enq-email"
               type="email"
               required
               value={form.email}
@@ -118,10 +120,11 @@ export function EnrollmentFormSection() {
 
           {/* WhatsApp */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor="enq-whatsapp" className="block text-sm font-medium text-foreground mb-1">
               {t("whatsapp")} <span className="text-accent">*</span>
             </label>
             <input
+              id="enq-whatsapp"
               type="tel"
               required
               value={form.whatsapp}
@@ -137,10 +140,11 @@ export function EnrollmentFormSection() {
           {/* Country + Course row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">
+              <label htmlFor="enq-country" className="block text-sm font-medium text-foreground mb-1">
                 {t("country")} <span className="text-accent">*</span>
               </label>
               <select
+              id="enq-country"
                 required
                 value={form.country}
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
@@ -153,10 +157,11 @@ export function EnrollmentFormSection() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">
+              <label htmlFor="enq-course" className="block text-sm font-medium text-foreground mb-1">
                 {t("course")} <span className="text-accent">*</span>
               </label>
               <select
+              id="enq-course"
                 required
                 value={form.course}
                 onChange={(e) => setForm({ ...form, course: e.target.value })}
@@ -172,10 +177,11 @@ export function EnrollmentFormSection() {
 
           {/* Plan */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor="enq-plan" className="block text-sm font-medium text-foreground mb-1">
               {t("plan")} <span className="text-accent">*</span>
             </label>
             <select
+              id="enq-plan"
               required
               value={form.plan}
               onChange={(e) => setForm({ ...form, plan: e.target.value })}
@@ -189,10 +195,11 @@ export function EnrollmentFormSection() {
 
           {/* Message */}
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1">
+            <label htmlFor="enq-message" className="block text-sm font-medium text-foreground mb-1">
               {t("message")}
             </label>
             <textarea
+              id="enq-message"
               rows={3}
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}

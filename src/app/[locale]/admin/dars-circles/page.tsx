@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { darsCircles, users } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { AdminDarsCirclesClient } from "./dars-circles-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function AdminDarsCirclesPage({
   params,
@@ -66,8 +67,15 @@ export default async function AdminDarsCirclesPage({
       maxStudents: r.maxStudents,
       currentStudents: r.currentStudents,
     }));
-  } catch {
-    // DB unavailable
+  } catch (error) {
+    // Alert and rethrow — never fall through to an empty list: dars circles would otherwise be missing from admin.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/admin/dars-circles",
+      summary: "Query failed on /admin/dars-circles — dars circles would otherwise be missing from admin.",
+      error: error,
+    });
+    throw error;
   }
 
   return <AdminDarsCirclesClient circles={circles} />;
