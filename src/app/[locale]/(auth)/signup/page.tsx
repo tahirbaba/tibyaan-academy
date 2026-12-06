@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { PasswordStrength } from "@/components/auth/password-strength";
 import { Captcha } from "@/components/auth/captcha";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
@@ -84,6 +85,7 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [password, setPassword] = useState("");
   // A captcha token is single-use: a failed attempt re-mounts the widget.
   const [captchaKey, setCaptchaKey] = useState(0);
   const [selectedRole, setSelectedRole] = useState("student");
@@ -251,8 +253,12 @@ export default function SignupPage() {
                 placeholder={t("newPasswordPlaceholder")}
                 required
                 minLength={8}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="h-12"
               />
+              <PasswordStrength value={password} />
             </div>
 
             {/* Language Select */}

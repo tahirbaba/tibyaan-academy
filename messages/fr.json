@@ -1864,5 +1864,13 @@
     "sendNewLink": "Envoyer un nouveau lien",
     "doneTitle": "Mot de passe modifié",
     "doneBody": "Redirection vers votre tableau de bord…"
+  },
+  "passwordStrength": {
+    "label": "Force du mot de passe",
+    "weak": "Faible",
+    "fair": "Moyen",
+    "good": "Bon",
+    "strong": "Fort",
+    "hint": "Utilisez 12 caractères ou plus, avec des chiffres et un symbole."
   }
 }

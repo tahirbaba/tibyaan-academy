@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PasswordStrength } from "@/components/auth/password-strength";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ type State = "checking" | "ready" | "no-session" | "saving" | "done";
  */
 export default function ResetPasswordPage() {
   const t = useTranslations("passwordReset");
+  const [password, setPassword] = useState("");
   const locale = useLocale();
   const [state, setState] = useState<State>("checking");
   const [error, setError] = useState<string | null>(null);
@@ -97,8 +99,11 @@ export default function ResetPasswordPage() {
             required
             minLength={8}
             autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="h-12"
           />
+          <PasswordStrength value={password} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="confirm">{t("confirmPassword")}</Label>

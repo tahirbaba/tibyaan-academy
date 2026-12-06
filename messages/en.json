@@ -1853,5 +1853,13 @@
     "sendNewLink": "Send a new link",
     "doneTitle": "Password changed",
     "doneBody": "Taking you to your dashboard…"
+  },
+  "passwordStrength": {
+    "label": "Password strength",
+    "weak": "Weak",
+    "fair": "Fair",
+    "good": "Good",
+    "strong": "Strong",
+    "hint": "Use 12+ characters with numbers and a symbol."
   }
 }

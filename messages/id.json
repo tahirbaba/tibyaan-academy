@@ -1864,5 +1864,13 @@
     "sendNewLink": "Kirim tautan baru",
     "doneTitle": "Kata sandi diubah",
     "doneBody": "Mengarahkan ke dasbor Anda…"
+  },
+  "passwordStrength": {
+    "label": "Kekuatan kata sandi",
+    "weak": "Lemah",
+    "fair": "Cukup",
+    "good": "Baik",
+    "strong": "Kuat",
+    "hint": "Gunakan 12 karakter atau lebih dengan angka dan simbol."
   }
 }
