@@ -8,7 +8,11 @@ import { PageBackdrop } from "@/components/shared/backdrop-video";
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      {children}
+      {/* Server-rendered scope for the motion and backdrop CSS in globals.css,
+          so it applies from the first paint (display: contents — no box). */}
+      <div data-site-motion="public" className="contents">
+        {children}
+      </div>
       <SiteMotion variant="public" />
       <PageBackdrop />
     </>

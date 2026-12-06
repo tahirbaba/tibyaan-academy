@@ -4,16 +4,18 @@ import { createClient } from "@/lib/supabase/server";
 /**
  * Session guards for API routes.
  *
- * `requireAdmin` is for anything that reads or writes back-office data —
- * enrollment leads, review queues, user records. `requireUser` is for anything
- * that acts on behalf of a signed-in person, including endpoints that send mail
- * (an unauthenticated mail endpoint is an open relay).
+ * `requireUser` is for anything that acts on behalf of a signed-in person,
+ * including endpoints that send mail (an unauthenticated mail endpoint is an
+ * open relay). It returns a NextResponse to send back, or the user.
  *
- * Both return a NextResponse to send back, or the user when access is allowed.
+ * There is deliberately no role check here. Roles are read from the `users`
+ * table by `requireDbRole` / `requireDbAdmin` in src/lib/db-role.ts.
+ * `user_metadata.role` is writable by the user (`supabase.auth.updateUser`)
+ * and must never decide access — that is how anyone could call the admin API.
  */
 
 type Guard =
-  | { ok: true; user: { id: string; email?: string; role?: string } }
+  | { ok: true; user: { id: string; email?: string } }
   | { ok: false; response: NextResponse };
 
 export async function requireUser(): Promise<Guard> {
@@ -49,21 +51,6 @@ export async function requireUser(): Promise<Guard> {
     user: {
       id: user.id,
       email: user.email,
-      role: user.user_metadata?.role as string | undefined,
     },
   };
-}
-
-export async function requireAdmin(): Promise<Guard> {
-  const result = await requireUser();
-  if (!result.ok) return result;
-
-  if (result.user.role !== "admin") {
-    return {
-      ok: false,
-      response: NextResponse.json({ error: "Forbidden" }, { status: 403 }),
-    };
-  }
-
-  return result;
 }

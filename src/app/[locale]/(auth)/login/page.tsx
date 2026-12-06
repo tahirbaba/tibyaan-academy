@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Captcha } from "@/components/auth/captcha";
 import { useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -29,6 +30,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [remember, setRemember] = useState(true);
+  // A captcha token is single-use: a failed attempt re-mounts the widget.
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   async function handleEmailLogin(formData: FormData) {
     setLoading(true);
@@ -37,6 +40,7 @@ export default function LoginPage() {
     const result = await loginWithEmail(formData);
     if (result?.error) {
       setError(result.error);
+      setCaptchaKey((k) => k + 1);
       setLoading(false);
     }
   }
@@ -160,6 +164,8 @@ export default function LoginPage() {
               />
               {t("rememberMe")}
             </label>
+
+<Captcha key={captchaKey} locale={locale} />
 
             {error && (
               <p className="text-sm text-destructive text-center">{error}</p>

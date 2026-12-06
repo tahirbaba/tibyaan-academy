@@ -18,7 +18,11 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "origin-when-cross-origin" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // microphone=(self): the Tajweed Checker records the student's recitation.
+  // With microphone=() the browser refused the mic on every page, so the
+  // checker could never record (verified on the live site, Dec 2026).
+  // Same-origin only; embedded third-party frames still get no microphone.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireDbAdmin } from "@/lib/db-role";
 import { getDb } from "@/lib/db";
 import { users, enrollments, subscriptions, courses, studentProfiles } from "@/lib/db/schema";
 import { eq, count, sum, sql, gte, and } from "drizzle-orm";
@@ -8,11 +8,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user || user.user_metadata?.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+    const auth = await requireDbAdmin();
+    if (!auth.ok) return auth.response;
 
     const db = getDb();
 

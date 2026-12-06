@@ -102,6 +102,35 @@ export function BackdropVideo({
  * section's last child and sits behind its content (-z-10 inside the
  * section's own stacking context, set in globals.css).
  */
+/**
+ * Is this band dark? Read from the colour the browser actually painted, not
+ * from class names: a class-name list missed `bg-[#1B4332]` on /about, which
+ * then got the ivory geometry video over a white headline (Dec 2026).
+ * The first opaque colour in the background (plain colour or a gradient's
+ * first stop) decides; anything unreadable counts as light.
+ */
+function isDarkBand(el: HTMLElement): boolean {
+  const style = getComputedStyle(el);
+  // Any CSS colour syntax (Tailwind v4 paints in oklch); the canvas turns
+  // each one into RGBA for us.
+  const colours =
+    `${style.backgroundColor} ${style.backgroundImage}`.match(
+      /(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^()]*\)|#[0-9a-f]{3,8}\b/gi
+    ) ?? [];
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!ctx) return false;
+  for (const colour of colours) {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "rgba(0,0,0,0)";
+    ctx.fillStyle = colour;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, alpha] = ctx.getImageData(0, 0, 1, 1).data;
+    if (alpha < 128) continue;
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.35;
+  }
+  return false;
+}
+
 export function PageBackdrop() {
   const [target, setTarget] = useState<{ el: HTMLElement; scene: BackdropScene } | null>(null);
   // The layout stays mounted while the visitor moves between pages, so the
@@ -122,9 +151,7 @@ export function PageBackdrop() {
         setTarget(null);
         return;
       }
-      const darkBand =
-        first.classList.contains("pattern-stars") ||
-        /bg-primary(?![\w/-])|from-\[#0F2922\]|from-\[#1B4332\]/.test(first.className);
+      const darkBand = first.classList.contains("pattern-stars") || isDarkBand(first);
       setTarget({ el: first, scene: darkBand ? "night-masjid" : "geometry" });
     });
     return () => cancelAnimationFrame(frame);
