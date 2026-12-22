@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDashboardPath } from "@/lib/auth/get-dashboard-path";
 import { getUserById } from "@/lib/db/queries";
 import { routing } from "@/i18n/routing";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -46,9 +47,23 @@ export async function GET(request: NextRequest) {
         const metadataRole = user.user_metadata?.role as string | undefined;
 
         // Check if user exists in our DB (completed onboarding)
-        const dbUser = await getUserById(user.id).catch(() => null);
+        // A failed lookup must not read as "new user": that used to send an
+        // existing student back to onboarding whenever the database hiccuped.
+        let dbUser: Awaited<ReturnType<typeof getUserById>> | null = null;
+        let lookupFailed = false;
+        try {
+          dbUser = await getUserById(user.id);
+        } catch (error) {
+          lookupFailed = true;
+          await sendFailureAlert({
+            source: "/api/auth/callback",
+            summary: "User lookup failed after sign-in — the user was sent on by their metadata role instead.",
+            error,
+            context: { userId: user.id },
+          });
+        }
 
-        if (!dbUser && user.user_metadata?.needs_onboarding !== false) {
+        if (!dbUser && !lookupFailed && user.user_metadata?.needs_onboarding !== false) {
           // New user — send to onboarding
           return NextResponse.redirect(
             new URL(`/${locale}/onboarding`, origin)
