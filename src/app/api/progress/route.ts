@@ -57,7 +57,10 @@ export async function GET(request: NextRequest) {
 
     if (dbUser.role === "admin") {
       // Admins see everything, with optional filters
-      let query = `
+      // Parameterised: filter values are bound, never spliced into the SQL text.
+      const studentCond = studentFilter ? sql`AND pe.student_id = ${studentFilter}` : sql``;
+      const teacherCond = teacherFilter ? sql`AND pe.teacher_id = ${teacherFilter}` : sql``;
+      const query = sql`
         SELECT
           pe.id, pe.lesson_covered, pe.rating, pe.notes, pe.session_date, pe.created_at,
           pe.teacher_id, pe.student_id,
@@ -66,13 +69,10 @@ export async function GET(request: NextRequest) {
         FROM progress_entries pe
         JOIN users s ON pe.student_id = s.id
         JOIN users t ON pe.teacher_id = t.id
-        WHERE 1=1
+        WHERE 1=1 ${studentCond} ${teacherCond}
+        ORDER BY pe.session_date DESC LIMIT 500
       `;
-      const binds: string[] = [];
-      if (studentFilter) { query += ` AND pe.student_id = '${studentFilter.replace(/'/g, "''")}'`; }
-      if (teacherFilter) { query += ` AND pe.teacher_id = '${teacherFilter.replace(/'/g, "''")}'`; }
-      query += " ORDER BY pe.session_date DESC LIMIT 500";
-      const rows = await db.execute(sql.raw(query));
+      const rows = await db.execute(query);
       return NextResponse.json({ entries: rows.rows });
     }
 
