@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 6 Dec 2026)
+# HANDOFF — read this first (last updated 22 Dec 2026)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -21,6 +21,11 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
+
+**Checked 22 Dec 2026:** production still runs `e185428`; PR #6 still open,
+not merged. The Cloudflare token **expired 14 Dec**; the Supabase token now
+returns "Invalid access token" (revoked or expired). Vercel access still works.
+DNS could not be checked from the container (resolver blocked).
 
 **Next action when the owner returns:** ask what they tested; then, only on an
 explicit **"production deploy karo"**, deploy the branch (section 5) and do the
@@ -48,6 +53,8 @@ All in PR #6. One concern per commit; `git log origin/main..` lists them.
 - `Content-Security-Policy-Report-Only` header (reports to Sentry). Watch reports
   a few weeks before enforcing.
 - `/api/parent-alert` removed (was an open mail relay for any signed-in account; nothing called it).
+- `api/progress`: admin filters are bound parameters, not spliced SQL.
+- Auth callback: a failed user lookup alerts instead of sending an existing user to onboarding.
 - Class recordings: bucket private; views go through 1-hour signed links
   (`signRecordingUrl` in `src/lib/r2/client.ts`). **Until deployed**, a recording
   uploaded on production would not play (none exist yet).
@@ -95,9 +102,10 @@ with `npx vercel curl <url> --token proxyinjected00000000000`, and the exact
 preview host may need adding to the environment's allowed hosts.
 Preview `DATABASE_URL` is the **same database as production** — previews write real data.
 
-## 6. Owner's to-do (none done yet as of 6 Dec)
+## 6. Owner's to-do (none done yet as of 22 Dec, as far as can be checked)
 
-1. **Cloudflare Account ID** → then Claude adds `vercel.app` to the Turnstile
+1. **New Cloudflare token** (old one expired 14 Dec; Account → Turnstile → Edit,
+   via the secure form) **plus the Account ID** → then Claude adds `vercel.app` to the Turnstile
    widget's hostnames (preview captcha shows "Unable to connect" until then).
 2. **Namecheap** DNS (domain is on Namecheap, not Cloudflare) → Advanced DNS →
    TXT Record, Host `_dmarc`, Value `v=DMARC1; p=none;`. Fixes mail landing in spam.
@@ -107,6 +115,8 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    publish; submit verification.
 4. **GA4** → Admin → Events → mark `enrollment_submit` as key event.
 5. **Revoke old tokens**: Supabase token `claude-code-audit` and any token ever pasted in chat.
+   The Supabase token Claude used is already invalid; a **new write token** is
+   needed (secure form) for the bot deletion and the post-deploy email templates.
 6. **Bot accounts (21)** — owner APPROVED deletion; Claude's auto-mode safety check
    blocked the delete. Either the owner deletes them in Supabase → Auth → Users,
    or allows Claude to. How to find them: signed up 19 Sep – 5 Dec 2026, a
@@ -126,9 +136,9 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 - Courses page LCP ~5.5 s on simulated mobile; image is already eager/high priority. Remaining cost is JS.
 - Supabase is in Tokyo, Vercel in iad1 — every auth check crosses the Pacific.
   Moving region = new project + migration; owner decision.
-- `src/app/api/auth/callback`: `getUserById(...).catch(() => null)` sends an
-  existing user to onboarding if the DB hiccups. Small silent-failure site.
-- `api/progress` builds SQL by string concatenation (quotes escaped, admin/teacher only). Should be parameterised.
+- Supabase auth emails (signup, reset) are sent by Supabase itself, so they are
+  not recorded in `email_events`. Fix = Supabase "Send Email" hook → our route
+  → `sendTrackedEmail`. Do it after the templates are live.
 
 ## 8. Rules that stay in force (owner's words, condensed)
 
