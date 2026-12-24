@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 22 Dec 2026)
+# HANDOFF — read this first (last updated 24 Dec 2026)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -17,7 +17,7 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 |---|---|
 | `main` | `85a8c1a` — PR #5 merged (admin-role fix, mic, cancel ownership, pricing speed, captcha code) |
 | **Production** (tibyaanacademy.com) | runs commit **`e185428`** from branch `claude/adoring-allen-8m52d3` (deployed by CLI on the owner's say-so). That is *ahead* of `main`. |
-| Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (draft, open). Latest preview: `tibyaan-academy-76iq2vflc-hire-ai-1.vercel.app` (protected) |
+| Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (draft, open). Latest preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -26,6 +26,11 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 not merged. The Cloudflare token **expired 14 Dec**; the Supabase token now
 returns "Invalid access token" (revoked or expired). Vercel access still works.
 DNS could not be checked from the container (resolver blocked).
+
+**24 Dec 2026:** all code work that needs no access or decision is finished and
+tested (section 2a). The owner chose to hand over new secrets only at the very
+end. Remaining work is listed in section 6 (owner) and section 4 (Claude, after
+deploy + secrets).
 
 **Next action when the owner returns:** ask what they tested; then, only on an
 explicit **"production deploy karo"**, deploy the branch (section 5) and do the
@@ -55,9 +60,36 @@ All in PR #6. One concern per commit; `git log origin/main..` lists them.
 - `/api/parent-alert` removed (was an open mail relay for any signed-in account; nothing called it).
 - `api/progress`: admin filters are bound parameters, not spliced SQL.
 - Auth callback: a failed user lookup alerts instead of sending an existing user to onboarding.
+- Public pages ship only the message namespaces they use (`src/i18n/client-namespaces.ts`);
+  student/teacher/admin layouts wrap a provider with all messages. Guarded by
+  `scripts/check-client-namespaces.cjs` (runs as `prebuild`: a public component
+  using an unlisted namespace fails the build). Compressed HTML: `/en` 58→48 KB,
+  `/ur` 67→54 KB, `/en/pricing` 40→30 KB.
+- Supabase **Send Email hook** at `/api/auth/email-hook` (Standard Webhooks
+  signature, checked against the official library): builds the confirm/reset
+  email itself (`src/lib/email/auth-emails.ts`), link on our domain, sent and
+  recorded through `sendTrackedEmail`. **Inert** until switched on (section 4).
 - Class recordings: bucket private; views go through 1-hour signed links
   (`signRecordingUrl` in `src/lib/r2/client.ts`). **Until deployed**, a recording
   uploaded on production would not play (none exist yet).
+
+## 2a. Tests run on 24 Dec (preview `m6is0c6hf`, real database)
+
+- `npm run build` (with the prebuild guard), `tsc`, eslint: pass, 0 errors.
+- 24 public pages in all 5 locales: 200, no next-intl errors, no raw keys.
+- Signup selects show labels; strength bar reacts; pricing switch toggles
+  (`aria-checked`); 7/7 enquiry labels linked; `/ur` og:title English;
+  `/en/nazra` → `/en/courses/nazra-quran`; CSP report-only header present.
+- Auth callback: bad `token_hash` (recovery/signup), unknown `type`, bad
+  `code`, and a URL passed as `locale` all land on `/<locale>/login`
+  (`/ur/login` for a bad locale).
+- Email hook: 6 signature unit tests pass; the official `standardwebhooks`
+  signer verifies; route returns 401 bad signature, 422 unsupported type,
+  400 missing token, and reaches the send step for a valid recovery.
+- NOT testable from the container (needs secrets/login): signed-in dashboards,
+  a real reset/confirm email, captcha on preview.
+- Note: during testing the preview protection-bypass key was printed in the
+  chat; it was **revoked and regenerated** the same day.
 
 ## 3. Done directly on live services (already in effect)
 
@@ -66,10 +98,23 @@ All in PR #6. One concern per commit; `git log origin/main..` lists them.
 
 ## 4. After the next production deploy (Claude does these)
 
-1. Supabase → Auth → Email Templates: paste `docs/email-templates/reset-password.html`
-   (subject "Reset your Tibyaan Academy password"). Test a reset end to end.
-2. Then `confirm-signup.html`. Only after that may "Confirm email" be turned on.
-3. Remind the owner to merge PR #6 into `main` (merging does not deploy).
+Preferred route — the **Send Email hook** (tracked, our domain):
+1. Check the `email_events` table exists in production
+   (`docs/migration-phase2-email-events.sql`); if not, it needs that migration
+   (after a verified backup, per the working agreement) or sends still go out
+   but are not recorded.
+2. Supabase → Authentication → Hooks → **Send Email** → HTTPS, URL
+   `https://tibyaanacademy.com/api/auth/email-hook` → Generate secret.
+3. Put that secret on Vercel as `SEND_EMAIL_HOOK_SECRET` (Production), redeploy.
+4. Enable the hook. Test: request a password reset for a test account; the
+   mail must arrive with a tibyaanacademy.com link and a row in `email_events`.
+5. If anything fails: disable the hook — Supabase falls back to SMTP at once.
+
+Fallback route (no hook): paste `docs/email-templates/reset-password.html` and
+`confirm-signup.html` in Supabase → Auth → Email Templates.
+
+Either way: only then may "Confirm email" be turned on. Remind the owner to
+merge PR #6 into `main` (merging does not deploy).
 
 ## 5. How to deploy (and what access a new session needs)
 
@@ -102,7 +147,7 @@ with `npx vercel curl <url> --token proxyinjected00000000000`, and the exact
 preview host may need adding to the environment's allowed hosts.
 Preview `DATABASE_URL` is the **same database as production** — previews write real data.
 
-## 6. Owner's to-do (none done yet as of 22 Dec, as far as can be checked)
+## 6. Owner's to-do (none done yet as of 24 Dec; owner will give secrets at the end)
 
 1. **New Cloudflare token** (old one expired 14 Dec; Account → Turnstile → Edit,
    via the secure form) **plus the Account ID** → then Claude adds `vercel.app` to the Turnstile
@@ -130,15 +175,9 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 
 ## 7. Known, deliberately not done yet
 
-- Homepage ships every locale's messages to the client (heavy). Fix by passing
-  only client-used namespaces to `NextIntlClientProvider` — risky without a full
-  click-through of all pages; do it as its own PR.
 - Courses page LCP ~5.5 s on simulated mobile; image is already eager/high priority. Remaining cost is JS.
 - Supabase is in Tokyo, Vercel in iad1 — every auth check crosses the Pacific.
   Moving region = new project + migration; owner decision.
-- Supabase auth emails (signup, reset) are sent by Supabase itself, so they are
-  not recorded in `email_events`. Fix = Supabase "Send Email" hook → our route
-  → `sendTrackedEmail`. Do it after the templates are live.
 
 ## 8. Rules that stay in force (owner's words, condensed)
 
