@@ -1,3 +1,4 @@
+import { NextIntlClientProvider } from "next-intl";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getUserById } from "@/lib/db/queries";
@@ -33,15 +34,19 @@ export default async function TeacherLayout({
   const userEmail = user.email || "";
   const userInitial = userName.charAt(0).toUpperCase();
 
+  // Dashboards get every message namespace; the locale layout sends public
+  // pages only theirs (src/i18n/client-namespaces.ts).
   return (
-    <TeacherShell
-      userName={userName}
-      userEmail={userEmail}
-      userInitial={userInitial}
-      userId={user.id}
-      locale={locale}
-    >
-      {children}
-    </TeacherShell>
+    <NextIntlClientProvider>
+      <TeacherShell
+        userName={userName}
+        userEmail={userEmail}
+        userInitial={userInitial}
+        userId={user.id}
+        locale={locale}
+      >
+        {children}
+      </TeacherShell>
+    </NextIntlClientProvider>
   );
 }

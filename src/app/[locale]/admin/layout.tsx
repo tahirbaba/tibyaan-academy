@@ -1,3 +1,4 @@
+import { NextIntlClientProvider } from "next-intl";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getUserById } from "@/lib/db/queries";
@@ -32,13 +33,17 @@ export default async function AdminLayout({
   const userEmail = user.email || "";
   const userInitial = userName.charAt(0).toUpperCase();
 
+  // Dashboards get every message namespace; the locale layout sends public
+  // pages only theirs (src/i18n/client-namespaces.ts).
   return (
-    <AdminShell
-      userName={userName}
-      userEmail={userEmail}
-      userInitial={userInitial}
-    >
-      {children}
-    </AdminShell>
+    <NextIntlClientProvider>
+      <AdminShell
+        userName={userName}
+        userEmail={userEmail}
+        userInitial={userInitial}
+      >
+        {children}
+      </AdminShell>
+    </NextIntlClientProvider>
   );
 }

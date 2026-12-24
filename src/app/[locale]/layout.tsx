@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { getMessages } from "next-intl/server";
+import { PUBLIC_CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { ThemeProvider } from "next-themes";
@@ -112,6 +114,13 @@ export default async function LocaleLayout({
     notFound();
   }
 
+  // Only the namespaces public pages use go to the browser; the dashboard
+  // layouts add a provider with everything (src/i18n/client-namespaces.ts).
+  const allMessages = await getMessages();
+  const publicMessages = Object.fromEntries(
+    PUBLIC_CLIENT_NAMESPACES.filter((ns) => ns in allMessages).map((ns) => [ns, allMessages[ns]]),
+  );
+
   return (
     <ThemeProvider
       attribute="class"
@@ -119,7 +128,7 @@ export default async function LocaleLayout({
       enableSystem
       disableTransitionOnChange
     >
-      <NextIntlClientProvider>
+      <NextIntlClientProvider messages={publicMessages}>
         {children}
         <WhatsAppClickTracker />
         <PWAInstallPrompt />
