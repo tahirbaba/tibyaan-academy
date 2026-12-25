@@ -5,6 +5,7 @@ import { desc } from "drizzle-orm";
 import { SITE_URL } from "@/lib/site-config";
 import { publishedBlogPosts, publishedDars } from "@/lib/content/publication";
 import { sendFailureAlert } from "@/lib/alerts";
+import { articleIn, contentLocales, shownLocale } from "@/lib/content/languages";
 
 /**
  * Once an hour, like the sitemap. Without it the feed was generated at build
@@ -41,12 +42,16 @@ export async function GET() {
     ]);
 
     const items: FeedItem[] = [
-      ...posts.map((p) => ({
-        title: p.titleEn || p.titleUr || "Untitled",
-        link: `${SITE_URL}/en/blog/${p.slug}`,
-        description: p.metaDescriptionEn || p.metaDescriptionUr || "",
-        date: p.publishedAt ?? p.createdAt,
-      })),
+      ...posts.map((p) => {
+        // An article can exist in one language that is not English.
+        const locale = shownLocale(contentLocales(p), "en");
+        return {
+          title: articleIn(p, locale).title,
+          link: `${SITE_URL}/${locale}/blog/${p.slug}`,
+          description: p.metaDescriptionEn || p.metaDescriptionUr || "",
+          date: p.publishedAt ?? p.createdAt,
+        };
+      }),
       ...dars.map((d) => ({
         title: d.titleEn || d.titleUr || "Daily Dars",
         link: `${SITE_URL}/en/dars/${d.slug}`,

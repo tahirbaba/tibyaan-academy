@@ -98,7 +98,7 @@ Respond in JSON format:
 \`\`\``,
         },
       ],
-      { maxTokens: 2048, temperature: 0.3 }
+      { maxTokens: 2048 }
     );
 
     const analysis = this.parseJSON<TajweedAnalysis>(text);

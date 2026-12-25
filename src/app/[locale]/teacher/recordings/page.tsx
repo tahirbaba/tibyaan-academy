@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getTeacherRecordings } from "@/lib/db/teacher-queries";
 import { RecordingsClient } from "./recordings-client";
+import { sendFailureAlert } from "@/lib/alerts";
+import { signRecordingUrl } from "@/lib/r2/client";
 
 export default async function TeacherRecordingsPage({
   params,
@@ -27,16 +29,23 @@ export default async function TeacherRecordingsPage({
 
   try {
     const raw = await getTeacherRecordings(user.id);
-    recordings = raw.map((r) => ({
+    recordings = await Promise.all(raw.map(async (r) => ({
       id: r.recording.id,
       studentName: r.student.fullName,
-      recordingUrl: r.recording.recordingUrl,
+      recordingUrl: await signRecordingUrl(r.recording.recordingUrl),
       duration: r.recording.duration,
       sessionDate: r.recording.sessionDate.toISOString(),
       expiresAt: r.recording.expiresAt.toISOString(),
-    }));
+    })));
   } catch (err) {
-    console.error("Failed to load recordings:", err);
+    // Alert and rethrow — never fall through to an empty list: recordings would otherwise look like none were made.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/recordings",
+      summary: "Query failed on /teacher/recordings — recordings would otherwise look like none were made.",
+      error: err,
+    });
+    throw err;
   }
 
   return <RecordingsClient recordings={recordings} />;

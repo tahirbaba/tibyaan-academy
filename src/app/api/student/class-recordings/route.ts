@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getDb } from "@/lib/db";
 import { users, adminClassRecordings, classRecordings } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
+import { signRecordingUrl } from "@/lib/r2/client";
 
 /**
  * Every recording a student can watch, from both sources, newest first.
@@ -86,19 +87,19 @@ export async function GET() {
       notes: r.notes,
     }));
 
-    const fromUpload: StudentRecording[] = uploadRows.map(({ recording: r, teacher }) => ({
+    const fromUpload: StudentRecording[] = await Promise.all(uploadRows.map(async ({ recording: r, teacher }) => ({
       id: r.id,
       source: "teacher_upload",
       // These rows carry no title; name them after the teacher and the session.
       title: teacher.fullName ? `Class with ${teacher.fullName}` : "Class recording",
-      recordingUrl: r.recordingUrl,
+      recordingUrl: await signRecordingUrl(r.recordingUrl),
       date: r.sessionDate.toISOString(),
       teacherName: teacher.fullName ?? null,
       // stored in seconds
       durationMinutes: r.duration ? Math.max(1, Math.round(r.duration / 60)) : null,
       expiresAt: r.expiresAt.toISOString(),
       notes: null,
-    }));
+    })));
 
     const recordings = [...fromAdmin, ...fromUpload].sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()

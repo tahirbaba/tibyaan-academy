@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 
 import { SITE_URL as BASE_URL, SITE_LOCALES } from "@/lib/site-config";
 import { publishedBlogPosts, publishedDars } from "@/lib/content/publication";
+import { contentLocalesSql } from "@/lib/content/languages";
+import { sendFailureAlert } from "@/lib/alerts";
 
 /**
  * Regenerate at most once an hour.
@@ -44,12 +46,13 @@ const courseSlugs = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
 
-  // Static pages per locale
+  // Static pages per locale. No lastModified here or on the other fixed pages:
+  // they used to claim "changed just now" every hour, and Google ignores the
+  // field altogether on a site where it is not true.
   for (const page of staticPages) {
     for (const locale of locales) {
       entries.push({
         url: `${BASE_URL}/${locale}${page}`,
-        lastModified: new Date(),
         changeFrequency: page === "" ? "weekly" : "monthly",
         priority: page === "" ? 1.0 : 0.8,
       });
@@ -61,54 +64,76 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of locales) {
       entries.push({
         url: `${BASE_URL}/${locale}/courses/${slug}`,
-        lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
       });
     }
   }
 
-  // Dynamic DB content (try/catch in case DB is unavailable at build)
+  // Articles: only the languages each one is really written in. Listing the
+  // English text at five addresses is what Google reported as duplicates.
   try {
     const { getDb } = await import("@/lib/db");
     const { blogPosts, dailyDars } = await import("@/lib/db/schema");
-    const { eq } = await import("drizzle-orm");
-
     const db = getDb();
 
-    const posts = await db
-      .select({ slug: blogPosts.slug, publishedAt: blogPosts.publishedAt })
-      .from(blogPosts)
-      .where(publishedBlogPosts());
+    const [posts, dars] = await Promise.all([
+      db
+        .select({
+          slug: blogPosts.slug,
+          publishedAt: blogPosts.publishedAt,
+          locales: contentLocalesSql({
+            ur: blogPosts.contentUr,
+            ar: blogPosts.contentAr,
+            en: blogPosts.contentEn,
+            fr: blogPosts.contentFr,
+            id: blogPosts.contentId,
+          }),
+        })
+        .from(blogPosts)
+        .where(publishedBlogPosts()),
+      db
+        .select({
+          slug: dailyDars.slug,
+          publishedAt: dailyDars.publishedAt,
+          locales: contentLocalesSql({
+            ur: dailyDars.contentUr,
+            ar: dailyDars.contentAr,
+            en: dailyDars.contentEn,
+            fr: dailyDars.contentFr,
+            id: dailyDars.contentId,
+          }),
+        })
+        .from(dailyDars)
+        .where(publishedDars()),
+    ]);
 
-    for (const post of posts) {
-      for (const locale of locales) {
-        entries.push({
-          url: `${BASE_URL}/${locale}/blog/${post.slug}`,
-          lastModified: post.publishedAt ?? new Date(),
-          changeFrequency: "monthly",
-          priority: 0.6,
-        });
+    for (const [section, rows] of [["blog", posts], ["dars", dars]] as const) {
+      for (const row of rows) {
+        for (const locale of row.locales) {
+          entries.push({
+            url: `${BASE_URL}/${locale}/${section}/${row.slug}`,
+            ...(row.publishedAt ? { lastModified: row.publishedAt } : {}),
+            changeFrequency: "monthly",
+            priority: 0.6,
+          });
+        }
       }
     }
-
-    const darsPosts = await db
-      .select({ slug: dailyDars.slug, publishedAt: dailyDars.publishedAt })
-      .from(dailyDars)
-      .where(publishedDars());
-
-    for (const post of darsPosts) {
-      for (const locale of locales) {
-        entries.push({
-          url: `${BASE_URL}/${locale}/dars/${post.slug}`,
-          lastModified: post.publishedAt ?? new Date(),
-          changeFrequency: "weekly",
-          priority: 0.6,
-        });
-      }
+  } catch (error) {
+    // `next build` can run without a database; the hourly refresh fills it in.
+    if (process.env.NEXT_PHASE === "phase-production-build") {
+      console.error("[sitemap] built without articles — query failed:", error);
+    } else {
+      // Rethrown on purpose: a failed refresh keeps serving the last good
+      // sitemap. Returning a short one would tell Google the articles are gone.
+      await sendFailureAlert({
+        source: "/sitemap.xml",
+        summary: "The sitemap could not be refreshed — Google still sees the previous one.",
+        error,
+      });
+      throw error;
     }
-  } catch {
-    // DB not available during build — skip dynamic content
   }
 
   // Group class (cohort) detail pages. Separate from the block above so a
@@ -145,7 +170,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of pagLocales) {
       entries.push({
         url: `${BASE_URL}/${locale}/${path}`,
-        lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
       });

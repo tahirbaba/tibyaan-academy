@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { completeOnboarding, completeTeacherOnboarding } from "./actions";
 import { createClient } from "@/lib/supabase/client";
+import { trackSignUp } from "@/lib/analytics";
 
 const courseOptions = [
   {
@@ -133,6 +134,7 @@ export default function OnboardingPage() {
           setSaving(false);
           return;
         }
+        trackSignUp();
       } catch {
         setError("Something went wrong. Please try again.");
         setSaving(false);

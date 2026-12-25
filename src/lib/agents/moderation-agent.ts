@@ -52,7 +52,7 @@ Respond in JSON:
 \`\`\``,
         },
       ],
-      { maxTokens: 512, temperature: 0.3 }
+      { maxTokens: 512 }
     );
 
     return { output: this.parseJSON<Record<string, unknown>>(text), tokensUsed };
@@ -82,7 +82,7 @@ Respond in JSON:
 \`\`\``,
         },
       ],
-      { maxTokens: 512, temperature: 0.3 }
+      { maxTokens: 512 }
     );
 
     return { output: this.parseJSON<Record<string, unknown>>(text), tokensUsed };

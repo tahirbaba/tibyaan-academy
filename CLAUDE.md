@@ -2,6 +2,10 @@
 
 @AGENTS.md
 
+> **START HERE: read `docs/HANDOFF.md`** — current state of production vs the
+> working branch, what is done, what is pending, the owner's to-do list, and
+> which access a new session must ask for. Update it at the end of every session.
+
 > **Read `docs/working-agreement.md` before starting work** — how this live
 > repository is actually run (diagnose before fixing; plan then wait; nothing to
 > main or production without approval; one concern per commit; migrations only
@@ -26,7 +30,7 @@ Live URL: `https://tibyaanacademy.com` | Vercel region: `iad1` (US East)
 | Database | **Neon Serverless PostgreSQL** via Drizzle ORM (`@neondatabase/serverless` HTTP driver) |
 | Auth | **Supabase Auth** (`@supabase/ssr` + `@supabase/supabase-js`) |
 | Payments | **Stripe** (subscriptions, checkout, webhooks) |
-| AI | **Anthropic Claude** (Sonnet 4.5 for agents) + **OpenAI Whisper** (audio transcription) |
+| AI | **Anthropic Claude** (one model for every feature, set in `src/lib/claude/model.ts`) + **OpenAI Whisper** (audio transcription) |
 | Email | **Resend** |
 | Storage | **Cloudflare R2** (S3-compatible, for videos & recordings) |
 | WhatsApp | **Meta WhatsApp Business API** (parent reports) |
@@ -63,6 +67,8 @@ Defined in `.env.local` (see `.env.example`):
 | `CRON_SECRET` / `ADMIN_SECRET` | Cron job & admin API auth |
 | `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` | Error tracking |
 | `NEXT_PUBLIC_SITE_URL` | Canonical public base URL (metadata, canonicals, sitemap, robots, share links) |
+| `NEXT_PUBLIC_META_PIXEL_ID` / `NEXT_PUBLIC_TIKTOK_PIXEL_ID` | Ad pixels, loaded only after cookie consent |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` / `GOOGLE_SEARCH_CONSOLE_PROPERTY` | Search Console, read only, for the weekly growth report |
 | `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` | WhatsApp API |
 
 ## Project Structure
@@ -105,7 +111,10 @@ src/
 ├── lib/
 │   ├── agents/                       # Multi-agent AI system (see Agents section)
 │   ├── audio/transcribe.ts           # OpenAI Whisper Arabic transcription
-│   ├── claude/                       # System prompts (blog.ts, ustaz.ts, teacher-assistant.ts)
+│   ├── claude/                       # Model and reply reader (model.ts), system prompts (ustaz.ts, teacher-assistant.ts)
+│   ├── content/                      # Which languages an article exists in, publication rules, internal links
+│   ├── enquiries/                    # Save, list and email enquiries, with the ad they came from
+│   ├── seo/                          # Growth engine: article plan, checks, queue, Search Console, weekly report, IndexNow
 │   ├── data/course-syllabus.ts       # Static syllabus data (Nazra, Hifz 30 juz, Arabic, Aalim)
 │   ├── db/
 │   │   ├── index.ts                  # getDb() singleton (Neon HTTP + Drizzle)
@@ -242,7 +251,8 @@ All agents extend `BaseAgent` which handles Claude API calls and logging to `age
 - `POST /api/admin/reviews/spam-check` — AI spam detection
 
 ### Content (Cron Jobs)
-- `GET /api/blog/generate` — Daily 6AM: AI blog generation (5 languages)
+- `GET /api/blog/generate` — Mon/Wed/Fri 6AM: writes or rewrites ONE article in its own language, into the review queue
+- `GET /api/seo/weekly` — Friday 4AM: growth report (Search Console, enquiries, site check), saved and emailed
 - `GET /api/dars/generate` — Daily 5AM: Daily dars generation (rotating categories)
 - `GET /api/recordings/cleanup` — Daily midnight: Delete expired R2 recordings
 - `GET /api/parent-reports/weekly` — Sunday 8AM: WhatsApp weekly reports
@@ -288,6 +298,24 @@ All agents extend `BaseAgent` which handles Claude API calls and logging to `age
 - **Server**: Use `getLocale()` from `next-intl/server`
 - **Client**: Use `useTranslations("namespace")` from `next-intl`
 
+## Growth: SEO, articles and adverts
+
+Owner's guides (Roman Urdu): `docs/growth/`. Rules that are easy to break:
+
+- **Nothing publishes itself.** Articles and dars go to `pending_review`; a
+  person approves them in `/admin/content-review`.
+- **An article belongs to one language.** Never copy English into the other
+  columns. Pages, the sitemap and hreflang ask `src/lib/content/languages.ts`
+  which languages really exist.
+- **Topics** come from `src/lib/seo/article-plan.ts`; never change the slug of a
+  published one.
+- **No number, rating or guarantee we cannot prove** in articles, adverts or on
+  `/free-trial`. `article-check.ts` and `scripts/build-google-ads.mjs` enforce it.
+- **Ad pixels load only after consent** (`src/lib/consent.ts`). Google and Meta
+  treat religion as sensitive: no remarketing, no customer lists.
+- **Google Ads files** are generated: edit `scripts/build-google-ads.mjs`, not
+  the CSVs.
+
 ## Theming
 
 Islamic brand colors (defined in `globals.css`):
@@ -300,15 +328,18 @@ Custom CSS variables: `--color-islamic-green`, `--color-islamic-gold` + light/da
 
 ## Pricing Structure
 
-| Course | Plan 1 (Human+AI) | Plan 2 (AI-only) |
-|---|---|---|
-| Nazra Quran | $33/mo | $25/mo |
-| Hifz Quran | $45/mo | $37/mo |
-| Arabic | $43/mo | $35/mo |
-| Aalim | $50/mo | $40/mo |
+Never type a fee anywhere. The source is `src/lib/pricing.ts` (defaults) and
+Admin → Pricing (saved values), read with `getPricing()`. Defaults, in USD a month:
+
+| Plan | Price |
+|---|---|
+| Live teacher, 3 days a week | 55 |
+| Live teacher, 5 days a week | 69 |
+| Hifz with a live teacher (5 days) | 89 |
+| AI only: Nazra / Hifz / Arabic / Aalim | 25 / 37 / 35 / 40 |
 
 - **Yearly**: 10-month price (2 months free)
-- **Family discount**: 2nd student 20% off, 3rd+ 30% off
+- **Family discount**: 2nd student 15%, 3rd and later 20%
 
 ## Coding Conventions
 

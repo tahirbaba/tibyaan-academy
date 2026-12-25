@@ -11,9 +11,11 @@ export type AgentName =
 export type TaskType =
   | "generate_daily_dars"
   | "generate_blog"
+  | "revise_blog"
   | "translate_content"
   | "optimize_seo"
   | "generate_meta"
+  | "weekly_growth_review"
   | "chat_response"
   | "moderate_video"
   | "moderate_content"

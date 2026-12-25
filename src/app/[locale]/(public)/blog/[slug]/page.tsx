@@ -16,10 +16,17 @@ import {
 } from "lucide-react";
 import { STATIC_BLOG_POSTS } from "@/lib/data/blog-seed";
 
-import { SITE_URL as BASE_URL, localeMetadataAlternates, openGraphBase } from "@/lib/site-config";
+import { SITE_URL as BASE_URL, openGraphBase } from "@/lib/site-config";
+import {
+  articleAlternates,
+  articleIn,
+  contentLocales,
+  shownLocale,
+  type SiteLocale,
+} from "@/lib/content/languages";
+import { contentToPlainText, truncateText } from "@/lib/markdown";
+import { sendFailureAlert } from "@/lib/alerts";
 import { publishedBlogPosts } from "@/lib/content/publication";
-
-type LocaleKey = "en" | "ur" | "ar" | "fr" | "id";
 
 interface BlogPostData {
   slug: string;
@@ -40,31 +47,11 @@ interface BlogPostData {
   aiGenerated: boolean;
 }
 
-function getTitle(post: BlogPostData, locale: string): string {
-  const map: Record<LocaleKey, string | null> = {
-    en: post.titleEn,
-    ur: post.titleUr,
-    ar: post.titleAr,
-    fr: post.titleFr,
-    id: post.titleId,
-  };
-  return map[locale as LocaleKey] || post.titleEn || "Untitled";
-}
-
-function getContent(post: BlogPostData, locale: string): string {
-  const map: Record<LocaleKey, string | null> = {
-    en: post.contentEn,
-    ur: post.contentUr,
-    ar: post.contentAr,
-    fr: post.contentFr,
-    id: post.contentId,
-  };
-  return map[locale as LocaleKey] || post.contentEn || "";
-}
-
-function getMetaDesc(post: BlogPostData, locale: string): string {
+/** The database has a meta description column for English and Urdu only. */
+function getMetaDesc(post: BlogPostData, locale: SiteLocale, content: string): string {
+  if (locale === "en" && post.metaDescriptionEn) return post.metaDescriptionEn;
   if (locale === "ur" && post.metaDescriptionUr) return post.metaDescriptionUr;
-  return post.metaDescriptionEn || "";
+  return truncateText(contentToPlainText(content), 160);
 }
 
 function estimateReadTime(content: string): number {
@@ -86,11 +73,21 @@ async function getPost(slug: string): Promise<BlogPostData | null> {
       .limit(1);
 
     if (results[0]) return results[0];
-  } catch {
-    // fall through to static posts
+  } catch (error) {
+    // The seed articles below do not need the database. Anything else must not
+    // become a 404, which tells Google a live article is gone.
+    if (!STATIC_BLOG_POSTS.some((sp) => sp.slug === slug)) {
+      await sendFailureAlert({
+        source: "/blog/[slug]",
+        summary: "A blog article could not be loaded — the page is erroring.",
+        error,
+        context: { slug },
+      });
+      throw error;
+    }
   }
 
-  // Fall back to static seed articles
+  // Seed articles that ship with the code
   const staticPost = STATIC_BLOG_POSTS.find((sp) => sp.slug === slug);
   if (staticPost) {
     return {
@@ -128,8 +125,10 @@ export async function generateMetadata({
     return { title: "Article Not Found" };
   }
 
-  const title = getTitle(post, locale);
-  const description = getMetaDesc(post, locale);
+  const available = contentLocales(post);
+  const contentLocale = shownLocale(available, locale);
+  const { title, content } = articleIn(post, contentLocale);
+  const description = getMetaDesc(post, contentLocale, content);
 
   // Rendered on demand by /api/og/blog/[slug] — also the plain URL to grab for
   // manual posting.
@@ -138,7 +137,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: localeMetadataAlternates(locale, `/blog/${slug}`),
+    alternates: articleAlternates(available, locale, `/blog/${slug}`),
     openGraph: {
       ...openGraphBase(locale),
       title,
@@ -170,15 +169,15 @@ export default async function BlogArticlePage({
     notFound();
   }
 
-  const title = getTitle(post, locale);
-  const content = getContent(post, locale);
+  const contentLocale = shownLocale(contentLocales(post), locale);
+  const { title, content, dir } = articleIn(post, contentLocale);
   const readTime = estimateReadTime(content);
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: title,
-    description: getMetaDesc(post, locale),
+    description: getMetaDesc(post, contentLocale, content),
     datePublished: post.publishedAt?.toISOString(),
     author: {
       "@type": "Organization",
@@ -189,9 +188,9 @@ export default async function BlogArticlePage({
       name: "Tibyaan Academy",
       url: BASE_URL,
     },
-    mainEntityOfPage: `${BASE_URL}/${locale}/blog/${slug}`,
+    mainEntityOfPage: `${BASE_URL}/${contentLocale}/blog/${slug}`,
     keywords: post.keywords?.join(", "),
-    inLanguage: locale,
+    inLanguage: contentLocale,
   };
 
   return (
@@ -215,7 +214,7 @@ export default async function BlogArticlePage({
                 </Link>
                 <ChevronRight className="w-3 h-3" />
                 <Link
-                  href="/blog"
+                  href="/dars#articles"
                   className="hover:text-primary transition-colors"
                 >
                   {t("title")}
@@ -242,7 +241,11 @@ export default async function BlogArticlePage({
                 </div>
               )}
 
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary leading-tight">
+              <h1
+                lang={contentLocale}
+                dir={dir}
+                className="text-3xl md:text-4xl lg:text-5xl font-bold text-primary leading-tight"
+              >
                 {title}
               </h1>
 
@@ -278,14 +281,16 @@ export default async function BlogArticlePage({
           {/* Article Content */}
           <section className="pb-16">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-              <BlogContent content={content} />
+              <div lang={contentLocale} dir={dir}>
+                <BlogContent content={content} />
+              </div>
             </div>
           </section>
 
           {/* Back to blog */}
           <section className="pb-8">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-              <Link href="/blog">
+              <Link href="/dars#articles">
                 <Button variant="outline" className="gap-2">
                   <ArrowLeft className="w-4 h-4" />
                   {t("allArticles")}

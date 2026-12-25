@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getTeacherTests } from "@/lib/db/teacher-queries";
 import { TestsClient } from "./tests-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherTestsPage({
   params,
@@ -42,7 +43,14 @@ export default async function TeacherTestsPage({
       aiFeedback: r.test.aiFeedback,
     }));
   } catch (err) {
-    console.error("Failed to load tests:", err);
+    // Alert and rethrow — never fall through to an empty list: assigned tests would otherwise be invisible.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/tests",
+      summary: "Query failed on /teacher/tests — assigned tests would otherwise be invisible.",
+      error: err,
+    });
+    throw err;
   }
 
   return <TestsClient tests={tests} />;

@@ -114,6 +114,17 @@ const OG_LOCALE: Record<string, string> = {
  *
  *   openGraph: { ...openGraphBase(locale), title, description, url }
  */
+/**
+ * The language a shared link's preview (og:title/description) is written in.
+ * The site's default locale is Urdu, so tibyaanacademy.com — the link people
+ * actually forward — opens /ur, and WhatsApp showed an Urdu title. The owner
+ * wants link previews in English; the page itself (and its <title>, which is
+ * what Google uses) stays Urdu. Other locales keep their own language.
+ */
+export function shareLocale(locale: string): string {
+  return locale === "ur" ? "en" : locale;
+}
+
 export function openGraphBase(locale: string) {
   return {
     type: "website" as const,
@@ -143,7 +154,7 @@ export function localeAlternates(path = ""): Record<string, string> {
   return languages;
 }
 
-export function isSiteLocale(locale: string): boolean {
+export function isSiteLocale(locale: string): locale is (typeof SITE_LOCALES)[number] {
   return (SITE_LOCALES as readonly string[]).includes(locale);
 }
 

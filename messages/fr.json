@@ -29,7 +29,7 @@
     "email": "Email",
     "emailPlaceholder": "votre@email.com",
     "password": "Mot de passe",
-    "passwordPlaceholder": "Minimum 6 caractères",
+    "passwordPlaceholder": "Votre mot de passe",
     "confirmPassword": "Confirmer le mot de passe",
     "fullName": "Nom complet",
     "fullNamePlaceholder": "Votre nom complet",
@@ -50,7 +50,8 @@
     "parentWhatsapp": "Numéro WhatsApp des parents",
     "parentWhatsappPlaceholder": "+33-6-12345678",
     "addPhoto": "Ajouter une photo de profil",
-    "rememberMe": "Se souvenir de moi"
+    "rememberMe": "Se souvenir de moi",
+    "newPasswordPlaceholder": "Minimum 8 caractères"
   },
   "onboarding": {
     "title": "Commençons !",
@@ -1220,7 +1221,8 @@
     "sidebarContentReview": "Révision du contenu",
     "sidebarEmailDelivery": "Livraison des e-mails",
     "sidebarCohorts": "Cours collectifs",
-    "sidebarPricing": "Tarifs"
+    "sidebarPricing": "Tarifs",
+    "sidebarGrowth": "Croissance"
   },
   "notifications": {
     "title": "Notifications",
@@ -1356,7 +1358,7 @@
   },
   "privacyPage": {
     "title": "Politique de confidentialité",
-    "lastUpdated": "Dernière mise à jour : mars 2026",
+    "lastUpdated": "Dernière mise à jour : décembre 2026",
     "section1Title": "Informations que nous collectons",
     "section1Content": "Nous collectons les informations personnelles que vous fournissez lors de la création d'un compte, notamment votre nom, votre adresse e-mail et vos informations de paiement. Nous collectons également des données d'utilisation telles que la progression des leçons, les scores aux quiz et les analyses d'apprentissage afin d'améliorer votre expérience.",
     "section2Title": "Comment nous utilisons vos informations",
@@ -1366,7 +1368,9 @@
     "section4Title": "Confidentialité des enfants",
     "section4Content": "Nous prenons la confidentialité des enfants très au sérieux. Pour les étudiants de moins de 13 ans, nous exigeons le consentement parental avant la création du compte. Les parents peuvent consulter, modifier ou supprimer les informations de leur enfant à tout moment en nous contactant.",
     "section5Title": "Contactez-nous",
-    "section5Content": "Si vous avez des questions concernant cette politique de confidentialité ou vos données personnelles, veuillez nous contacter à academytibyaan@gmail.com. Nous répondrons à votre demande dans un délai de 30 jours."
+    "section5Content": "Si vous avez des questions concernant cette politique de confidentialité ou vos données personnelles, veuillez nous contacter à academytibyaan@gmail.com. Nous répondrons à votre demande dans un délai de 30 jours.",
+    "section6Title": "Cookies et publicité",
+    "section6Content": "Nous utilisons Google Analytics pour comprendre comment notre site est utilisé. Si vous acceptez les cookies, nous pouvons aussi utiliser des outils de mesure de Google, Meta (Facebook et Instagram) et TikTok pour savoir laquelle de nos annonces vous a amené ici. Ces outils reçoivent l'adresse des pages que vous visitez sur notre site public et le fait que vous avez envoyé une demande ou créé un compte. Nous ne leur envoyons ni votre nom, ni votre e-mail, ni votre numéro de téléphone, ni le cours choisi ; ils ne fonctionnent pas dans les comptes des élèves, des enseignants ou de l'administration, et nous ne créons pas d'audiences publicitaires à partir de votre visite. Si vous acceptez, nous retenons pendant 90 jours au maximum l'annonce ou le site qui vous a amené. Lorsque vous nous envoyez une demande, nous conservons vos coordonnées avec cette provenance afin de pouvoir vous répondre. Vous pouvez modifier votre choix à tout moment dans « Paramètres des cookies » en bas de page."
   },
   "termsPage": {
     "title": "Conditions générales",
@@ -1863,5 +1867,43 @@
     "sendNewLink": "Envoyer un nouveau lien",
     "doneTitle": "Mot de passe modifié",
     "doneBody": "Redirection vers votre tableau de bord…"
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "Nous aimerions utiliser des cookies pour savoir quelles annonces et quelles pages aident les familles à nous trouver. Rien n'est enregistré à des fins publicitaires sans votre accord.",
+    "policy": "Politique de confidentialité",
+    "accept": "Accepter",
+    "reject": "Non, merci",
+    "settings": "Paramètres des cookies"
+  },
+  "freeTrialPage": {
+    "metaTitle": "5 jours d'essai gratuit : cours de Coran en direct",
+    "metaDescription": "Cours de Coran individuels sur Zoom avec un enseignant en direct. 5 jours gratuits, sans carte bancaire. Indiquez votre pays et votre cours.",
+    "titleNazra": "Apprenez à lire le Coran, seul à seul avec un enseignant",
+    "titleHifz": "Mémorisez le Coran, seul à seul avec un enseignant",
+    "titleArabic": "Apprenez l'arabe, seul à seul avec un enseignant",
+    "titleAalim": "Suivez le cours Aalim en ligne avec un enseignant",
+    "subtitle": "Des cours sur Zoom, chez vous, à l'heure qui convient à votre famille. Essayez 5 jours gratuitement.",
+    "point1": "Un élève, un enseignant",
+    "point2": "Vous choisissez les jours et l'heure",
+    "point3": "Pas de carte bancaire pour l'essai",
+    "point4": "Aucun prélèvement automatique à la fin",
+    "formTitle": "Demandez votre essai gratuit",
+    "formSubtitle": "Une minute suffit. Nous répondons sur WhatsApp sous 24 heures.",
+    "stepsTitle": "Et ensuite ?",
+    "step1": "Vous envoyez le formulaire.",
+    "step2": "Nous vous écrivons sur WhatsApp pour fixer le jour et l'heure.",
+    "step3": "Vous rencontrez l'enseignant sur Zoom. Un téléphone, une tablette ou un ordinateur suffit.",
+    "priceTitle": "Le prix après l'essai",
+    "priceLink": "Voir tous les tarifs",
+    "whatsapp": "Poser une question sur WhatsApp"
+  },
+  "passwordStrength": {
+    "label": "Force du mot de passe",
+    "weak": "Faible",
+    "fair": "Moyen",
+    "good": "Bon",
+    "strong": "Fort",
+    "hint": "Utilisez 12 caractères ou plus, avec des chiffres et un symbole."
   }
 }

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Clock, Users, RefreshCw } from "lucide-react";
+import { CheckCircle2, Clock, Megaphone, Users, RefreshCw } from "lucide-react";
+import { sourceLabel, type Attribution } from "@/lib/attribution";
 
 interface Request {
   id: string;
@@ -18,23 +19,43 @@ interface Request {
   locale: string;
   status: string;
   created_at: string;
+  attribution: Attribution | null;
 }
 
 export default function EnrollmentRequestsClient() {
   const t = useTranslations("admin");
   const [requests, setRequests] = useState<Request[]>([]);
   const [loading, setLoading] = useState(true);
-
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const fetch_ = () => {
     setLoading(true);
-    fetch("/api/enrollment-requests")
-      .then((r) => r.json())
-      .then((d) => setRequests(d.requests ?? []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    setReloadKey((k) => k + 1);
   };
 
-  useEffect(() => { fetch_(); }, []);
+  // A failed load says so; it used to swallow the error and show no leads.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/enrollment-requests")
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((d) => {
+        if (cancelled) return;
+        setRequests(d.requests ?? []);
+        setLoadError(null);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setLoadError(e instanceof Error ? e.message : "failed");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
   const markContacted = async (id: string) => {
     await fetch(`/api/enrollment-requests/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "contacted" }) });
@@ -42,6 +63,15 @@ export default function EnrollmentRequestsClient() {
   };
 
   if (loading) return <div className="p-8 text-muted-foreground">Loading...</div>;
+  if (loadError)
+    return (
+      <div role="alert" className="p-8 text-destructive">
+        Enrollment requests could not be loaded ({loadError}).{" "}
+        <button type="button" className="underline" onClick={fetch_}>
+          Try again
+        </button>
+      </div>
+    );
 
   const pending = requests.filter((r) => r.status === "pending");
   const contacted = requests.filter((r) => r.status !== "pending");
@@ -91,6 +121,10 @@ export default function EnrollmentRequestsClient() {
                 {req.message && (
                   <p className="text-xs text-muted-foreground italic mt-1">&ldquo;{req.message}&rdquo;</p>
                 )}
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Megaphone className="w-3 h-3" />
+                  Came from: {sourceLabel(req.attribution)}
+                </p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   {new Date(req.created_at).toLocaleString()}

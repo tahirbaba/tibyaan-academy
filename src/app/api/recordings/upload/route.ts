@@ -55,7 +55,10 @@ export async function POST(request: NextRequest) {
   const recordingId = randomUUID();
   const key = getRecordingKey(matchId, recordingId);
 
-  const uploadUrl = await getPresignedUploadUrl(key, contentType, 3600, RECORDINGS_BUCKET);
+  const uploadUrl = await getPresignedUploadUrl(key, contentType, 3600, RECORDINGS_BUCKET, {
+    // Recordings of children: never a public bucket. Viewed via signRecordingUrl.
+    publicBucket: false,
+  });
 
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days

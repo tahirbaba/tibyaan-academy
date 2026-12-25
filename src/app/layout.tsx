@@ -27,6 +27,7 @@ const geistMono = Geist_Mono({
 import { SITE_URL as BASE_URL } from "@/lib/site-config";
 import { lowestPrice, highestPrice } from "@/lib/pricing";
 import { getPricingOrNull } from "@/lib/pricing-server";
+import { CONSENT_DEFAULT_SCRIPT } from "@/lib/consent-default";
 
 const rtlLocales = ["ur", "ar"];
 
@@ -85,6 +86,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "tamP0xBeTO981V7OWrKzNvCzRPvvsT7xQ9szNZKHpjU",
+    // Meta Business domain verification for tibyaanacademy.com. Public by
+    // design; removing it un-verifies the domain in Meta Business Settings.
+    other: { "facebook-domain-verification": "xp0bf74h3qk346m9mh0dxax5ha3xmp" },
   },
   robots: {
     index: true,
@@ -133,6 +137,8 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Must run before Google's tag. Without a GA id there is no tag. */}
+        {gaId ? <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} /> : null}
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#1B4332" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

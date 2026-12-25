@@ -1675,6 +1675,8 @@ export const enrollmentRequests = pgTable("enrollment_requests", {
   locale: varchar("locale", { length: 10 }).notNull().default("en"),
   status: varchar("status", { length: 50 }).notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Ad or site the visitor came from. See docs/migration-enquiry-attribution.sql. */
+  attribution: jsonb("attribution"),
 });
 
 // ========================

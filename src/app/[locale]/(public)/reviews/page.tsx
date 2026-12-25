@@ -5,6 +5,7 @@ import { Footer } from "@/components/shared/footer";
 import { Star } from "lucide-react";
 
 import { SITE_URL as BASE_URL, localeMetadataAlternates, openGraphBase } from "@/lib/site-config";
+import { sendFailureAlert } from "@/lib/alerts";
 
 const reviewsMeta: Record<string, { title: string; description: string }> = {
   ur: {
@@ -85,8 +86,15 @@ export default async function ReviewsPage() {
       .innerJoin(courses, eq(reviewsTable.courseId, courses.id))
       .where(eq(reviewsTable.isApproved, true))
       .orderBy(desc(reviewsTable.createdAt));
-  } catch {
-    // DB unavailable — show empty state
+  } catch (error) {
+    // Alert and rethrow — never fall through to an empty list: the public reviews page would otherwise show no reviews.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/reviews",
+      summary: "Query failed on /reviews — the public reviews page would otherwise show no reviews.",
+      error: error,
+    });
+    throw error;
   }
 
   return (

@@ -2,6 +2,7 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter, usePathname } from "@/i18n/navigation";
+import { reopenConsent } from "@/lib/consent";
 import { Youtube, Linkedin, Facebook, Instagram, MessageCircle } from "lucide-react";
 
 const languages = [
@@ -24,6 +25,7 @@ const socials = [
 export function Footer() {
   const t = useTranslations("footer");
   const tc = useTranslations("common");
+  const tConsent = useTranslations("consent");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -115,6 +117,15 @@ export function Footer() {
                 <Link href="/faq" className="opacity-70 hover:opacity-100 transition-opacity">
                   FAQ
                 </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={reopenConsent}
+                  className="opacity-70 hover:opacity-100 transition-opacity"
+                >
+                  {tConsent("settings")}
+                </button>
               </li>
             </ul>
           </div>
