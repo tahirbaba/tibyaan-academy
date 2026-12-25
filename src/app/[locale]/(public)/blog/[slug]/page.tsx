@@ -214,7 +214,7 @@ export default async function BlogArticlePage({
                 </Link>
                 <ChevronRight className="w-3 h-3" />
                 <Link
-                  href="/blog"
+                  href="/dars#articles"
                   className="hover:text-primary transition-colors"
                 >
                   {t("title")}
@@ -290,7 +290,7 @@ export default async function BlogArticlePage({
           {/* Back to blog */}
           <section className="pb-8">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-              <Link href="/blog">
+              <Link href="/dars#articles">
                 <Button variant="outline" className="gap-2">
                   <ArrowLeft className="w-4 h-4" />
                   {t("allArticles")}

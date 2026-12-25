@@ -4,7 +4,8 @@ import { listDars, type DarsRow } from "@/lib/db/dars-queries";
 import { sendFailureAlert } from "@/lib/alerts";
 import { Link } from "@/i18n/navigation";
 import { BookOpen, Calendar } from "lucide-react";
-import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
+import { localeMetadataAlternates, absoluteUrl, isSiteLocale, openGraphBase } from "@/lib/site-config";
+import { articlesIn, type ArticleLink } from "@/lib/content/articles";
 import { publishedDars } from "@/lib/content/publication";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
@@ -72,15 +73,19 @@ export default async function DarsListPage({
    * listDars() already survives a missing recoverable column on its own, so
    * this throws only for real faults.
    */
-  let posts;
+  let posts: DarsRow[];
+  let articles: ArticleLink[];
   try {
-    posts = await listDars(publishedDars(), 50, "dars list page");
+    [posts, articles] = await Promise.all([
+      listDars(publishedDars(), 50, "dars list page"),
+      isSiteLocale(locale) ? articlesIn(locale, 60) : [],
+    ]);
   } catch (error) {
     // Alert, then rethrow. The catch exists to make the failure louder, never
     // to absorb it: the page still errors and the error boundary still shows.
     await sendFailureAlert({
       source: "/dars list page",
-      summary: "The dars list query failed — the page is erroring for every visitor.",
+      summary: "The dars or articles query failed — the page is erroring for every visitor.",
       error,
       context: { locale },
     });
@@ -103,6 +108,14 @@ export default async function DarsListPage({
     ar: "المعرفة الإسلامية اليومية - القرآن والحديث والفقه والسيرة والدعاء",
     fr: "Savoir islamique quotidien - Coran, Hadith, Fiqh, Sira et Doua",
     id: "Pengetahuan Islam harian - Al-Quran, Hadits, Fikih, Sirah & Doa",
+  };
+
+  const articlesTitle: Record<string, string> = {
+    en: "Guides for families",
+    ur: "خاندانوں کے لیے رہنما مضامین",
+    ar: "مقالات إرشادية للأسرة",
+    fr: "Guides pour les familles",
+    id: "Panduan untuk keluarga",
   };
 
   return (
@@ -172,6 +185,27 @@ export default async function DarsListPage({
             );
           })}
         </div>
+      )}
+
+      {articles.length > 0 && (
+        <section id="articles" className="mt-16 scroll-mt-24">
+          <h2 className="text-2xl font-bold text-foreground mb-5">
+            {articlesTitle[locale] ?? articlesTitle.en}
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {articles.map((article) => (
+              <li key={article.slug}>
+                <Link
+                  href={`/blog/${article.slug}`}
+                  className="flex h-full items-start gap-3 rounded-xl border bg-card p-4 font-medium text-foreground hover:bg-muted/30 hover:border-emerald-600/40 hover:text-emerald-600 transition-colors"
+                >
+                  <BookOpen className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  {article.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       </main>
       <Footer />

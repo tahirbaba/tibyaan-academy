@@ -143,7 +143,7 @@ export function localeAlternates(path = ""): Record<string, string> {
   return languages;
 }
 
-export function isSiteLocale(locale: string): boolean {
+export function isSiteLocale(locale: string): locale is (typeof SITE_LOCALES)[number] {
   return (SITE_LOCALES as readonly string[]).includes(locale);
 }
 
