@@ -4,6 +4,29 @@ import { getDb } from "@/lib/db";
 import { aiChatHistory, lessons, hifzTracker, weeklyTests, enrollments } from "@/lib/db/schema";
 import { eq, and, asc, count, avg } from "drizzle-orm";
 import { getUstazSystemPrompt, DAILY_MESSAGE_LIMIT } from "@/lib/claude/ustaz";
+import {
+  CLAUDE_MESSAGES_URL,
+  CLAUDE_MODEL,
+  THINKING_HEADROOM_TOKENS,
+} from "@/lib/claude/model";
+import { sendFailureAlert } from "@/lib/alerts";
+
+/**
+ * AI Ustaz bypasses BaseAgent, so it never had BaseAgent's alerting: a retired
+ * model or a bad key showed every student an error and told nobody. A 4xx other
+ * than 429 will not fix itself, so the first one per process sends an alert.
+ */
+let ustazAlertSent = false;
+
+async function alertUstazDown(message: string, status: number): Promise<void> {
+  if (ustazAlertSent || status < 400 || status >= 500 || status === 429) return;
+  ustazAlertSent = true;
+  await sendFailureAlert({
+    source: "api/ai-ustaz",
+    summary: `AI Ustaz cannot answer students (Claude API ${status})`,
+    error: new Error(message),
+  });
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -134,6 +157,10 @@ export async function POST(request: NextRequest) {
       studentActivity,
     });
 
+    // A conversation must open with the student. The last 20 rows can start on a
+    // reply when an earlier question went unanswered.
+    while (messages[0]?.role === "assistant") messages.shift();
+
     messages.push({ role: "user", content: message });
 
     // Save user message to DB
@@ -156,7 +183,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Call Claude API with streaming
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch(CLAUDE_MESSAGES_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -164,8 +191,9 @@ export async function POST(request: NextRequest) {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-5-20250929",
-        max_tokens: 1024,
+        model: CLAUDE_MODEL,
+        max_tokens: 1024 + THINKING_HEADROOM_TOKENS,
+        output_config: { effort: "low" },
         system: systemPrompt,
         messages,
         stream: true,
@@ -174,12 +202,14 @@ export async function POST(request: NextRequest) {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("Claude API error:", errorText);
+      console.error("Claude API error:", response.status, errorText);
+      await alertUstazDown(`Claude API error ${response.status}: ${errorText}`, response.status);
       return NextResponse.json({ error: "AI service error" }, { status: 502 });
     }
 
     // Stream the response back, collecting full text for DB persistence
     let fullAssistantText = "";
+    let stopReason: string | null = null;
     const encoder = new TextEncoder();
     const readable = new ReadableStream({
       async start(controller) {
@@ -213,6 +243,12 @@ export async function POST(request: NextRequest) {
                       encoder.encode(`data: ${JSON.stringify({ text: parsed.delta.text })}\n\n`)
                     );
                   }
+                  if (parsed.type === "message_delta" && parsed.delta?.stop_reason) {
+                    stopReason = parsed.delta.stop_reason;
+                  }
+                  if (parsed.type === "error") {
+                    console.error("Claude stream error:", data);
+                  }
                   if (parsed.type === "message_stop") {
                     controller.enqueue(encoder.encode("data: [DONE]\n\n"));
                   }
@@ -225,6 +261,12 @@ export async function POST(request: NextRequest) {
         } catch (error) {
           console.error("Stream error:", error);
         } finally {
+          // No text means the student is looking at an empty bubble (the client
+          // shows its error message for that). Record why.
+          if (!fullAssistantText) {
+            console.error("AI Ustaz produced no text. stop_reason:", stopReason);
+          }
+
           // Save assistant response to DB
           if (user && sessionId && fullAssistantText) {
             try {

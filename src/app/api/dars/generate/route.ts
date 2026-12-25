@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { orchestrate } from "@/lib/agents/orchestrator";
 import { withCron } from "@/lib/cron-auth";
 
+/** One long generation call; the default limit can be shorter than it needs. */
+export const maxDuration = 300;
+
 const CATEGORIES = ["quran", "hadith", "fiqh", "seerah", "dua"] as const;
 
 export const GET = withCron("/api/dars/generate", generateDars);

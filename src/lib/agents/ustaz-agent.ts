@@ -77,7 +77,6 @@ Rules:
 
     const { text, tokensUsed } = await this.callClaude(messages, {
       maxTokens: 1024,
-      temperature: 0.7,
     });
 
     return {
