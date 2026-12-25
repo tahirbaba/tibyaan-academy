@@ -1862,5 +1862,27 @@
     "accept": "Accept",
     "reject": "No, thank you",
     "settings": "Cookie settings"
+  },
+  "freeTrialPage": {
+    "metaTitle": "Try 5 Days Free: Live Online Quran Classes",
+    "metaDescription": "One-to-one Quran lessons on Zoom with a live teacher. Try 5 days free, no credit card. Tell us your country and course and we will arrange a time.",
+    "titleNazra": "Learn to read the Quran, one to one with a live teacher",
+    "titleHifz": "Memorise the Quran, one to one with a live teacher",
+    "titleArabic": "Learn Arabic, one to one with a live teacher",
+    "titleAalim": "Study the Aalim course online with a live teacher",
+    "subtitle": "Lessons on Zoom, at home, at a time that suits your family. Try 5 days free.",
+    "point1": "One student, one teacher",
+    "point2": "You choose the days and the time",
+    "point3": "No credit card for the trial",
+    "point4": "Nothing is charged automatically when it ends",
+    "formTitle": "Ask for your free trial",
+    "formSubtitle": "It takes a minute. We reply on WhatsApp within 24 hours.",
+    "stepsTitle": "What happens next",
+    "step1": "You send the form.",
+    "step2": "We message you on WhatsApp and agree a day and time.",
+    "step3": "You meet the teacher on Zoom. All you need is a phone, tablet or computer.",
+    "priceTitle": "What it costs after the trial",
+    "priceLink": "See all prices",
+    "whatsapp": "Ask on WhatsApp"
   }
 }

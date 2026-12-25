@@ -1873,5 +1873,27 @@
     "accept": "Accepter",
     "reject": "Non, merci",
     "settings": "Paramètres des cookies"
+  },
+  "freeTrialPage": {
+    "metaTitle": "5 jours d'essai gratuit : cours de Coran en direct",
+    "metaDescription": "Cours de Coran individuels sur Zoom avec un enseignant en direct. 5 jours gratuits, sans carte bancaire. Indiquez votre pays et votre cours.",
+    "titleNazra": "Apprenez à lire le Coran, seul à seul avec un enseignant",
+    "titleHifz": "Mémorisez le Coran, seul à seul avec un enseignant",
+    "titleArabic": "Apprenez l'arabe, seul à seul avec un enseignant",
+    "titleAalim": "Suivez le cours Aalim en ligne avec un enseignant",
+    "subtitle": "Des cours sur Zoom, chez vous, à l'heure qui convient à votre famille. Essayez 5 jours gratuitement.",
+    "point1": "Un élève, un enseignant",
+    "point2": "Vous choisissez les jours et l'heure",
+    "point3": "Pas de carte bancaire pour l'essai",
+    "point4": "Aucun prélèvement automatique à la fin",
+    "formTitle": "Demandez votre essai gratuit",
+    "formSubtitle": "Une minute suffit. Nous répondons sur WhatsApp sous 24 heures.",
+    "stepsTitle": "Et ensuite ?",
+    "step1": "Vous envoyez le formulaire.",
+    "step2": "Nous vous écrivons sur WhatsApp pour fixer le jour et l'heure.",
+    "step3": "Vous rencontrez l'enseignant sur Zoom. Un téléphone, une tablette ou un ordinateur suffit.",
+    "priceTitle": "Le prix après l'essai",
+    "priceLink": "Voir tous les tarifs",
+    "whatsapp": "Poser une question sur WhatsApp"
   }
 }

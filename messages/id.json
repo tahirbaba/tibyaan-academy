@@ -1873,5 +1873,27 @@
     "accept": "Setuju",
     "reject": "Tidak, terima kasih",
     "settings": "Pengaturan cookie"
+  },
+  "freeTrialPage": {
+    "metaTitle": "Coba 5 Hari Gratis: Kelas Quran Online Langsung",
+    "metaDescription": "Belajar Quran privat lewat Zoom dengan guru langsung. Coba 5 hari gratis tanpa kartu kredit. Beri tahu negara dan kursus Anda, kami atur jadwalnya.",
+    "titleNazra": "Belajar membaca Al-Quran, privat dengan guru langsung",
+    "titleHifz": "Menghafal Al-Quran, privat dengan guru langsung",
+    "titleArabic": "Belajar bahasa Arab, privat dengan guru langsung",
+    "titleAalim": "Belajar kursus Aalim online dengan guru langsung",
+    "subtitle": "Kelas lewat Zoom dari rumah, pada waktu yang cocok untuk keluarga Anda. Coba 5 hari gratis.",
+    "point1": "Satu murid, satu guru",
+    "point2": "Anda memilih hari dan jamnya",
+    "point3": "Tanpa kartu kredit untuk masa coba",
+    "point4": "Tidak ada tagihan otomatis setelah selesai",
+    "formTitle": "Minta masa coba gratis",
+    "formSubtitle": "Hanya satu menit. Kami membalas lewat WhatsApp dalam 24 jam.",
+    "stepsTitle": "Langkah berikutnya",
+    "step1": "Anda mengirim formulir.",
+    "step2": "Kami menghubungi Anda lewat WhatsApp untuk menentukan hari dan jam.",
+    "step3": "Anda bertemu guru di Zoom. Cukup dengan ponsel, tablet, atau komputer.",
+    "priceTitle": "Biaya setelah masa coba",
+    "priceLink": "Lihat semua harga",
+    "whatsapp": "Tanya lewat WhatsApp"
   }
 }
