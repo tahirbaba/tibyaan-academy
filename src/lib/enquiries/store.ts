@@ -99,3 +99,32 @@ export async function listEnquiries(limit: number): Promise<StoredEnquiry[]> {
     return rows as unknown as StoredEnquiry[];
   }
 }
+
+export interface EnquiryOrigin {
+  country: string;
+  course: string;
+  createdAt: Date;
+  attribution: Attribution | null;
+}
+
+/** Where recent enquiries came from. No names or numbers: this feeds reports. */
+export async function enquiryOrigins(days: number): Promise<EnquiryOrigin[]> {
+  const db = getDb();
+  const read = async (attribution: ReturnType<typeof sql>) => {
+    const { rows } = await db.execute(sql`
+      SELECT country, course, created_at, ${attribution} AS attribution
+      FROM enrollment_requests
+      WHERE created_at > now() - make_interval(days => ${days})
+    `);
+    return (rows as { country: string; course: string; created_at: string; attribution: Attribution | null }[]).map(
+      ({ created_at, ...rest }) => ({ ...rest, createdAt: new Date(created_at) })
+    );
+  };
+  try {
+    return await read(sql`attribution`);
+  } catch (error) {
+    if (!attributionColumnMissing(error)) throw error;
+    await alertMissingColumn(error);
+    return read(sql`NULL`);
+  }
+}
