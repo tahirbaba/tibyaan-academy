@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Clock, Users, RefreshCw } from "lucide-react";
+import { CheckCircle2, Clock, Megaphone, Users, RefreshCw } from "lucide-react";
+import { sourceLabel, type Attribution } from "@/lib/attribution";
 
 interface Request {
   id: string;
@@ -18,19 +19,25 @@ interface Request {
   locale: string;
   status: string;
   created_at: string;
+  attribution: Attribution | null;
 }
 
 export default function EnrollmentRequestsClient() {
   const t = useTranslations("admin");
   const [requests, setRequests] = useState<Request[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const fetch_ = () => {
     setLoading(true);
+    setFailed(false);
     fetch("/api/enrollment-requests")
-      .then((r) => r.json())
-      .then((d) => setRequests(d.requests ?? []))
-      .catch(() => {})
+      .then((r) => {
+        if (!r.ok) throw new Error(`enquiries ${r.status}`);
+        return r.json();
+      })
+      .then((d) => setRequests(d.requests))
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -61,7 +68,13 @@ export default function EnrollmentRequestsClient() {
         </Button>
       </div>
 
-      {requests.length === 0 && (
+      {failed && (
+        <p role="alert" className="text-center py-4 text-sm font-medium text-red-600">
+          Enquiries could not be loaded. This does not mean there are none — press Refresh.
+        </p>
+      )}
+
+      {!failed && requests.length === 0 && (
         <p className="text-muted-foreground text-center py-12">No enrollment requests yet.</p>
       )}
 
@@ -91,6 +104,10 @@ export default function EnrollmentRequestsClient() {
                 {req.message && (
                   <p className="text-xs text-muted-foreground italic mt-1">&ldquo;{req.message}&rdquo;</p>
                 )}
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Megaphone className="w-3 h-3" />
+                  Came from: {sourceLabel(req.attribution)}
+                </p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   {new Date(req.created_at).toLocaleString()}

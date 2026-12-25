@@ -7,6 +7,7 @@ import { SectionHeading } from "./primitives";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
 import { trackEnrollmentSubmit } from "@/lib/analytics";
+import { currentAttribution } from "@/lib/attribution-client";
 
 const countries = [
   "Pakistan", "UK", "USA", "UAE", "Canada",
@@ -39,7 +40,7 @@ export function EnrollmentFormSection() {
       const res = await fetch("/api/enrollment-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, locale }),
+        body: JSON.stringify({ ...form, locale, attribution: currentAttribution() }),
       });
       if (!res.ok) throw new Error(`enrollment request ${res.status}`);
       trackEnrollmentSubmit(form.country, form.course);
