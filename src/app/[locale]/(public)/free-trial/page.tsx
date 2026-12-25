@@ -15,18 +15,19 @@ import { FreeTrialForm } from "./free-trial-form";
  * form. Kept out of Google's results, because the same words are already on the
  * course and country pages and this must not compete with them.
  */
-const COURSES: Record<string, { key: CourseKey; title: string; name: string }> = {
+// Maps, not objects: the keys come from the address bar.
+const COURSES = new Map<string, { key: CourseKey; title: string; name: string }>(Object.entries({
   nazra: { key: "nazra", title: "titleNazra", name: "Nazra Quran" },
   hifz: { key: "hifz", title: "titleHifz", name: "Hifz Quran" },
   arabic: { key: "arabic", title: "titleArabic", name: "Arabic Language" },
   aalim: { key: "aalim", title: "titleAalim", name: "Aalim Course" },
-};
+}));
 
-const COUNTRIES: Record<string, string> = {
+const COUNTRIES = new Map(Object.entries({
   uk: "UK", usa: "USA", canada: "Canada", australia: "Australia", uae: "UAE",
   saudi: "Saudi Arabia", germany: "Germany", france: "France",
   indonesia: "Indonesia", pakistan: "Pakistan",
-};
+}));
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -62,9 +63,9 @@ export default async function FreeTrialPage({
   const [{ locale }, search] = await Promise.all([params, searchParams]);
   const [t, pricing] = await Promise.all([getTranslations("freeTrialPage"), getPricing()]);
 
-  const chosen = COURSES[first(search.course)];
-  const course = chosen ?? COURSES.nazra;
-  const country = COUNTRIES[first(search.country)] ?? "";
+  const chosen = COURSES.get(first(search.course));
+  const course = chosen ?? COURSES.get("nazra")!;
+  const country = COUNTRIES.get(first(search.country)) ?? "";
 
   return (
     <div className="flex flex-col min-h-screen">
