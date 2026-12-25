@@ -35,11 +35,13 @@ import {
   FileCheck,
   Mail,
   DollarSign,
+  TrendingUp,
 } from "lucide-react";
 import { NotificationBell } from "@/components/shared/notification-bell";
 
 const navItems = [
   { key: "sidebarDashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { key: "sidebarGrowth", href: "/admin/growth", icon: TrendingUp },
   { key: "sidebarUsers", href: "/admin/users", icon: Users },
   { key: "sidebarCourses", href: "/admin/courses", icon: BookOpen },
   { key: "sidebarVideos", href: "/admin/videos", icon: Video },

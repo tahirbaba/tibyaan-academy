@@ -1220,7 +1220,8 @@
     "sidebarContentReview": "مراجعة المحتوى",
     "sidebarEmailDelivery": "تسليم البريد",
     "sidebarCohorts": "الحصص الجماعية",
-    "sidebarPricing": "الأسعار"
+    "sidebarPricing": "الأسعار",
+    "sidebarGrowth": "النمو"
   },
   "notifications": {
     "title": "الإشعارات",

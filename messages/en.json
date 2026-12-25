@@ -1209,7 +1209,8 @@
     "sidebarContentReview": "Content Review",
     "sidebarEmailDelivery": "Email Delivery",
     "sidebarCohorts": "Group Classes",
-    "sidebarPricing": "Pricing"
+    "sidebarPricing": "Pricing",
+    "sidebarGrowth": "Growth"
   },
   "notifications": {
     "title": "Notifications",

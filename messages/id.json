@@ -1220,7 +1220,8 @@
     "sidebarContentReview": "Tinjauan Konten",
     "sidebarEmailDelivery": "Pengiriman Email",
     "sidebarCohorts": "Kelas Grup",
-    "sidebarPricing": "Harga"
+    "sidebarPricing": "Harga",
+    "sidebarGrowth": "Pertumbuhan"
   },
   "notifications": {
     "title": "Notifikasi",

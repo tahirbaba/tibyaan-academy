@@ -1220,7 +1220,8 @@
     "sidebarContentReview": "Révision du contenu",
     "sidebarEmailDelivery": "Livraison des e-mails",
     "sidebarCohorts": "Cours collectifs",
-    "sidebarPricing": "Tarifs"
+    "sidebarPricing": "Tarifs",
+    "sidebarGrowth": "Croissance"
   },
   "notifications": {
     "title": "Notifications",
