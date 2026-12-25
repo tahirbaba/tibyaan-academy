@@ -1,3 +1,4 @@
+import type { GetStepTools } from "inngest";
 import { inngest } from "@/lib/inngest";
 import { inngestFailureHandler } from "@/lib/alerts";
 import { SITE_URL } from "@/lib/site-config";
@@ -10,7 +11,7 @@ export const generateBlogArticle = inngest.createFunction(
     onFailure: inngestFailureHandler("generate-blog-article"),
     triggers: [{ event: "blog/generate.requested" }],
   },
-  async ({ event, step }: { event: { data: { keyword: string; country: string; language: string } }; step: any }) => {
+  async ({ event, step }: { event: { data: { keyword: string; country: string; language: string } }; step: GetStepTools<typeof inngest> }) => {
     const { keyword, country, language } = event.data;
 
     const article = await step.run("generate-with-claude", async () => {

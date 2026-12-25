@@ -23,7 +23,47 @@ const securityHeaders = [
   // checker could never record (verified on the live site, Dec 2026).
   // Same-origin only; embedded third-party frames still get no microphone.
   { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
+  // Report-Only: the browser enforces nothing, it only reports what this
+  // policy WOULD block. Watch the reports (Sentry, or the browser console)
+  // for a few weeks, add any legitimate origin that shows up, and only then
+  // rename the header to Content-Security-Policy. Switching straight to an
+  // enforced policy risks blanking captcha, payments or analytics silently.
+  { key: "Content-Security-Policy-Report-Only", value: buildCsp() },
 ];
+
+/** Sentry's CSP report endpoint, derived from the public DSN when present. */
+function cspReportUri(): string | null {
+  const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+  if (!dsn) return null;
+  try {
+    const u = new URL(dsn);
+    const projectId = u.pathname.replace(/\//g, "");
+    return `${u.protocol}//${u.host}/api/${projectId}/security/?sentry_key=${u.username}`;
+  } catch {
+    return null;
+  }
+}
+
+function buildCsp(): string {
+  const directives = [
+    "default-src 'self'",
+    // 'unsafe-inline' is needed until Next's inline bootstrap scripts carry nonces.
+    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://va.vercel-scripts.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob: https:",
+    "connect-src 'self' https: wss:",
+    "frame-src 'self' https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com https://checkout.stripe.com",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'self'",
+  ];
+  const report = cspReportUri();
+  if (report) directives.push(`report-uri ${report}`);
+  return directives.join("; ");
+}
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -46,6 +86,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/admin/content-review": ["./src/assets/fonts/**"],
     "/api/admin/dars/[slug]/regenerate-poster": ["./src/assets/fonts/**"],
+    "/[locale]/opengraph-image": ["./src/assets/og/**"],
+    "/[locale]/twitter-image": ["./src/assets/og/**"],
   },
   images: {
     formats: ["image/avif", "image/webp"],
@@ -71,6 +113,24 @@ const nextConfig: NextConfig = {
       // rendered only teacher uploads and was linked from nowhere, so students
       // never saw them; /student/class-recordings now shows both sources.
       // Redirected rather than dropped so any existing link keeps working.
+      // Addresses people guess or older links use. Each points at the page
+      // that exists, instead of a 404 (Search Console listed 72 not-found).
+      ...[
+        ["/:locale(ur|ar|en|fr|id)/home", "/:locale"],
+        ["/:locale(ur|ar|en|fr|id)/nazra", "/:locale/courses/nazra-quran"],
+        ["/:locale(ur|ar|en|fr|id)/hifz", "/:locale/courses/hifz-quran"],
+        ["/:locale(ur|ar|en|fr|id)/arabic", "/:locale/courses/arabic-language"],
+        ["/:locale(ur|ar|en|fr|id)/aalim", "/:locale/courses/aalim-course"],
+        ["/:locale(ur|ar|en|fr|id)/course/:slug", "/:locale/courses/:slug"],
+        ["/:locale(ur|ar|en|fr|id)/group-class", "/:locale/group-classes"],
+        ["/:locale(ur|ar|en|fr|id)/privacy-policy", "/:locale/privacy"],
+        ["/:locale(ur|ar|en|fr|id)/terms-of-service", "/:locale/terms"],
+        ["/:locale(ur|ar|en|fr|id)/register", "/:locale/signup"],
+        ["/:locale(ur|ar|en|fr|id)/sign-up", "/:locale/signup"],
+        ["/:locale(ur|ar|en|fr|id)/signin", "/:locale/login"],
+        ["/:locale(ur|ar|en|fr|id)/sign-in", "/:locale/login"],
+        ["/index.html", "/"],
+      ].map(([source, destination]) => ({ source, destination, permanent: true })),
       {
         source: "/:locale/student/recordings",
         destination: "/:locale/student/class-recordings",

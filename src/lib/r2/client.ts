@@ -160,3 +160,20 @@ export async function deleteFromStorage(key: string, bucket = VIDEOS_BUCKET) {
 // Backward-compatible aliases
 export const uploadToR2 = uploadToStorage;
 export const deleteFromR2 = deleteFromStorage;
+
+/**
+ * Class recordings are of children: they must not be readable by anyone who
+ * has (or guesses) the URL. The bucket is created private, and every view gets
+ * a short-lived signed link from the stored object URL.
+ *
+ * Links that are not in the recordings bucket (an admin-pasted Zoom/Drive link,
+ * say) are returned unchanged. If signing fails, the error is thrown rather
+ * than handing back a link that would only 400.
+ */
+export async function signRecordingUrl(storedUrl: string, expiresIn = 3600): Promise<string> {
+  const marker = `/storage/v1/object/public/${RECORDINGS_BUCKET}/`;
+  const at = storedUrl.indexOf(marker);
+  if (at === -1) return storedUrl;
+  const key = decodeURIComponent(storedUrl.slice(at + marker.length).split("?")[0]);
+  return getPresignedDownloadUrl(key, expiresIn, RECORDINGS_BUCKET);
+}

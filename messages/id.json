@@ -29,7 +29,8 @@
     "email": "Email",
     "emailPlaceholder": "email@anda.com",
     "password": "Kata Sandi",
-    "passwordPlaceholder": "Minimal 6 karakter",
+    "passwordPlaceholder": "Kata sandi Anda",
+    "newPasswordPlaceholder": "Minimal 8 karakter",
     "confirmPassword": "Konfirmasi Kata Sandi",
     "fullName": "Nama Lengkap",
     "fullNamePlaceholder": "Nama lengkap Anda",
@@ -1863,5 +1864,13 @@
     "sendNewLink": "Kirim tautan baru",
     "doneTitle": "Kata sandi diubah",
     "doneBody": "Mengarahkan ke dasbor Anda…"
+  },
+  "passwordStrength": {
+    "label": "Kekuatan kata sandi",
+    "weak": "Lemah",
+    "fair": "Cukup",
+    "good": "Baik",
+    "strong": "Kuat",
+    "hint": "Gunakan 12 karakter atau lebih dengan angka dan simbol."
   }
 }

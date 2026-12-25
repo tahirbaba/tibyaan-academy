@@ -40,7 +40,11 @@ export function NotificationBell() {
   useEffect(() => {
     const refresh = () =>
       fetch("/api/notifications")
-        .then((res) => res.json())
+        .then((res) => {
+          // On a failed load keep what is shown rather than blanking the bell.
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
         .then((d) => setNotifications(d.notifications ?? []))
         .catch(() => {});
 

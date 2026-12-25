@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { users, notifications } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { AdminNotificationsClient } from "./admin-notifications-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function AdminNotificationsPage({
   params,
@@ -60,7 +61,14 @@ export default async function AdminNotificationsPage({
       createdAt: r.notification.createdAt.toISOString(),
     }));
   } catch (err) {
-    console.error("Failed to load notifications:", err);
+    // Alert and rethrow — never fall through to an empty list: notification history would otherwise show empty.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/admin/notifications",
+      summary: "Query failed on /admin/notifications — notification history would otherwise show empty.",
+      error: err,
+    });
+    throw err;
   }
 
   return <AdminNotificationsClient notifications={notifs} />;
