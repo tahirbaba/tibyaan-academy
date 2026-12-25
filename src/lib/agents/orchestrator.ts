@@ -18,9 +18,11 @@ import { BaseAgent } from "./base-agent";
 const TASK_ROUTING: Record<TaskType, AgentName> = {
   generate_daily_dars: "content-agent",
   generate_blog: "content-agent",
+  revise_blog: "content-agent",
   translate_content: "content-agent",
   optimize_seo: "seo-agent",
   generate_meta: "seo-agent",
+  weekly_growth_review: "seo-agent",
   chat_response: "ustaz-agent",
   moderate_video: "moderation-agent",
   moderate_content: "moderation-agent",

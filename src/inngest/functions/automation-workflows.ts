@@ -123,20 +123,8 @@ export const apiLimitMonitor = inngest.createFunction(
   }
 );
 
-// Workflow E — Weekly SEO Report
-export const weeklySeoreport = inngest.createFunction(
-  {
-    id: "weekly-seo-report",
-    onFailure: inngestFailureHandler("weekly-seo-report"),
-    triggers: [{ cron: "0 4 * * 5" }], // Friday 4 AM UTC = 9 AM PKT
-  },
-  async ({ step }: { step: any }) => {
-    await step.run("generate-seo-report", async () => {
-      const report = `Tibyaan Academy - Weekly SEO Report (${new Date().toDateString()})\n\nPlatform: ${SITE_URL}\nStatus: Active`;
-      await sendEmailNotification(ADMIN_EMAIL, "Weekly SEO Report — Tibyaan Academy", report);
-    });
-  }
-);
+// The weekly SEO report used to live here and only ever said "Status: Active".
+// The real one is /api/seo/weekly, run by Vercel Cron.
 
 // Helper functions
 async function sendWhatsAppMessage(to: string, message: string) {
