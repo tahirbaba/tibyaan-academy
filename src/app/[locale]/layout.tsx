@@ -11,6 +11,8 @@ import { FloatingWhatsApp } from "@/components/shared/floating-whatsapp";
 import { ExitIntentPopup } from "@/components/shared/exit-intent-popup";
 import { WhatsAppClickTracker } from "@/components/shared/whatsapp-click-tracker";
 import { AttributionCapture } from "@/components/shared/attribution-capture";
+import { ConsentManager } from "@/components/shared/consent-manager";
+import { adPixelIds } from "@/lib/ad-pixel-ids";
 
 import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
 import { getPricingOrNull } from "@/lib/pricing-server";
@@ -117,6 +119,7 @@ export default async function LocaleLayout({
         <PWAInstallPrompt />
         <FloatingWhatsApp />
         <ExitIntentPopup />
+        <ConsentManager {...adPixelIds()} />
       </NextIntlClientProvider>
       <ServiceWorkerRegistration />
       <Analytics />

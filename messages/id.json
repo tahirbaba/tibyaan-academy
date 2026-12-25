@@ -1356,7 +1356,7 @@
   },
   "privacyPage": {
     "title": "Kebijakan Privasi",
-    "lastUpdated": "Terakhir diperbarui: Maret 2026",
+    "lastUpdated": "Terakhir diperbarui: Desember 2026",
     "section1Title": "Informasi yang Kami Kumpulkan",
     "section1Content": "Kami mengumpulkan informasi pribadi yang Anda berikan saat membuat akun, termasuk nama, alamat email, dan informasi pembayaran Anda. Kami juga mengumpulkan data penggunaan seperti kemajuan pelajaran, nilai kuis, dan analitik pembelajaran untuk meningkatkan pengalaman Anda.",
     "section2Title": "Bagaimana Kami Menggunakan Informasi Anda",
@@ -1366,7 +1366,9 @@
     "section4Title": "Privasi Anak-Anak",
     "section4Content": "Kami menangani privasi anak-anak dengan serius. Untuk siswa di bawah 13 tahun, kami memerlukan persetujuan orang tua sebelum pembuatan akun. Orang tua dapat meninjau, mengubah, atau menghapus informasi anak mereka kapan saja dengan menghubungi kami.",
     "section5Title": "Hubungi Kami",
-    "section5Content": "Jika Anda memiliki pertanyaan tentang kebijakan privasi ini atau data pribadi Anda, silakan hubungi kami di academytibyaan@gmail.com. Kami akan merespons pertanyaan Anda dalam 30 hari."
+    "section5Content": "Jika Anda memiliki pertanyaan tentang kebijakan privasi ini atau data pribadi Anda, silakan hubungi kami di academytibyaan@gmail.com. Kami akan merespons pertanyaan Anda dalam 30 hari.",
+    "section6Title": "Cookie dan Iklan",
+    "section6Content": "Kami menggunakan Google Analytics untuk memahami bagaimana situs kami digunakan. Jika Anda menyetujui cookie, kami juga dapat menggunakan alat pengukuran dari Google, Meta (Facebook dan Instagram), dan TikTok untuk mengetahui iklan mana yang membawa Anda ke sini. Alat ini menerima alamat halaman yang Anda kunjungi di situs publik kami dan informasi bahwa Anda mengirim pertanyaan atau mendaftar. Kami tidak mengirimkan nama, email, nomor telepon, atau kursus yang Anda pilih; alat ini tidak berjalan di dalam akun siswa, guru, atau admin; dan kami tidak membuat daftar audiens iklan dari kunjungan Anda. Jika Anda setuju, kami mengingat hingga 90 hari iklan atau situs mana yang membawa Anda. Saat Anda mengirim pertanyaan, kami menyimpan data kontak Anda bersama sumber tersebut agar dapat menjawab Anda. Anda dapat mengubah pilihan kapan saja melalui “Pengaturan cookie” di bagian bawah halaman."
   },
   "termsPage": {
     "title": "Syarat & Ketentuan",
@@ -1863,5 +1865,13 @@
     "sendNewLink": "Kirim tautan baru",
     "doneTitle": "Kata sandi diubah",
     "doneBody": "Mengarahkan ke dasbor Anda…"
+  },
+  "consent": {
+    "title": "Cookie",
+    "body": "Kami ingin memakai cookie untuk mengetahui iklan dan halaman mana yang membantu keluarga menemukan kami. Tidak ada yang disimpan untuk keperluan iklan tanpa persetujuan Anda.",
+    "policy": "Kebijakan privasi",
+    "accept": "Setuju",
+    "reject": "Tidak, terima kasih",
+    "settings": "Pengaturan cookie"
   }
 }

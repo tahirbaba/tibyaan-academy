@@ -1345,7 +1345,7 @@
   },
   "privacyPage": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: March 2026",
+    "lastUpdated": "Last updated: December 2026",
     "section1Title": "Information We Collect",
     "section1Content": "We collect personal information you provide when creating an account, including your name, email address, and payment information. We also collect usage data such as lesson progress, quiz scores, and learning analytics to improve your experience.",
     "section2Title": "How We Use Your Information",
@@ -1355,7 +1355,9 @@
     "section4Title": "Children's Privacy",
     "section4Content": "We take children's privacy seriously. For students under 13, we require parental consent before account creation. Parents can review, modify, or delete their child's information at any time by contacting us.",
     "section5Title": "Contact Us",
-    "section5Content": "If you have questions about this privacy policy or your personal data, please contact us at academytibyaan@gmail.com. We will respond to your inquiry within 30 days."
+    "section5Content": "If you have questions about this privacy policy or your personal data, please contact us at academytibyaan@gmail.com. We will respond to your inquiry within 30 days.",
+    "section6Title": "Cookies and Advertising",
+    "section6Content": "We use Google Analytics to understand how our website is used. If you accept cookies, we may also use measurement tools from Google, Meta (Facebook and Instagram) and TikTok to learn which of our adverts brought you here. These tools receive the address of the pages you visit on our public website and the fact that you sent an enquiry or signed up. We do not send them your name, email address, phone number or the course you chose, they do not run inside student, teacher or admin accounts, and we do not build advertising audiences from your visit. If you accept, we remember for up to 90 days which advert or website brought you. When you send us an enquiry, we keep your contact details together with that source so that we can answer you. You can change your choice at any time under “Cookie settings” at the bottom of the page."
   },
   "termsPage": {
     "title": "Terms & Conditions",
@@ -1852,5 +1854,13 @@
     "sendNewLink": "Send a new link",
     "doneTitle": "Password changed",
     "doneBody": "Taking you to your dashboard…"
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "We would like to use cookies to see which of our adverts and pages help families find us. Nothing is stored for advertising unless you accept.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "reject": "No, thank you",
+    "settings": "Cookie settings"
   }
 }

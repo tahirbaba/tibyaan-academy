@@ -1356,7 +1356,7 @@
   },
   "privacyPage": {
     "title": "Politique de confidentialité",
-    "lastUpdated": "Dernière mise à jour : mars 2026",
+    "lastUpdated": "Dernière mise à jour : décembre 2026",
     "section1Title": "Informations que nous collectons",
     "section1Content": "Nous collectons les informations personnelles que vous fournissez lors de la création d'un compte, notamment votre nom, votre adresse e-mail et vos informations de paiement. Nous collectons également des données d'utilisation telles que la progression des leçons, les scores aux quiz et les analyses d'apprentissage afin d'améliorer votre expérience.",
     "section2Title": "Comment nous utilisons vos informations",
@@ -1366,7 +1366,9 @@
     "section4Title": "Confidentialité des enfants",
     "section4Content": "Nous prenons la confidentialité des enfants très au sérieux. Pour les étudiants de moins de 13 ans, nous exigeons le consentement parental avant la création du compte. Les parents peuvent consulter, modifier ou supprimer les informations de leur enfant à tout moment en nous contactant.",
     "section5Title": "Contactez-nous",
-    "section5Content": "Si vous avez des questions concernant cette politique de confidentialité ou vos données personnelles, veuillez nous contacter à academytibyaan@gmail.com. Nous répondrons à votre demande dans un délai de 30 jours."
+    "section5Content": "Si vous avez des questions concernant cette politique de confidentialité ou vos données personnelles, veuillez nous contacter à academytibyaan@gmail.com. Nous répondrons à votre demande dans un délai de 30 jours.",
+    "section6Title": "Cookies et publicité",
+    "section6Content": "Nous utilisons Google Analytics pour comprendre comment notre site est utilisé. Si vous acceptez les cookies, nous pouvons aussi utiliser des outils de mesure de Google, Meta (Facebook et Instagram) et TikTok pour savoir laquelle de nos annonces vous a amené ici. Ces outils reçoivent l'adresse des pages que vous visitez sur notre site public et le fait que vous avez envoyé une demande ou créé un compte. Nous ne leur envoyons ni votre nom, ni votre e-mail, ni votre numéro de téléphone, ni le cours choisi ; ils ne fonctionnent pas dans les comptes des élèves, des enseignants ou de l'administration, et nous ne créons pas d'audiences publicitaires à partir de votre visite. Si vous acceptez, nous retenons pendant 90 jours au maximum l'annonce ou le site qui vous a amené. Lorsque vous nous envoyez une demande, nous conservons vos coordonnées avec cette provenance afin de pouvoir vous répondre. Vous pouvez modifier votre choix à tout moment dans « Paramètres des cookies » en bas de page."
   },
   "termsPage": {
     "title": "Conditions générales",
@@ -1863,5 +1865,13 @@
     "sendNewLink": "Envoyer un nouveau lien",
     "doneTitle": "Mot de passe modifié",
     "doneBody": "Redirection vers votre tableau de bord…"
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "Nous aimerions utiliser des cookies pour savoir quelles annonces et quelles pages aident les familles à nous trouver. Rien n'est enregistré à des fins publicitaires sans votre accord.",
+    "policy": "Politique de confidentialité",
+    "accept": "Accepter",
+    "reject": "Non, merci",
+    "settings": "Paramètres des cookies"
   }
 }

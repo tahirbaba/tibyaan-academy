@@ -1,6 +1,7 @@
 "use client";
 
 import { sendGAEvent } from "@next/third-parties/google";
+import { trackPixelEvent } from "@/lib/ad-pixels";
 
 /**
  * GA4 custom events. No-ops when NEXT_PUBLIC_GA_ID is unset (local dev,
@@ -36,9 +37,23 @@ function track(name: string, params: Record<string, string | number>) {
 /** Fired from every WhatsApp button or link. */
 export function trackWhatsAppClick(pageLocale: string, pagePath: string) {
   track("whatsapp_click", { page_locale: pageLocale, page_path: pagePath });
+  trackPixelEvent("contact");
 }
 
-/** Fired when the enrollment form is submitted. */
+/**
+ * Fired when the enrollment form is submitted.
+ *
+ * `generate_lead` is GA4's own name for this, and the one to mark as a key
+ * event and import into Google Ads. It carries no country or course.
+ */
 export function trackEnrollmentSubmit(country: string, course: string) {
   track("enrollment_submit", { country, course });
+  track("generate_lead", {});
+  trackPixelEvent("lead");
+}
+
+/** Fired when a new student finishes onboarding, by email or by Google. */
+export function trackSignUp() {
+  track("sign_up", {});
+  trackPixelEvent("signup");
 }
