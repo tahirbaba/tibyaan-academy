@@ -363,3 +363,21 @@ and acted on everywhere it should be) or do not offer it. Enforcing is_banned â€
 block login, exclude from every email and scheduled job, keep visible in admin â€”
 is Phase 2 work, because "disable" must mean disabled before an account is
 disabled on the strength of it.
+
+## Found while building the growth system (25 December 2026)
+
+Each reported success, or nothing at all, while producing nothing useful.
+
+| Site | What it looked like | What was true | Now |
+|---|---|---|---|
+| Every Claude call | An agent log row with status "error" | Anthropic retired the model on 30 November, after which calls answer 404 (read in their documentation, not seen on production) | One model constant; a durable API error alerts on its first occurrence |
+| Weekly SEO report (Inngest) | "Status: Active" by email every week | It counted posts and measured nothing | `/api/seo/weekly`; a part that cannot be read is named in the report and the run fails |
+| Blog queue (Inngest) | An article in five languages | The same English text in all five columns | Removed; one article, one language |
+| New enquiry | A row in a table | Nobody was told | Emailed at once; a failed email alerts |
+| Admin enquiries and content review | An empty list | The request had failed | The screen says it could not load |
+| Sitemap | A valid file | A database error silently dropped every article | Alerts and errors; Google keeps its last good copy |
+| Old article pages | "Article not found" | The database was unreachable | A 500, so that Google does not drop the page |
+
+Still open: `pickCountryLink()` and `recordCountryLink()` in
+`src/lib/content/internal-links.ts` swallow database errors. The cost is only a
+repeated link in a lesson, so they were left alone.
