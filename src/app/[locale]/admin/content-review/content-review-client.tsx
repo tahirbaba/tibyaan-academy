@@ -18,7 +18,8 @@ type PostType = "dars" | "blog";
 interface QueueItem {
   type: PostType;
   slug: string;
-  title: string | null;
+  title: string;
+  locales: string[];
   category: string | null;
   status: string;
   sourceReference: string | null;
@@ -28,16 +29,30 @@ interface QueueItem {
 
 interface DetailItem {
   slug: string;
-  titleEn: string | null;
-  contentEn: string | null;
   category?: string | null;
   sourceReference?: string | null;
   metaDescriptionEn?: string | null;
-  keywords?: string[] | null;
+  metaDescriptionUr?: string | null;
   status: string;
   reviewNote: string | null;
   createdAt: string;
 }
+
+/** The article in one language, as it will appear on the site. */
+interface Version {
+  locale: string;
+  title: string;
+  dir: "rtl" | "ltr";
+  html: string;
+}
+
+const LANGUAGES: Record<string, string> = {
+  en: "English",
+  ur: "Urdu",
+  ar: "Arabic",
+  fr: "French",
+  id: "Indonesian",
+};
 
 type Action = "approve" | "reject" | "request_revision";
 
@@ -54,6 +69,7 @@ const STATUS_LABELS: Record<string, string> = {
 export function ContentReviewClient() {
   const [items, setItems] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [selected, setSelected] = useState<QueueItem | null>(null);
   // A warning from the last approve — the item published but something (the
   // poster) did not. Held here so it stays visible on the queue rather than
@@ -64,10 +80,12 @@ export function ContentReviewClient() {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/content-review");
-      const data = await res.json();
-      setItems(Array.isArray(data.items) ? data.items : []);
-    } catch {
-      setItems([]);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setItems((await res.json()).items);
+      setLoadError("");
+    } catch (e) {
+      // Never shown as an empty queue: that reads as "all done".
+      setLoadError(e instanceof Error ? e.message : "Network error");
     } finally {
       setLoading(false);
     }
@@ -106,7 +124,7 @@ export function ContentReviewClient() {
           </p>
         </div>
         <span className="shrink-0 inline-flex items-center justify-center min-w-8 h-8 px-2.5 rounded-full bg-accent text-white text-sm font-bold tabular-nums">
-          {loading ? "—" : items.length}
+          {loading || loadError ? "—" : items.length}
         </span>
       </header>
 
@@ -129,6 +147,14 @@ export function ContentReviewClient() {
       {loading ? (
         <div className="py-20 flex justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : loadError ? (
+        <div className="py-16 text-center space-y-3">
+          <p className="text-sm text-red-600">The queue could not be loaded ({loadError}).</p>
+          <Button variant="outline" onClick={loadQueue}>
+            <RotateCcw className="w-4 h-4 me-1.5" />
+            Try again
+          </Button>
         </div>
       ) : items.length === 0 ? (
         <div className="py-20 text-center">
@@ -155,6 +181,9 @@ export function ContentReviewClient() {
                       {item.category}
                     </span>
                   )}
+                  <span className="px-2 py-0.5 rounded-full text-[11px] bg-muted text-muted-foreground">
+                    {item.locales.map((l) => LANGUAGES[l]).join(", ") || "No text"}
+                  </span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
                       STATUS_STYLES[item.status] ?? "bg-muted text-muted-foreground"
@@ -163,10 +192,10 @@ export function ContentReviewClient() {
                     {STATUS_LABELS[item.status] ?? item.status}
                   </span>
                 </div>
-                <p className="font-semibold text-foreground text-[15px] leading-snug">
-                  {item.title || item.slug}
+                <p dir="auto" className="font-semibold text-foreground text-[15px] leading-snug">
+                  {item.title}
                 </p>
-                {item.reviewNote && (
+                {item.reviewNote && item.status === "needs_revision" && (
                   <p className="mt-1 text-xs text-blue-600 dark:text-blue-400">
                     Your note: {item.reviewNote}
                   </p>
@@ -193,7 +222,8 @@ function ReviewDetail({
   onDone: (warning?: string) => void;
 }) {
   const [detail, setDetail] = useState<DetailItem | null>(null);
-  const [html, setHtml] = useState("");
+  const [versions, setVersions] = useState<Version[]>([]);
+  const [shown, setShown] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<Action | null>(null);
   const [noteFor, setNoteFor] = useState<Exclude<Action, "approve"> | null>(null);
@@ -210,7 +240,9 @@ function ReviewDetail({
         const data = await res.json();
         if (!active) return;
         setDetail(data.item ?? null);
-        setHtml(data.renderedHtml ?? "");
+        setVersions(data.versions ?? []);
+      } catch {
+        // `detail` stays null and the page says it could not load.
       } finally {
         if (active) setLoading(false);
       }
@@ -256,6 +288,14 @@ function ReviewDetail({
     }
   };
 
+  const version = versions[shown];
+  const meta =
+    version?.locale === "en"
+      ? detail?.metaDescriptionEn
+      : version?.locale === "ur"
+        ? detail?.metaDescriptionUr
+        : null;
+
   return (
     // pb-32 keeps the sticky action bar from covering the end of the article on a phone.
     <div className="max-w-3xl mx-auto px-4 py-6 pb-40 space-y-5">
@@ -272,7 +312,7 @@ function ReviewDetail({
         <div className="py-20 flex justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
-      ) : !detail ? (
+      ) : !detail || !version ? (
         <p className="text-sm text-muted-foreground">Could not load this item.</p>
       ) : (
         <>
@@ -286,11 +326,42 @@ function ReviewDetail({
                   {detail.category}
                 </span>
               )}
+              {versions.map((v, i) => (
+                <button
+                  key={v.locale}
+                  type="button"
+                  onClick={() => setShown(i)}
+                  aria-pressed={i === shown}
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                    i === shown
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background text-muted-foreground border-border"
+                  }`}
+                >
+                  {LANGUAGES[v.locale]}
+                </button>
+              ))}
             </div>
+            {versions.length > 1 && (
+              <p className="mb-3 text-xs text-muted-foreground">
+                Approving publishes all {versions.length} languages.
+              </p>
+            )}
 
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-tight">
-              {detail.titleEn || detail.slug}
+            <h1
+              lang={version.locale}
+              dir={version.dir}
+              className="text-2xl md:text-3xl font-bold text-foreground leading-tight"
+            >
+              {version.title}
             </h1>
+
+            {/* For AI articles: the references to check, and an English summary. */}
+            {detail.reviewNote && (
+              <div className="mt-4 px-4 py-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-sm text-amber-900 dark:text-amber-200 whitespace-pre-line break-words">
+                {detail.reviewNote}
+              </div>
+            )}
 
             {/* Citations — the thing most worth checking before approving. */}
             {detail.sourceReference && (
@@ -307,18 +378,23 @@ function ReviewDetail({
               </div>
             )}
 
-            {detail.metaDescriptionEn && (
-              <p className="mt-3 text-xs text-muted-foreground border-s-2 border-border ps-3">
-                Meta: {detail.metaDescriptionEn}
+            {meta && (
+              <p
+                dir={version.dir}
+                className="mt-3 text-xs text-muted-foreground border-s-2 border-border ps-3"
+              >
+                Meta: {meta}
               </p>
             )}
 
             <div
+              lang={version.locale}
+              dir={version.dir}
               className="mt-6 prose dark:prose-invert prose-emerald max-w-none
                 prose-headings:text-foreground prose-h2:text-xl prose-h3:text-lg
                 prose-p:text-foreground/85 prose-a:text-emerald-600 prose-a:underline
                 prose-strong:text-foreground break-words"
-              dangerouslySetInnerHTML={{ __html: html }}
+              dangerouslySetInnerHTML={{ __html: version.html }}
             />
           </article>
 
@@ -335,7 +411,7 @@ function ReviewDetail({
                     placeholder={
                       noteFor === "reject"
                         ? "Reason for rejecting (one line)"
-                        : "What should be changed?"
+                        : item.type === "blog" ? "What should be changed? The AI rewrites it from this note." : "What should be changed?"
                     }
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
