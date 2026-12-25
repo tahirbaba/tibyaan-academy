@@ -7,7 +7,8 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, Calendar, BookOpen } from "lucide-react";
 
-import { SITE_URL as BASE_URL, localeMetadataAlternates, openGraphBase } from "@/lib/site-config";
+import { SITE_URL as BASE_URL, openGraphBase } from "@/lib/site-config";
+import { articleAlternates, articleIn, contentLocales, shownLocale } from "@/lib/content/languages";
 import { renderPostContent, contentToPlainText, truncateText } from "@/lib/markdown";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
@@ -28,15 +29,6 @@ const categoryColors: Record<string, string> = {
   dua: "bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300",
 };
 
-function getLocalizedField(
-  post: Record<string, unknown>,
-  field: string,
-  locale: string
-): string {
-  const key = `${field}${locale.charAt(0).toUpperCase() + locale.slice(1)}`;
-  return (post[key] as string) || (post[`${field}En`] as string) || "";
-}
-
 const stripHtml = contentToPlainText;
 const truncate = truncateText;
 
@@ -52,22 +44,16 @@ export async function generateMetadata({
     "Read Islamic educational content from Tibyaan Academy — Quran, Hadith, Fiqh, Seerah & Dua.";
   let publishedAt: Date | undefined;
   let storedPoster: string | undefined;
+  let alternates: Metadata["alternates"] = {};
 
   try {
     const post = await getDarsBySlug(slug, "dars detail metadata");
     if (post && post.status === "published") {
-      const rawTitle = getLocalizedField(
-        post as unknown as Record<string, unknown>,
-        "title",
-        locale
-      );
-      const rawContent = getLocalizedField(
-        post as unknown as Record<string, unknown>,
-        "content",
-        locale
-      );
-      if (rawTitle) title = rawTitle;
-      if (rawContent) description = truncate(stripHtml(rawContent), 160);
+      const available = contentLocales(post);
+      const article = articleIn(post, shownLocale(available, locale));
+      title = article.title;
+      if (article.content) description = truncate(stripHtml(article.content), 160);
+      alternates = articleAlternates(available, locale, `/dars/${slug}`);
       publishedAt = post.publishedAt ?? undefined;
       storedPoster = post.posterUrl ?? undefined;
     }
@@ -84,7 +70,7 @@ export async function generateMetadata({
   return {
     title: title.includes("Tibyaan") ? title : `${title} | Tibyaan Academy`,
     description,
-    alternates: localeMetadataAlternates(locale, `/dars/${slug}`),
+    alternates,
     openGraph: {
       ...openGraphBase(locale),
       title,
@@ -116,10 +102,8 @@ export default async function DarsDetailPage({
   const post = await getDarsBySlug(slug, "dars detail page");
   if (!post || post.status !== "published") notFound();
 
-  const title =
-    getLocalizedField(post as unknown as Record<string, unknown>, "title", locale) || "Untitled";
-  const content =
-    getLocalizedField(post as unknown as Record<string, unknown>, "content", locale) || "";
+  const contentLocale = shownLocale(contentLocales(post), locale);
+  const { title, content, dir } = articleIn(post, contentLocale);
 
   const htmlContent = renderPostContent(content);
 
@@ -144,9 +128,9 @@ export default async function DarsDetailPage({
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${BASE_URL}/${locale}/dars/${slug}`,
+      "@id": `${BASE_URL}/${contentLocale}/dars/${slug}`,
     },
-    inLanguage: locale,
+    inLanguage: contentLocale,
     keywords: categoryLabels[post.category]?.en ?? post.category,
   };
 
@@ -164,7 +148,8 @@ export default async function DarsDetailPage({
           <span>{locale === "ur" ? "تمام درس" : locale === "ar" ? "جميع الدروس" : "All Dars"}</span>
         </Link>
 
-        <article>
+        {/* The text can be in another language than the page around it. */}
+        <article lang={contentLocale} dir={dir}>
           {/* The poster, at the top of the page. Stored one when there is one,
               otherwise the on-demand route renders the same image. */}
           <div className="relative w-full aspect-[1200/630] rounded-xl overflow-hidden border bg-muted mb-6">
