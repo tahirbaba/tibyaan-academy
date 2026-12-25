@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 24 Dec 2026)
+# HANDOFF — read this first (last updated 25 Dec 2026)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -16,7 +16,7 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | Thing | State |
 |---|---|
 | `main` | `85a8c1a` — PR #5 merged (admin-role fix, mic, cancel ownership, pricing speed, captcha code) |
-| **Production** (tibyaanacademy.com) | runs commit **`e185428`** from branch `claude/adoring-allen-8m52d3` (deployed by CLI on the owner's say-so). That is *ahead* of `main`. |
+| **Production** (tibyaanacademy.com) | runs commit **`de9a26c`** (branch `claude/adoring-allen-8m52d3`, everything in PR #6), deployed 25 Dec 2026 on the owner's say-so. *Ahead* of `main`. |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (draft, open). Latest preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
@@ -26,6 +26,12 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 not merged. The Cloudflare token **expired 14 Dec**; the Supabase token now
 returns "Invalid access token" (revoked or expired). Vercel access still works.
 DNS could not be checked from the container (resolver blocked).
+
+**25 Dec 2026:** Meta domain-verification tag added (`src/app/layout.tsx`,
+`verification.other`) and the whole branch deployed to production. Live check:
+both verification tags in `<head>`, 15 key pages 200, redirects, CSP header,
+bad callback → login. The owner still has to press **Verify** in Meta Business
+Settings → Domains. Section 4 is now due (needs a Supabase token).
 
 **24 Dec 2026:** all code work that needs no access or decision is finished and
 tested (section 2a). The owner chose to hand over new secrets only at the very
@@ -38,7 +44,7 @@ post-deploy steps (section 4).
 
 ---
 
-## 2. Done on the branch, NOT yet in production (after `e185428`)
+## 2. Done on the branch — IN PRODUCTION since 25 Dec 2026 (`de9a26c`)
 
 All in PR #6. One concern per commit; `git log origin/main..` lists them.
 
