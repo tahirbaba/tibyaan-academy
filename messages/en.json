@@ -29,7 +29,7 @@
     "email": "Email",
     "emailPlaceholder": "your@email.com",
     "password": "Password",
-    "passwordPlaceholder": "Minimum 6 characters",
+    "passwordPlaceholder": "Your password",
     "confirmPassword": "Confirm Password",
     "fullName": "Full Name",
     "fullNamePlaceholder": "Your full name",
@@ -50,7 +50,8 @@
     "parentWhatsapp": "Parent WhatsApp Number",
     "parentWhatsappPlaceholder": "+92-300-1234567",
     "addPhoto": "Add Profile Photo",
-    "rememberMe": "Remember me"
+    "rememberMe": "Remember me",
+    "newPasswordPlaceholder": "Minimum 8 characters"
   },
   "onboarding": {
     "title": "Let's Get Started!",
@@ -1885,5 +1886,13 @@
     "priceTitle": "What it costs after the trial",
     "priceLink": "See all prices",
     "whatsapp": "Ask on WhatsApp"
+  },
+  "passwordStrength": {
+    "label": "Password strength",
+    "weak": "Weak",
+    "fair": "Fair",
+    "good": "Good",
+    "strong": "Strong",
+    "hint": "Use 12+ characters with numbers and a symbol."
   }
 }

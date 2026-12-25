@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { users, teacherVideos } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { AdminVideosClient } from "./admin-videos-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function AdminVideosPage({
   params,
@@ -66,7 +67,14 @@ export default async function AdminVideosPage({
       teacherEmail: r.teacher.email,
     }));
   } catch (err) {
-    console.error("Failed to load videos for admin:", err);
+    // Alert and rethrow — never fall through to an empty list: the video moderation queue would otherwise look clear.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/admin/videos",
+      summary: "Query failed on /admin/videos — the video moderation queue would otherwise look clear.",
+      error: err,
+    });
+    throw err;
   }
 
   return <AdminVideosClient videos={videos} />;

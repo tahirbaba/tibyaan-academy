@@ -1,5 +1,12 @@
 import { getUserById } from "@/lib/db/queries";
 
+/** The dashboard for a role (the role must come from the users table). */
+export function dashboardFor(role: string | null | undefined, locale: string): string {
+  if (role === "admin") return `/${locale}/admin/dashboard`;
+  if (role === "teacher") return `/${locale}/teacher/dashboard`;
+  return `/${locale}/student/dashboard`;
+}
+
 /**
  * Returns the correct dashboard path based on the user's role in the DB.
  * Falls back to user_metadata role, then student dashboard.

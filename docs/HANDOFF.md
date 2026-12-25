@@ -1,0 +1,230 @@
+# HANDOFF — read this first (last updated 25 Dec 2026)
+
+This file is the single source of truth for **where the work stands**. A new
+Claude Code session — on any account — should read it top to bottom before
+doing anything, then read `docs/working-agreement.md`.
+
+> **This repository is PUBLIC.** Never commit secrets, tokens, user emails,
+> phone numbers or database dumps. Keep this file free of them too.
+
+The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
+
+---
+
+## 1. The state in one table
+
+| Thing | State |
+|---|---|
+| `main` | `85a8c1a` — PR #5 merged (admin-role fix, mic, cancel ownership, pricing speed, captcha code) |
+| **Production** (tibyaanacademy.com) | runs commit **`de9a26c`** (branch `claude/adoring-allen-8m52d3`, everything in PR #6), deployed 25 Dec 2026 on the owner's say-so. *Ahead* of `main`. |
+| Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (draft, open). Latest preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
+| Branch `claude/adoring-planck-qa38dk` | the growth system (section 10): everything in production **plus** SEO engine, enquiry emails, ad tracking, `/free-trial`. Preview not deployed, production not touched. |
+| Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
+| Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
+| Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
+
+**Checked 22 Dec 2026:** production still runs `e185428`; PR #6 still open,
+not merged. The Cloudflare token **expired 14 Dec**; the Supabase token now
+returns "Invalid access token" (revoked or expired). Vercel access still works.
+DNS could not be checked from the container (resolver blocked).
+
+**25 Dec 2026:** Meta domain-verification tag added (`src/app/layout.tsx`,
+`verification.other`) and the whole branch deployed to production. Live check:
+both verification tags in `<head>`, 15 key pages 200, redirects, CSP header,
+bad callback → login. The owner still has to press **Verify** in Meta Business
+Settings → Domains. Section 4 is now due (needs a Supabase token).
+
+**24 Dec 2026:** all code work that needs no access or decision is finished and
+tested (section 2a). The owner chose to hand over new secrets only at the very
+end. Remaining work is listed in section 6 (owner) and section 4 (Claude, after
+deploy + secrets).
+
+**Next action when the owner returns:** ask what they tested; then, only on an
+explicit **"production deploy karo"**, deploy the branch (section 5) and do the
+post-deploy steps (section 4).
+
+---
+
+## 2. Done on the branch — IN PRODUCTION since 25 Dec 2026 (`de9a26c`)
+
+All in PR #6. One concern per commit; `git log origin/main..` lists them.
+
+- Auth callback accepts `token_hash` + `type` (recovery, signup, email,
+  email_change) and validates `locale` → email links can be on our domain.
+- Branded email templates in `docs/email-templates/` (apply only after deploy).
+- Password strength bar (signup + reset). Signup selects show "English"/"Student".
+- English share title/description for the Urdu homepage; OG card with a real photo
+  (`src/assets/og/online-class.jpg`).
+- Unprefixed/guessed URLs redirect instead of 404 (proxy matcher + `next.config.ts` redirects).
+- 20 dashboard pages alert + rethrow on query failure (see `docs/silent-failure-sites.md`);
+  notifications API/bell/page and recordings-cleanup report failures.
+- Admin complaints / enrollment-requests: error state + retry.
+- Dars-circle reminders sent via `sendTrackedEmail`.
+- A11y: enquiry labels, video play button name, pricing switch role.
+- Inngest `step` typed; lint 0 errors.
+- `Content-Security-Policy-Report-Only` header (reports to Sentry). Watch reports
+  a few weeks before enforcing.
+- `/api/parent-alert` removed (was an open mail relay for any signed-in account; nothing called it).
+- `api/progress`: admin filters are bound parameters, not spliced SQL.
+- Auth callback: a failed user lookup alerts instead of sending an existing user to onboarding.
+- Public pages ship only the message namespaces they use (`src/i18n/client-namespaces.ts`);
+  student/teacher/admin layouts wrap a provider with all messages. Guarded by
+  `scripts/check-client-namespaces.cjs` (runs as `prebuild`: a public component
+  using an unlisted namespace fails the build). Compressed HTML: `/en` 58→48 KB,
+  `/ur` 67→54 KB, `/en/pricing` 40→30 KB.
+- Supabase **Send Email hook** at `/api/auth/email-hook` (Standard Webhooks
+  signature, checked against the official library): builds the confirm/reset
+  email itself (`src/lib/email/auth-emails.ts`), link on our domain, sent and
+  recorded through `sendTrackedEmail`. **Inert** until switched on (section 4).
+- Class recordings: bucket private; views go through 1-hour signed links
+  (`signRecordingUrl` in `src/lib/r2/client.ts`). **Until deployed**, a recording
+  uploaded on production would not play (none exist yet).
+
+## 2a. Tests run on 24 Dec (preview `m6is0c6hf`, real database)
+
+- `npm run build` (with the prebuild guard), `tsc`, eslint: pass, 0 errors.
+- 24 public pages in all 5 locales: 200, no next-intl errors, no raw keys.
+- Signup selects show labels; strength bar reacts; pricing switch toggles
+  (`aria-checked`); 7/7 enquiry labels linked; `/ur` og:title English;
+  `/en/nazra` → `/en/courses/nazra-quran`; CSP report-only header present.
+- Auth callback: bad `token_hash` (recovery/signup), unknown `type`, bad
+  `code`, and a URL passed as `locale` all land on `/<locale>/login`
+  (`/ur/login` for a bad locale).
+- Email hook: 6 signature unit tests pass; the official `standardwebhooks`
+  signer verifies; route returns 401 bad signature, 422 unsupported type,
+  400 missing token, and reaches the send step for a valid recovery.
+- NOT testable from the container (needs secrets/login): signed-in dashboards,
+  a real reset/confirm email, captcha on preview.
+- Note: during testing the preview protection-bypass key was printed in the
+  chat; it was **revoked and regenerated** the same day.
+
+## 3. Done directly on live services (already in effect)
+
+- Supabase SQL: `revoke execute on function public.rls_auto_enable() from public, anon, authenticated;` — verified, only `postgres` and `service_role` remain.
+- Supabase storage: created bucket `recordings` with `public = false`, 500 MB limit.
+
+## 4. After the next production deploy (Claude does these)
+
+Preferred route — the **Send Email hook** (tracked, our domain):
+1. Check the `email_events` table exists in production
+   (`docs/migration-phase2-email-events.sql`); if not, it needs that migration
+   (after a verified backup, per the working agreement) or sends still go out
+   but are not recorded.
+2. Supabase → Authentication → Hooks → **Send Email** → HTTPS, URL
+   `https://tibyaanacademy.com/api/auth/email-hook` → Generate secret.
+3. Put that secret on Vercel as `SEND_EMAIL_HOOK_SECRET` (Production), redeploy.
+4. Enable the hook. Test: request a password reset for a test account; the
+   mail must arrive with a tibyaanacademy.com link and a row in `email_events`.
+5. If anything fails: disable the hook — Supabase falls back to SMTP at once.
+
+Fallback route (no hook): paste `docs/email-templates/reset-password.html` and
+`confirm-signup.html` in Supabase → Auth → Email Templates.
+
+Either way: only then may "Confirm email" be turned on. Remind the owner to
+merge PR #6 into `main` (merging does not deploy).
+
+## 5. How to deploy (and what access a new session needs)
+
+Network secrets live on the *cloud environment*, not in the repo. A new account
+or new environment starts with **none** of them. Ask with `request_credential`
+(never in chat):
+
+| Host | What | Used for |
+|---|---|---|
+| `api.vercel.com` | Vercel token for team **hire-ai-1** (not the personal account) | deploy, `vercel curl` previews |
+| `api.supabase.com` | Supabase personal access token **with write** | SQL, storage, auth config |
+| `api.cloudflare.com` | token with Account → Turnstile → Edit (expires 14 Dec 2026) | Turnstile hostnames; also needs the **Account ID** (not secret, owner reads it from the dashboard) |
+
+Deploy recipe (run from a clean worktree so local junk is not uploaded):
+
+```bash
+git worktree add --detach /tmp/wt HEAD && cp -r .vercel /tmp/wt/   # .vercel is not in git: run `vercel link --scope hire-ai-1 --project tibyaan-academy` if missing
+cd /tmp/wt && npx vercel deploy --yes --token proxyinjected00000000000          # preview
+cd /tmp/wt && npx vercel deploy --prod --yes --token proxyinjected00000000000   # production — ONLY on "production deploy karo"
+```
+
+If `.vercel/` is missing, recreate it (IDs are not secret):
+
+```bash
+mkdir -p .vercel && echo '{"projectId":"prj_CpogTKqhdUC4usPpGPkEuzvNaBaA","orgId":"team_r4BFHAVEzaMsdRn94zQJ32gT"}' > .vercel/project.json
+```
+
+The proxy replaces the dummy token. Preview hosts are protected: read them
+with `npx vercel curl <url> --token proxyinjected00000000000`, and the exact
+preview host may need adding to the environment's allowed hosts.
+Preview `DATABASE_URL` is the **same database as production** — previews write real data.
+
+## 6. Owner's to-do (none done yet as of 24 Dec; owner will give secrets at the end)
+
+1. **New Cloudflare token** (old one expired 14 Dec; Account → Turnstile → Edit,
+   via the secure form) **plus the Account ID** → then Claude adds `vercel.app` to the Turnstile
+   widget's hostnames (preview captcha shows "Unable to connect" until then).
+2. **Namecheap** DNS (domain is on Namecheap, not Cloudflare) → Advanced DNS →
+   TXT Record, Host `_dmarc`, Value `v=DMARC1; p=none;`. Fixes mail landing in spam.
+3. **Google Auth Platform → Branding** (fixes "supabase.co" on Google sign-in):
+   app name, logo, home `https://tibyaanacademy.com/en`, privacy `/en/privacy`,
+   terms `/en/terms`, authorized domains `tibyaanacademy.com` and `supabase.co`;
+   publish; submit verification.
+4. **GA4** → Admin → Events → mark a key event. Until the growth branch is
+   deployed only `enrollment_submit` exists. After it, use `generate_lead`
+   **instead** (Google Ads imports it); marking both counts every enquiry twice.
+5. **Revoke old tokens**: Supabase token `claude-code-audit` and any token ever pasted in chat.
+   The Supabase token Claude used is already invalid; a **new write token** is
+   needed (secure form) for the bot deletion and the post-deploy email templates.
+6. **Bot accounts (21)** — owner APPROVED deletion; Claude's auto-mode safety check
+   blocked the delete. Either the owner deletes them in Supabase → Auth → Users,
+   or allows Claude to. How to find them: signed up 19 Sep – 5 Dec 2026, a
+   meaningless one-word name (e.g. "Jtbqdx", "Gdwinkxbx"), a Gmail address
+   padded with many dots, `needs_onboarding` true, no row in the app `users`
+   table (checked). Back up `auth.users` rows before deleting — **the project
+   has no backups**.
+7. **Decide**: are the `course-pdfs` (60 files, 645 MB, public bucket) free or paid?
+   If paid, make the bucket private and serve signed links (same pattern as recordings).
+8. Test the preview, then say **"production deploy karo"**.
+
+## 7. Known, deliberately not done yet
+
+- Courses page LCP ~5.5 s on simulated mobile; image is already eager/high priority. Remaining cost is JS.
+- Supabase is in Tokyo, Vercel in iad1 — every auth check crosses the Pacific.
+  Moving region = new project + migration; owner decision.
+
+## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 Dec 2026) — NOT in production
+
+Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
+`ads-plan.md`. Technical rules: CLAUDE.md → "Growth".
+
+- **Urgent part: the AI.** Anthropic's documentation says the model production
+  names (`claude-sonnet-4-5-20250929`) was retired on 30 Nov 2026. If so, AI
+  Ustaz, dars, quizzes and spam checks have answered errors since then. Read in
+  the documentation, **not confirmed on production**. This branch moves every
+  call to one constant, `src/lib/claude/model.ts`.
+- Article engine (Mon/Wed/Fri), weekly growth report (Friday), Admin → Growth,
+  IndexNow, enquiry emails with the ad source, cookie consent and pixels,
+  `/free-trial`, Google Ads files for five countries.
+- **Tested** on a local database with Claude, Google and Meta **mocked**. Never
+  run against the real services. No CSV has been imported into Google Ads.
+- **Deploy order:** back up → `docs/migration-enquiry-attribution.sql` (one
+  nullable column) → deploy. If the deploy lands first nothing breaks:
+  enquiries are saved without their source and an alert says so.
+- **After the deploy:** ask AI Ustaz one question; send one test enquiry and see
+  the email arrive; open `/api/blog/generate` once with the cron secret and
+  look at the article in Content Review.
+- Owner must read section 6 of `/privacy` before the deploy: it now describes
+  the advertising cookies.
+- Figures the site states without a record behind them are listed in
+  `access-guide.md`. Settle them before paying for adverts.
+
+## 8. Rules that stay in force (owner's words, condensed)
+
+- `main` and production: nothing without the owner's explicit approval; production only on "production deploy karo".
+- Do not delete anything (data, accounts, files in storage) without approval. **No backups exist.**
+- Never ask for secrets in chat; use `request_credential`. Never commit secrets.
+- Schema changes ship with their migration (`docs/schema-and-migrations.md`).
+- Report your own mistakes plainly.
+
+## 9. Where the history is
+
+- `docs/audit-2026-12.md` — the December audit (Roman Urdu), findings 1–16 and fix status.
+- `docs/AUDIT-2026-09.md`, `docs/phase-*` — earlier phases.
+- `docs/silent-failure-sites.md` — the silent-failure register.
+- PR #5 (merged) and PR #6 (open) descriptions on GitHub.

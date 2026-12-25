@@ -29,7 +29,7 @@
     "email": "ای میل",
     "emailPlaceholder": "aapka@email.com",
     "password": "پاس ورڈ",
-    "passwordPlaceholder": "کم از کم 6 حروف",
+    "passwordPlaceholder": "آپ کا پاس ورڈ",
     "confirmPassword": "پاس ورڈ دوبارہ لکھیں",
     "fullName": "پورا نام",
     "fullNamePlaceholder": "آپ کا پورا نام",
@@ -50,7 +50,8 @@
     "parentWhatsapp": "والدین کا واٹس ایپ نمبر",
     "parentWhatsappPlaceholder": "+92-300-1234567",
     "addPhoto": "پروفائل فوٹو شامل کریں",
-    "rememberMe": "مجھے یاد رکھیں"
+    "rememberMe": "مجھے یاد رکھیں",
+    "newPasswordPlaceholder": "کم از کم 8 حروف"
   },
   "onboarding": {
     "title": "آئیے شروع کرتے ہیں!",
@@ -1885,5 +1886,13 @@
     "priceTitle": "ٹرائل کے بعد فیس",
     "priceLink": "تمام فیس دیکھیں",
     "whatsapp": "واٹس ایپ پر پوچھیں"
+  },
+  "passwordStrength": {
+    "label": "پاس ورڈ کی مضبوطی",
+    "weak": "کمزور",
+    "fair": "ٹھیک",
+    "good": "اچھا",
+    "strong": "مضبوط",
+    "hint": "12 یا زیادہ حروف، نمبر اور کوئی علامت (جیسے @ یا #) استعمال کریں۔"
   }
 }

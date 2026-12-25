@@ -29,7 +29,7 @@
     "email": "Email",
     "emailPlaceholder": "email@anda.com",
     "password": "Kata Sandi",
-    "passwordPlaceholder": "Minimal 6 karakter",
+    "passwordPlaceholder": "Kata sandi Anda",
     "confirmPassword": "Konfirmasi Kata Sandi",
     "fullName": "Nama Lengkap",
     "fullNamePlaceholder": "Nama lengkap Anda",
@@ -50,7 +50,8 @@
     "parentWhatsapp": "Nomor WhatsApp Orang Tua",
     "parentWhatsappPlaceholder": "+62-812-3456789",
     "addPhoto": "Tambah Foto Profil",
-    "rememberMe": "Ingat saya"
+    "rememberMe": "Ingat saya",
+    "newPasswordPlaceholder": "Minimal 8 karakter"
   },
   "onboarding": {
     "title": "Ayo Mulai!",
@@ -1896,5 +1897,13 @@
     "priceTitle": "Biaya setelah masa coba",
     "priceLink": "Lihat semua harga",
     "whatsapp": "Tanya lewat WhatsApp"
+  },
+  "passwordStrength": {
+    "label": "Kekuatan kata sandi",
+    "weak": "Lemah",
+    "fair": "Cukup",
+    "good": "Baik",
+    "strong": "Kuat",
+    "hint": "Gunakan 12 karakter atau lebih dengan angka dan simbol."
   }
 }

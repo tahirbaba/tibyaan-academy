@@ -29,7 +29,7 @@
     "email": "البريد الإلكتروني",
     "emailPlaceholder": "بريدك@email.com",
     "password": "كلمة المرور",
-    "passwordPlaceholder": "6 أحرف على الأقل",
+    "passwordPlaceholder": "كلمة المرور",
     "confirmPassword": "تأكيد كلمة المرور",
     "fullName": "الاسم الكامل",
     "fullNamePlaceholder": "اسمك الكامل",
@@ -50,7 +50,8 @@
     "parentWhatsapp": "رقم واتساب ولي الأمر",
     "parentWhatsappPlaceholder": "+966-50-1234567",
     "addPhoto": "أضف صورة الملف الشخصي",
-    "rememberMe": "تذكرني"
+    "rememberMe": "تذكرني",
+    "newPasswordPlaceholder": "8 أحرف على الأقل"
   },
   "onboarding": {
     "title": "لنبدأ!",
@@ -1896,5 +1897,13 @@
     "priceTitle": "التكلفة بعد التجربة",
     "priceLink": "عرض جميع الأسعار",
     "whatsapp": "اسأل عبر واتساب"
+  },
+  "passwordStrength": {
+    "label": "قوة كلمة المرور",
+    "weak": "ضعيفة",
+    "fair": "مقبولة",
+    "good": "جيدة",
+    "strong": "قوية",
+    "hint": "استخدم 12 حرفًا أو أكثر مع أرقام ورمز."
   }
 }

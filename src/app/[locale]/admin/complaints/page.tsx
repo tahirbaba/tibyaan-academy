@@ -97,16 +97,37 @@ export default function AdminComplaintsPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "new" | "in_review" | "resolved">("all");
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const load = () => {
     setLoading(true);
-    fetch("/api/admin/complaints")
-      .then((r) => r.json())
-      .then((d) => setComplaints(d.complaints ?? []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    setReloadKey((k) => k + 1);
   };
 
-  useEffect(() => { load(); }, []);
+  // A failed load says so. It used to swallow the error and show "No
+  // complaints in this category" — an empty inbox nobody would question.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/admin/complaints")
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((d) => {
+        if (cancelled) return;
+        setComplaints(d.complaints ?? []);
+        setLoadError(null);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) setLoadError(e instanceof Error ? e.message : "failed");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
   const filtered = filter === "all" ? complaints : complaints.filter((c) => c.complaint.status === filter);
 
@@ -138,6 +159,13 @@ export default function AdminComplaintsPage() {
 
       {loading ? (
         <div className="text-center py-16 text-muted-foreground">Loading...</div>
+      ) : loadError ? (
+        <div role="alert" className="text-center py-16 text-destructive">
+          Complaints could not be loaded ({loadError}).{" "}
+          <button type="button" className="underline" onClick={load}>
+            Try again
+          </button>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <Inbox className="w-12 h-12 text-muted-foreground/40 mx-auto mb-3" />

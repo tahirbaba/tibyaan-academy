@@ -86,6 +86,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "tamP0xBeTO981V7OWrKzNvCzRPvvsT7xQ9szNZKHpjU",
+    // Meta Business domain verification for tibyaanacademy.com. Public by
+    // design; removing it un-verifies the domain in Meta Business Settings.
+    other: { "facebook-domain-verification": "xp0bf74h3qk346m9mh0dxax5ha3xmp" },
   },
   robots: {
     index: true,
