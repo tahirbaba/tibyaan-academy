@@ -188,6 +188,21 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 - Supabase is in Tokyo, Vercel in iad1 — every auth check crosses the Pacific.
   Moving region = new project + migration; owner decision.
 
+## 8. Rules that stay in force (owner's words, condensed)
+
+- `main` and production: nothing without the owner's explicit approval; production only on "production deploy karo".
+- Do not delete anything (data, accounts, files in storage) without approval. **No backups exist.**
+- Never ask for secrets in chat; use `request_credential`. Never commit secrets.
+- Schema changes ship with their migration (`docs/schema-and-migrations.md`).
+- Report your own mistakes plainly.
+
+## 9. Where the history is
+
+- `docs/audit-2026-12.md` — the December audit (Roman Urdu), findings 1–16 and fix status.
+- `docs/AUDIT-2026-09.md`, `docs/phase-*` — earlier phases.
+- `docs/silent-failure-sites.md` — the silent-failure register.
+- PR #5 (merged) and PR #6 (open) descriptions on GitHub.
+
 ## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 Dec 2026) — NOT in production
 
 Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
@@ -214,17 +229,12 @@ Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
 - Figures the site states without a record behind them are listed in
   `access-guide.md`. Settle them before paying for adverts.
 
-## 8. Rules that stay in force (owner's words, condensed)
+**Live site read on 25 Dec 2026 (nothing changed there):**
 
-- `main` and production: nothing without the owner's explicit approval; production only on "production deploy karo".
-- Do not delete anything (data, accounts, files in storage) without approval. **No backups exist.**
-- Never ask for secrets in chat; use `request_credential`. Never commit secrets.
-- Schema changes ship with their migration (`docs/schema-and-migrations.md`).
-- Report your own mistakes plainly.
-
-## 9. Where the history is
-
-- `docs/audit-2026-12.md` — the December audit (Roman Urdu), findings 1–16 and fix status.
-- `docs/AUDIT-2026-09.md`, `docs/phase-*` — earlier phases.
-- `docs/silent-failure-sites.md` — the silent-failure register.
-- PR #5 (merged) and PR #6 (open) descriptions on GitHub.
+- `/api/health` answers 503: `STRIPE_SECRET_KEY` is missing. Nobody can pay on
+  the site. Settle this before paying for adverts.
+- The newest lesson online is dated 20 Oct. Lessons wait for approval, and the
+  audit found the admin review screens broken until December, so a backlog is
+  likely in `/admin/content-review`. Not checked in the database.
+- `/fr/dars/…` shows English text under a French address. 33 lessons and
+  articles make 170 sitemap addresses; this branch lists only real languages.
