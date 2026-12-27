@@ -72,7 +72,7 @@ export async function nextArticleJob(): Promise<NextArticleJob> {
   const topic = pickNextTopic(used, await suggestedTopics(used));
   return topic
     ? { kind: "write", topic }
-    : { kind: "wait", reason: "Every planned topic has been written. Add topics to src/lib/seo/article-plan.ts." };
+    : { kind: "wait", reason: "Every topic for this time of year has been written. Add topics to src/lib/seo/article-plan.ts." };
 }
 
 export async function articlePlanProgress() {

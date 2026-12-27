@@ -27,6 +27,8 @@ export interface ArticleTopic {
   course: CourseKey;
   /** Country page to link to, when the topic is about one place. */
   country?: (typeof COUNTRY_PATHS)[number];
+  /** Written only in the months when people look for it, and then before the rest. */
+  season?: "ramadan";
 }
 
 export const COUNTRY_PATHS = [
@@ -41,6 +43,19 @@ export const COURSE_SLUGS: Record<CourseKey, string> = {
 };
 
 export const ARTICLE_PLAN: ArticleTopic[] = [
+  // ── Ramadan, one round of languages and then another ──────────────────────
+  { slug: "ramadan-quran-plan-for-families", locale: "en", course: "nazra", season: "ramadan", keyword: "Ramadan Quran reading plan for families", angle: "Plans for a beginner, a slow reader and a fluent reader, in one home, with school and work." },
+  { slug: "ramzan-mein-khatm-e-quran-ka-schedule", locale: "ur", course: "nazra", season: "ramadan", keyword: "رمضان میں قرآن ختم کرنے کا شیڈول", angle: "روز کتنے صفحے، ہر نماز کے ساتھ کتنا، نوکری اور گھر کے کام کے ساتھ، آہستہ پڑھنے والے کے لیے الگ ہدف، ناغہ ہو جائے تو کیا کریں۔" },
+  { slug: "jadwal-khatm-quran-fi-ramadan", locale: "ar", course: "nazra", season: "ramadan", keyword: "جدول ختم القرآن في رمضان", angle: "كم صفحة في اليوم وبعد كل صلاة، خطة لمن يعمل، خطة أخف لمن يقرأ ببطء، ماذا يفعل من فاته يوم." },
+  { slug: "finir-le-coran-pendant-le-ramadan", locale: "fr", course: "nazra", season: "ramadan", keyword: "finir le Coran pendant le Ramadan planning", angle: "Combien de pages par jour et après chaque prière, un plan pour ceux qui travaillent, un objectif plus doux pour un lecteur lent, que faire après un jour manqué." },
+  { slug: "target-khatam-quran-di-bulan-ramadan", locale: "id", course: "nazra", season: "ramadan", keyword: "target khatam Al-Quran di bulan Ramadan", angle: "Berapa halaman per hari dan setiap selesai salat, rencana untuk yang bekerja, target ringan bagi yang masih pelan, cara mengejar hari yang terlewat." },
+  { slug: "how-to-finish-the-quran-in-ramadan", locale: "en", course: "nazra", season: "ramadan", keyword: "how to finish the Quran in Ramadan", angle: "Pages per day and per prayer, a plan for a working adult, a kinder goal for a slow reader, catching up after a missed day. Say that reading less with care is no failure." },
+  { slug: "ramzan-mein-bachon-ko-quran-ki-aadat", locale: "ur", course: "nazra", season: "ramadan", keyword: "رمضان میں بچوں کو قرآن کی عادت کیسے ڈالیں", angle: "عمر کے حساب سے چھوٹے ہدف، سحری اور افطار کے گرد معمول، اسکول کے دن، رمضان کے بعد عادت کیسے برقرار رہے۔" },
+  { slug: "ramadan-lil-atfal-maa-al-quran", locale: "ar", course: "hifz", season: "ramadan", keyword: "تحفيظ الأطفال القرآن في رمضان", angle: "سور قصيرة مناسبة لكل عمر، وقت هادئ في يوم الصيام، التشجيع بلا ضغط، المحافظة على الحفظ بعد رمضان." },
+  { slug: "ramadan-enfants-apprendre-coran", locale: "fr", course: "nazra", season: "ramadan", keyword: "apprendre le Coran aux enfants pendant le Ramadan", angle: "De petits objectifs selon l'âge, un moment calme avec l'école, encourager sans pression, garder l'habitude après l'Aïd." },
+  { slug: "membiasakan-anak-mengaji-saat-ramadan", locale: "id", course: "nazra", season: "ramadan", keyword: "membiasakan anak mengaji di bulan Ramadan", angle: "Target kecil sesuai umur, waktu yang tenang sebelum berbuka atau setelah tarawih, sekolah, menjaga kebiasaan setelah Lebaran." },
+  { slug: "start-learning-quran-in-ramadan", locale: "en", course: "nazra", season: "ramadan", keyword: "start learning to read Quran in Ramadan", angle: "For an adult who cannot read Arabic yet: what is realistic in 30 days, a 15 minute daily routine around fasting and work, listening and translation meanwhile, how to go on after Eid." },
+
   // ── English: UK, USA, Canada, Australia, UAE ──────────────────────────────
   { slug: "how-to-choose-online-quran-teacher-for-child", locale: "en", course: "nazra", keyword: "how to choose an online Quran teacher for my child", angle: "Questions to ask, warning signs, what to look for in the trial lesson, safeguarding on video calls. Useful to a parent whichever academy they pick." },
   { slug: "what-age-should-child-start-learning-quran", locale: "en", course: "nazra", keyword: "what age should a child start learning Quran", angle: "Signs of readiness rather than one number, what is realistic at 4, 6, 8 and 10, lesson length by age." },
@@ -57,7 +72,6 @@ export const ARTICLE_PLAN: ArticleTopic[] = [
   { slug: "learn-arabic-to-understand-quran", locale: "en", course: "arabic", keyword: "learn Arabic to understand the Quran", angle: "What to learn first, how Quranic Arabic differs from spoken Arabic, a first 90 days plan." },
   { slug: "what-is-an-aalim-course", locale: "en", course: "aalim", keyword: "what is an Alim course", angle: "What is studied, how long, who it suits, how online differs from a residential darul uloom, questions to ask any provider about recognition." },
   { slug: "quran-learning-for-new-muslims", locale: "en", course: "nazra", keyword: "learn Quran for new Muslims", angle: "Gentle first steps, short surahs for prayer, using transliteration as a bridge and then leaving it." },
-  { slug: "ramadan-quran-plan-for-families", locale: "en", course: "nazra", keyword: "Ramadan Quran reading plan for families", angle: "Plans for a beginner, a slow reader and a fluent reader, in one home, with school and work." },
   { slug: "quran-classes-gulf-expat-families", locale: "en", course: "nazra", country: "uae", keyword: "Quran classes for kids Dubai", angle: "For expat families: timing around UAE school days, home tutor or online, continuity when you move country." },
   { slug: "help-child-memorise-short-surahs", locale: "en", course: "hifz", keyword: "how to help my child memorise short surahs", angle: "An order to learn them in, a five minute method, revision games, what to do when they mix verses." },
   { slug: "canada-muslim-kids-quran-at-home", locale: "en", course: "nazra", country: "canada", keyword: "online Quran teacher Canada for kids", angle: "Long distances to a mosque, winter, time zones from Vancouver to Halifax, setting up a study corner." },
@@ -104,21 +118,46 @@ export const ARTICLE_PLAN: ArticleTopic[] = [
 const TURNS: SiteLocale[] = ["en", "ur", "en", "ar", "en", "fr", "en", "id"];
 
 /**
- * The next article to write, or null when everything has been written.
- * `suggested` comes from real searches, so it goes first.
+ * From about three months before Ramadan until its tenth day.
+ *
+ * Google needs weeks to show a new page, so an article written in Ramadan is
+ * read by nobody that year. Asked of the Islamic calendar, so that no date has
+ * to be changed here every year.
+ */
+export function isRamadanSeason(today: Date): boolean {
+  const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {
+    month: "numeric",
+    day: "numeric",
+    timeZone: "UTC",
+  }).formatToParts(today);
+  const read = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const month = read("month");
+  // Jumada al-Thani, Rajab, Shaban, and the start of Ramadan.
+  return (month >= 6 && month <= 8) || (month === 9 && read("day") <= 10);
+}
+
+/**
+ * The next article to write, or null when nothing is left for this time of year.
+ *
+ * In season the Ramadan topics go first, in the order they are listed, because
+ * they are worth nothing late. Then `suggested`, which comes from real searches.
  */
 export function pickNextTopic(
   usedSlugs: ReadonlySet<string>,
-  suggested: ArticleTopic[]
+  suggested: ArticleTopic[],
+  today = new Date()
 ): ArticleTopic | null {
+  const left = ARTICLE_PLAN.filter((t) => !usedSlugs.has(t.slug));
+  const seasonal = left.find((t) => t.season);
+  if (seasonal && isRamadanSeason(today)) return seasonal;
+
   const fromSearch = suggested.find((t) => !usedSlugs.has(t.slug));
   if (fromSearch) return fromSearch;
 
-  const left = ARTICLE_PLAN.filter((t) => !usedSlugs.has(t.slug));
-  if (left.length === 0) return null;
-  const written = ARTICLE_PLAN.length - left.length;
-  const turn = TURNS[written % TURNS.length];
-  return left.find((t) => t.locale === turn) ?? left[0];
+  const anyTime = left.filter((t) => !t.season);
+  if (anyTime.length === 0) return null;
+  const turn = TURNS[(ARTICLE_PLAN.length - left.length) % TURNS.length];
+  return anyTime.find((t) => t.locale === turn) ?? anyTime[0];
 }
 
 /**
