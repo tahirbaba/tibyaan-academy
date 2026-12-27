@@ -85,7 +85,7 @@ export default async function HomePage() {
       <Navbar />
       {/* home-main: the homepage animates its own headings (framer-motion),
           so the site-wide CSS heading motion skips it. */}
-      <main className="flex-1 home-main">
+      <main className="flex-1 home-main overflow-x-clip">
         <HomeMotion>
           <HeroSection />
           <FeaturesSection />
