@@ -3,8 +3,10 @@ import { feeSentence } from "@/lib/pricing";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
+import { QuestionList } from "@/components/shared/question-list";
+import { discountSentence } from "@/lib/data/questions";
 import { Link } from "@/i18n/navigation";
-import { SITE_URL, localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
+import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
 
 const metaByLocale: Record<string, { title: string; description: string }> = {
   en: { title: "FAQ — Frequently Asked Questions | Tibyaan Academy", description: "Get answers to common questions about enrollment, pricing, teachers, schedule, free trial, and more at Tibyaan Academy." },
@@ -24,7 +26,7 @@ const faqsByLocale: Record<string, { q: string; a: string }[]> = {
     { q: "What time zones do you support?", a: "We support all global time zones. Students from UK, USA, UAE, Canada, Australia, and worldwide can book classes at their preferred times." },
     { q: "Can children join Tibyaan Academy?", a: "Yes! We have programs for all ages — from young children (5+) learning their first Arabic letters to adults pursuing the Aalim course." },
     { q: "What is the AI Ustaz?", a: "The AI Ustaz is our Claude-powered AI that answers Islamic questions 24/7 in 5 languages. It supplements live teacher classes for practice and Q&A." },
-    { q: "Is there a family discount?", a: "Yes! We offer family discounts: 20% off for the 2nd family member and 30% off for the 3rd family member." },
+    { q: "Is there a family discount?", a: "Yes. {discounts}" },
     { q: "How do live classes work?", a: "Live classes are conducted via Zoom. Admin sets up the Zoom link, and both the teacher and student connect at the scheduled time for a 1-on-1 session." },
     { q: "How can I cancel my subscription?", a: "You can cancel anytime from your account dashboard. There are no cancellation fees. Your access continues until the end of the billing period." },
     { q: "In how many languages is the platform available?", a: "The platform is fully available in 5 languages: Urdu, Arabic, English, French, and Indonesian." },
@@ -46,7 +48,7 @@ const faqsByLocale: Record<string, { q: string; a: string }[]> = {
     { q: "کن ٹائم زونز میں کلاسز دستیاب ہیں؟", a: "ہم دنیا کے تمام ٹائم زونز سپورٹ کرتے ہیں۔ طلبا اپنی پسند کے وقت کلاس بک کر سکتے ہیں۔" },
     { q: "کیا بچے شامل ہو سکتے ہیں؟", a: "ہاں! ہمارے پاس تمام عمروں کے لیے پروگرام ہیں — 5 سال کے بچوں سے لے کر بالغوں تک۔" },
     { q: "AI استاذ کیا ہے؟", a: "AI استاذ ہمارا Claude-powered AI ہے جو 24/7 5 زبانوں میں اسلامی سوالوں کے جواب دیتا ہے۔" },
-    { q: "فیملی ڈسکاؤنٹ ہے؟", a: "ہاں! دوسرے خاندانی رکن کے لیے 20% اور تیسرے کے لیے 30% ڈسکاؤنٹ۔" },
+    { q: "فیملی ڈسکاؤنٹ ہے؟", a: "جی ہاں۔ {discounts}" },
     { q: "واپسی کی پالیسی کیا ہے؟", a: "سبسکرپشن کے 7 دنوں کے اندر مکمل واپسی — کوئی سوال نہیں۔ تفصیل کے لیے واپسی پالیسی دیکھیں۔" },
   ],
   ar: [
@@ -72,18 +74,6 @@ const faqsByLocale: Record<string, { q: string; a: string }[]> = {
   ],
 };
 
-function buildFaqSchema(faqs: { q: string; a: string }[], siteUrl: string) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.q,
-      acceptedAnswer: { "@type": "Answer", text: faq.a },
-    })),
-  };
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const meta = metaByLocale[locale] || metaByLocale.en;
@@ -100,9 +90,10 @@ export default async function FAQPage({ params }: { params: Promise<{ locale: st
   const { locale } = await params;
   const pricing = await getPricing();
   const fees = feeSentence(locale, pricing);
+  const discounts = discountSentence(locale, pricing);
   const faqs = (faqsByLocale[locale] || faqsByLocale.en).map((faq) => ({
     q: faq.q,
-    a: faq.a.replace("{fees}", fees),
+    a: faq.a.replace("{fees}", fees).replace("{discounts}", discounts),
   }));
   const isRTL = locale === "ur" || locale === "ar";
 
@@ -122,14 +113,7 @@ export default async function FAQPage({ params }: { params: Promise<{ locale: st
     id: "Masih punya pertanyaan? Chat dengan kami",
   };
 
-  const faqSchema = buildFaqSchema(faqs, SITE_URL);
-
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
       <div className="flex flex-col min-h-screen">
         <Navbar />
         <main className="flex-1" dir={isRTL ? "rtl" : "ltr"}>
@@ -149,28 +133,8 @@ export default async function FAQPage({ params }: { params: Promise<{ locale: st
           </section>
 
           <section className="py-12 px-4">
-            <div className="max-w-3xl mx-auto space-y-4">
-              {faqs.map((faq, i) => (
-                <details
-                  key={i}
-                  className="group bg-background border rounded-xl overflow-hidden"
-                >
-                  <summary className="flex items-center justify-between p-5 cursor-pointer font-medium text-foreground hover:bg-muted/30 transition-colors list-none">
-                    <span>{faq.q}</span>
-                    <svg
-                      className="w-5 h-5 text-muted-foreground shrink-0 transition-transform group-open:rotate-180"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </summary>
-                  <div className="px-5 pb-5 text-muted-foreground leading-relaxed border-t border-border/50 pt-4">
-                    {faq.a}
-                  </div>
-                </details>
-              ))}
+            <div className="max-w-3xl mx-auto">
+              <QuestionList questions={faqs} />
             </div>
 
             {/* CTA */}
@@ -201,6 +165,5 @@ export default async function FAQPage({ params }: { params: Promise<{ locale: st
         </main>
         <Footer />
       </div>
-    </>
   );
 }
