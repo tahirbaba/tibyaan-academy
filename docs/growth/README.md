@@ -4,6 +4,7 @@
 |---|---|
 | [access-guide.md](./access-guide.md) | Kaunsi access chahiye aur kaise dein |
 | [ads-plan.md](./ads-plan.md) | Budget, tarteeb, Google, Meta aur video ads |
+| [outreach-kit.md](./outreach-kit.md) | Masajid, schools aur teachers ki videos: tayyar paighamat, bhejna aap ka kaam |
 | [google-ads/](./google-ads/) | Google Ads Editor ki files (`scripts/build-google-ads.mjs` se banti hain) |
 
 ## Har hafte khud kya hota hai
@@ -27,4 +28,7 @@ Kuch bhi aap ki manzoori ke baghair shaya nahi hota. Yeh jaan boojh kar hai:
 deen ke mamle mein AI ghalti kar sakta hai, aur Google baghair nazar daale
 chhape hue AI mazameen ko spam ginta hai.
 
-Topics: `src/lib/seo/article-plan.ts`.
+Topics: `src/lib/seo/article-plan.ts` (58). **Ramadan ke 11 mazameen** Ramadan se
+teen mahine pehle khud sab se aage aa jate hain, kyun ke Google ko naya page
+dikhane mein hafte lagte hain. 2027 ka Ramadan taqreeban 8 February ko hai, is
+liye inhein **15 January tak approve** karna faidemand hoga.

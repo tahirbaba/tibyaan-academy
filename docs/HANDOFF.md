@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 27 Dec 2026, evening — audit work CLOSED)
+# HANDOFF — read this first (last updated 27 Dec 2026, night — audit CLOSED, growth work on its branch)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -17,8 +17,8 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 |---|---|
 | `main` | `297454e` — PR #6 merged 27 Dec 2026 (on the owner's go-ahead). Same code as production; only HANDOFF text differs. |
 | **Production** (tibyaanacademy.com) | runs commit **`de9a26c`** (branch `claude/adoring-allen-8m52d3`, everything in PR #6), deployed 25 Dec 2026 on the owner's say-so. *Ahead* of `main`. |
-| Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (draft, open). Latest preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | the growth system (section 10): everything in production **plus** SEO engine, enquiry emails, ad tracking, `/free-trial`. Preview not deployed, production not touched. |
+| Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
+| Branch `claude/adoring-planck-qa38dk` | the growth system (section 10): everything in production **plus** SEO engine, enquiry emails, ad tracking, `/free-trial`, one Google address per article, fuller country and course pages. PR **#7** (draft, open), `main` merged into it on 27 Dec. Preview not deployed, production not touched. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -228,9 +228,9 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    app name, logo, home `https://tibyaanacademy.com/en`, privacy `/en/privacy`,
    terms `/en/terms`, authorized domains `tibyaanacademy.com` and `supabase.co`;
    publish; submit verification.
-4. **GA4** → Admin → Events → mark a key event. Until the growth branch is
-   deployed only `enrollment_submit` exists. After it, use `generate_lead`
-   **instead** (Google Ads imports it); marking both counts every enquiry twice.
+4. ~~GA4 key event~~ — `enrollment_submit` marked (27 Dec). It is the only
+   enquiry event, on production and on the growth branch, and the one to import
+   into Google Ads.
 5. **Revoke old tokens**: Supabase token `claude-code-audit` and any token ever pasted in chat.
    The Supabase token Claude used is already invalid; a **new write token** is
    needed (secure form) for the bot deletion and the post-deploy email templates.
@@ -263,9 +263,9 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 - `docs/audit-2026-12.md` — the December audit (Roman Urdu), findings 1–16 and fix status.
 - `docs/AUDIT-2026-09.md`, `docs/phase-*` — earlier phases.
 - `docs/silent-failure-sites.md` — the silent-failure register.
-- PR #5 (merged) and PR #6 (open) descriptions on GitHub.
+- PR #5 and #6 (merged) and #7 (open) descriptions on GitHub.
 
-## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 Dec 2026) — NOT in production
+## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 to 27 Dec 2026) — NOT in production
 
 Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
 `ads-plan.md`. Technical rules: CLAUDE.md → "Growth".
@@ -286,6 +286,24 @@ Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
 - **After the deploy:** ask AI Ustaz one question; send one test enquiry and see
   the email arrive; open `/api/blog/generate` once with the cron secret and
   look at the article in Content Review.
+- **Added 27 Dec, on the owner's go-ahead** ("pehle duplicate adjust karo, phir
+  plan start karo, ehtiyat ke sath"):
+  - *Duplicates.* Nothing was deleted and every old address still opens. 165
+    article addresses hold 77 real texts; the other 88 now name their original
+    in the canonical, `og:url` and JSON-LD, and only the 77 are in the sitemap.
+    Checked against a copy of the 33 live articles. Old `/dars/<id>` links
+    redirect. Teacher profiles no longer claim to be the home page; one with a
+    bio under 150 characters is `noindex` (5 of 6 today). No screen
+    lets anyone edit a bio yet.
+  - *Country and course pages* answer real questions in five languages, with
+    fees from the pricing config (`src/lib/data/questions.ts`,
+    `country-questions.ts`, `course-guides.ts`).
+  - *Ramadan* topics are written first while `isRamadanSeason()` is true. To be
+    useful in 2027 they must be approved by about 15 January.
+  - *Weekly report* also reads GA4 when `GA4_PROPERTY_ID` is set.
+  - `docs/growth/outreach-kit.md`: messages for the owner to send.
+- **Open with the owner:** the record behind the reviews and figures shown on the
+  site. Settle it before any paid advert. Left as they were for now.
 - Owner must read section 6 of `/privacy` before the deploy: it now describes
   the advertising cookies.
 - Figures the site states without a record behind them are listed in
