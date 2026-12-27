@@ -36,14 +36,21 @@ DNS could not be checked from the container (resolver blocked).
 - `SEND_EMAIL_HOOK_SECRET` set on Vercel (Production, sensitive) and production
   redeployed from `main` (`tibyaan-academy-gkwrjncox`). Live hook tested:
   bad signature → 401, signed recovery → 200 and Resend reported **delivered**.
-- **Hook NOT yet enabled in Supabase:** the token lacks `project_admin_write`.
-  Needs either a token with that permission, or the owner enables it in the
-  dashboard (then the Vercel secret must be replaced with Supabase's).
+- **Hook ENABLED in Supabase** (27 Dec, full-access token): `hook_send_email_enabled`
+  true, URI `https://tibyaanacademy.com/api/auth/email-hook`, same secret as
+  Vercel. Supabase no longer sends auth mail via SMTP; our route does. Only
+  `signup` and `recovery` are built — magic link / invite / email change would
+  fail loudly (unused by the app). Rollback: Supabase → Auth → Hooks → disable
+  Send Email (falls back to SMTP + docs/email-templates).
+  Still to confirm by a human: a real reset from `/en/forgot-password` (captcha
+  blocks Claude) arrives with a tibyaanacademy.com link and opens reset-password.
 - **`email_events` table does not exist in production** (runtime log:
   `relation "email_events" does not exist`, from the Resend webhook). Sends
-  work, records do not. Fix = `docs/migration-phase2-email-events.sql`, but
-  only after a verified Neon backup (working agreement). Claude was denied
-  reading the DB URL from Vercel, so this needs the owner.
+  work, records do not. Fix = `docs/migration-phase2-email-events.sql`. The
+  owner created Neon branch `backup-2026-12-27` and ran the SQL (6 statements,
+  success) — but the SQL Editor was showing the **backup** branch, so it must be
+  confirmed that `email_events` exists on the **production/main** branch too
+  (run it there if not; it is idempotent and additive).
 
 **27 Dec 2026:** owner reports done: Meta domain **Verified**, DMARC TXT added
 in Namecheap, Google Auth Platform branding saved (publishing status "In
