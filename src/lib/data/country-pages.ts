@@ -509,16 +509,21 @@ export const USA_PAGE: CountryPageData = {
   },
 };
 
+type CountryText = CountryPageData["translations"]["en"];
+
 function makeCountryPage(
   flag: string,
   countryName: Record<"ur" | "ar" | "en" | "fr" | "id", string>,
+  /** French needs its own little words: "au Canada" and "du Canada", never "en Canada". */
+  french: { in: string; of: string },
   enData: {
     badge: string; hero_heading: string; hero_desc: string;
     why_heading: string; features_en: string[];
     courses_heading: string; courses_desc: string;
     cta_final_heading: string; timezone_msg: string;
   },
-  testimonials?: CountryPageData["testimonials"]
+  /** Wording written for the country's own language, over the general text. */
+  local: { ar?: Partial<CountryText>; id?: Partial<CountryText> } = {}
 ): CountryPageData {
   const courses_en = [
     { slug: "nazra-quran", title: "Nazra Quran", desc: "Learn to read Quran with proper Tajweed." },
@@ -529,7 +534,6 @@ function makeCountryPage(
   return {
     flag,
     countryName,
-    testimonials,
     translations: {
       en: {
         badge: enData.badge,
@@ -594,20 +598,21 @@ function makeCountryPage(
           { slug: "arabic-language", title: "اللغة العربية", desc: "تعلم القواعد والمحادثة." },
           { slug: "aalim-course", title: "دورة العالم", desc: "برنامج درس النظامي الكامل." },
         ],
+        ...local.ar,
       },
       fr: {
-        badge: `Au service des familles musulmanes en ${countryName.fr}`,
-        hero_heading: `Cours de Coran en ligne en ${countryName.fr}`,
-        hero_desc: `Rejoignez des familles musulmanes en ${countryName.fr} pour apprendre le Coran avec Tibyaan Academy.`,
+        badge: `Au service des familles musulmanes ${french.in}`,
+        hero_heading: `Cours de Coran en ligne ${french.in}`,
+        hero_desc: `Rejoignez des familles musulmanes ${french.in} pour apprendre le Coran avec Tibyaan Academy.`,
         cta_trial: "Essai gratuit 5 jours",
         cta_courses: "Voir les cours",
-        why_heading: `Pourquoi les musulmans de ${countryName.fr} choisissent Tibyaan Academy`,
+        why_heading: `Pourquoi les musulmans ${french.of} choisissent Tibyaan Academy`,
         features: ["Cours individuels en direct", "AI Ustaz 24h/24", "Horaires flexibles", "Cours pour enfants et adultes", "Essai gratuit 5 jours"],
         courses_heading: "Cours disponibles",
         courses_desc: "Tous les cours sont disponibles en ligne.",
         testimonials_heading: "Approuvé par les familles musulmanes",
         stats: [{ value: formatStat("students"), label: "Étudiants" }, { value: "4.9★", label: "Note" }, { value: "5 jours", label: "Essai" }],
-        cta_final_heading: `Rejoignez les familles musulmanes de ${countryName.fr}`,
+        cta_final_heading: `Rejoignez les familles musulmanes ${french.of}`,
         cta_final_desc: "5 jours gratuits — aucune carte de crédit requise.",
         cta_final_btn: "Commencer gratuitement",
         timezone_msg: "Cours disponibles selon votre fuseau horaire",
@@ -640,6 +645,7 @@ function makeCountryPage(
           { slug: "arabic-language", title: "Bahasa Arab", desc: "Pelajari bahasa Arab." },
           { slug: "aalim-course", title: "Kursus Aalim", desc: "Program Dars-e-Nizami lengkap." },
         ],
+        ...local.id,
       },
     },
   };
@@ -648,6 +654,7 @@ function makeCountryPage(
 export const UAE_PAGE = makeCountryPage(
   "🇦🇪",
   { en: "UAE", ur: "متحدہ عرب امارات", ar: "الإمارات العربية المتحدة", fr: "Émirats arabes unis", id: "Uni Emirat Arab" },
+  { in: "aux Émirats arabes unis", of: "des Émirats arabes unis" },
   {
     badge: "Serving Muslim Families in UAE & Dubai",
     hero_heading: "Online Islamic Education in UAE & Dubai",
@@ -664,6 +671,7 @@ export const UAE_PAGE = makeCountryPage(
 export const CANADA_PAGE = makeCountryPage(
   "🇨🇦",
   { en: "Canada", ur: "کینیڈا", ar: "كندا", fr: "Canada", id: "Kanada" },
+  { in: "au Canada", of: "du Canada" },
   {
     badge: "Serving Muslim Families Across Canada",
     hero_heading: "Online Quran Classes Canada",
@@ -680,6 +688,7 @@ export const CANADA_PAGE = makeCountryPage(
 export const AUSTRALIA_PAGE = makeCountryPage(
   "🇦🇺",
   { en: "Australia", ur: "آسٹریلیا", ar: "أستراليا", fr: "Australie", id: "Australia" },
+  { in: "en Australie", of: "d'Australie" },
   {
     badge: "Serving Muslim Families Across Australia",
     hero_heading: "Quran Classes Online Australia",
@@ -696,29 +705,43 @@ export const AUSTRALIA_PAGE = makeCountryPage(
 export const INDONESIA_PAGE = makeCountryPage(
   "🇮🇩",
   { en: "Indonesia", ur: "انڈونیشیا", ar: "إندونيسيا", fr: "Indonésie", id: "Indonesia" },
+  { in: "en Indonésie", of: "d'Indonésie" },
   {
-    badge: "Melayani Keluarga Muslim di Indonesia",
-    hero_heading: "Kelas Quran Online Indonesia",
-    hero_desc: "Bergabunglah dengan keluarga Muslim di Jakarta, Surabaya, Bandung, dan seluruh Indonesia belajar Quran bersama Tibyaan Academy dengan dukungan bahasa Indonesia.",
-    why_heading: "Mengapa Muslim Indonesia Memilih Tibyaan Academy",
+    badge: "Quran Lessons for Families in Indonesia",
+    hero_heading: "Online Quran Classes in Indonesia",
+    hero_desc: "One-to-one Quran lessons at home for families in Jakarta, Surabaya, Bandung and across Indonesia, with a website and an AI Ustaz in Indonesian.",
+    why_heading: "Why Families in Indonesia Choose Tibyaan Academy",
     features_en: ["Live 1-on-1 classes with certified teachers", "AI Ustaz available in Indonesian language 24/7", "Flexible scheduling for Indonesian time zones (WIB, WITA, WIT)", "Courses for children and adults", "Hifz, Nazra, Arabic, Aalim programs", "5-day free trial"],
-    courses_heading: "Kursus Tersedia untuk Siswa Indonesia",
-    courses_desc: "Semua kursus online, dijadwalkan untuk zona waktu Indonesia (WIB, WITA, WIT).",
-    cta_final_heading: "Bergabunglah dengan Keluarga Muslim Indonesia",
-    timezone_msg: "Kelas tersedia di zona waktu Indonesia: WIB, WITA, WIT",
+    courses_heading: "Courses for Students in Indonesia",
+    courses_desc: "All courses are online, at Indonesian times (WIB, WITA, WIT).",
+    cta_final_heading: "Start Learning the Quran from Indonesia",
+    timezone_msg: "Classes at Indonesian times: WIB, WITA, WIT",
+  },
+  {
+    id: {
+      badge: "Melayani Keluarga Muslim di Indonesia",
+      hero_heading: "Kelas Quran Online Indonesia",
+      hero_desc: "Bergabunglah dengan keluarga Muslim di Jakarta, Surabaya, Bandung, dan seluruh Indonesia belajar Quran bersama Tibyaan Academy dengan dukungan bahasa Indonesia.",
+      why_heading: "Mengapa Muslim Indonesia Memilih Tibyaan Academy",
+      courses_heading: "Kursus Tersedia untuk Siswa Indonesia",
+      courses_desc: "Semua kursus online, dijadwalkan untuk zona waktu Indonesia (WIB, WITA, WIT).",
+      cta_final_heading: "Bergabunglah dengan Keluarga Muslim Indonesia",
+      timezone_msg: "Kelas tersedia di zona waktu Indonesia: WIB, WITA, WIT",
+    },
   }
 );
 
 export const GERMANY_PAGE = makeCountryPage(
   "🇩🇪",
   { en: "Germany", ur: "جرمنی", ar: "ألمانيا", fr: "Allemagne", id: "Jerman" },
+  { in: "en Allemagne", of: "d'Allemagne" },
   {
     badge: "Serving Muslim Families Across Germany",
-    hero_heading: "Online Quran Lernen Deutschland",
-    hero_desc: "Join Muslim families in Berlin, Hamburg, Munich, and across Germany learning Quran with Tibyaan Academy. Support available in German, Arabic, Urdu, and English.",
-    why_heading: "Why German Muslims Choose Tibyaan Academy",
-    features_en: ["Live 1-on-1 classes at Germany-friendly times (CET/CEST)", "AI Ustaz 24/7 in multiple languages", "Flexible scheduling for Central European Time", "Courses for children and adults", "Hifz, Nazra, Arabic, Aalim programs", "5-day free trial"],
-    courses_heading: "Courses Available for Germany Students",
+    hero_heading: "Online Quran Classes in Germany",
+    hero_desc: "Join Muslim families in Berlin, Hamburg, Munich, and across Germany learning Quran with Tibyaan Academy.",
+    why_heading: "Why Muslims in Germany Choose Tibyaan Academy",
+    features_en: ["Live 1-on-1 classes at Germany-friendly times (CET/CEST)", "AI Ustaz 24/7 in five languages", "Flexible scheduling for Central European Time", "Courses for children and adults", "Hifz, Nazra, Arabic, Aalim programs", "5-day free trial"],
+    courses_heading: "Courses for Students in Germany",
     courses_desc: "All courses online, scheduled for Central European time zones (CET/CEST).",
     cta_final_heading: "Join Muslim Families in Germany Learning Quran",
     timezone_msg: "Classes available in German time zones: CET (UTC+1) and CEST (UTC+2)",
@@ -727,16 +750,29 @@ export const GERMANY_PAGE = makeCountryPage(
 
 export const SAUDI_PAGE = makeCountryPage(
   "🇸🇦",
-  { en: "Saudi Arabia", ur: "سعودی عرب", ar: "المملكة العربية السعودية", fr: "Arabie Saoudite", id: "Arab Saudi" },
+  { en: "Saudi Arabia", ur: "سعودی عرب", ar: "المملكة العربية السعودية", fr: "Arabie saoudite", id: "Arab Saudi" },
+  { in: "en Arabie saoudite", of: "d'Arabie saoudite" },
   {
-    badge: "نخدم العائلات المسلمة في المملكة العربية السعودية",
-    hero_heading: "تعلم القرآن أونلاين — المملكة العربية السعودية",
-    hero_desc: "انضم إلى العائلات المسلمة في الرياض، جدة، مكة المكرمة، والمدينة المنورة لتعلم القرآن والعلوم الإسلامية مع أكاديمية تبيان.",
-    why_heading: "لماذا يختار مسلمو المملكة أكاديمية تبيان",
+    badge: "Quran Lessons for Families in Saudi Arabia",
+    hero_heading: "Online Quran Classes in Saudi Arabia",
+    hero_desc: "One-to-one Quran lessons at home for families in Riyadh, Jeddah, Makkah, Madinah and across the Kingdom.",
+    why_heading: "Why Families in Saudi Arabia Choose Tibyaan Academy",
     features_en: ["Live 1-on-1 Quran classes with certified teachers", "AI Ustaz available 24/7 in Arabic", "Flexible scheduling for AST time zone", "Complete programs: Hifz, Nazra, Arabic, Aalim", "Authentic curriculum from qualified scholars", "5-day free trial"],
-    courses_heading: "الدورات المتاحة لطلاب المملكة",
-    courses_desc: "جميع الدورات متاحة عبر الإنترنت وفق توقيت المملكة العربية السعودية.",
-    cta_final_heading: "انضم إلى العائلات المسلمة في المملكة لتعلم القرآن",
-    timezone_msg: "الدروس متاحة وفق توقيت المملكة العربية السعودية (AST — UTC+3)",
+    courses_heading: "Courses for Students in Saudi Arabia",
+    courses_desc: "All courses are online, at Saudi time (AST, UTC+3).",
+    cta_final_heading: "Start Learning the Quran from Saudi Arabia",
+    timezone_msg: "Classes at Saudi time (AST, UTC+3)",
+  },
+  {
+    ar: {
+      badge: "نخدم العائلات المسلمة في المملكة العربية السعودية",
+      hero_heading: "تعلم القرآن أونلاين — المملكة العربية السعودية",
+      hero_desc: "انضم إلى العائلات المسلمة في الرياض، جدة، مكة المكرمة، والمدينة المنورة لتعلم القرآن والعلوم الإسلامية مع أكاديمية تبيان.",
+      why_heading: "لماذا يختار مسلمو المملكة أكاديمية تبيان",
+      courses_heading: "الدورات المتاحة لطلاب المملكة",
+      courses_desc: "جميع الدورات متاحة عبر الإنترنت وفق توقيت المملكة العربية السعودية.",
+      cta_final_heading: "انضم إلى العائلات المسلمة في المملكة لتعلم القرآن",
+      timezone_msg: "الدروس متاحة وفق توقيت المملكة العربية السعودية (AST — UTC+3)",
+    },
   }
 );

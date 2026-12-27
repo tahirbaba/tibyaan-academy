@@ -2,6 +2,7 @@ import { desc } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { blogPosts } from "@/lib/db/schema";
 import { STATIC_BLOG_POSTS } from "@/lib/data/blog-seed";
+import { ARTICLE_PLAN, type ArticleTopic } from "@/lib/seo/article-plan";
 import { articleIn, contentLocalesSql, type SiteLocale } from "./languages";
 import { publishedBlogPosts } from "./publication";
 
@@ -40,4 +41,21 @@ export async function articlesIn(locale: SiteLocale, limit: number): Promise<Art
     (p) => p.contents[locale]?.trim() && !rows.some((r) => r.slug === p.slug)
   ).map((p) => ({ slug: p.slug, title: p.titles[locale] }));
   return [...written, ...seeds].slice(0, limit);
+}
+
+/** The same list with the articles planned for this place or course first. */
+export async function articlesAbout(
+  locale: SiteLocale,
+  subject: Partial<Pick<ArticleTopic, "country" | "course">>,
+  limit: number
+): Promise<ArticleLink[]> {
+  const fits = new Set(
+    ARTICLE_PLAN.filter(
+      (t) =>
+        (!subject.country || t.country === subject.country) &&
+        (!subject.course || t.course === subject.course)
+    ).map((t) => t.slug)
+  );
+  const all = await articlesIn(locale, Infinity);
+  return [...all.filter((a) => fits.has(a.slug)), ...all.filter((a) => !fits.has(a.slug))].slice(0, limit);
 }

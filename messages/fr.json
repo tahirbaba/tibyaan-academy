@@ -660,14 +660,8 @@
     "aalimSyllabusDesc4": "Muwatta Imam Malik, Tahawi, Hidaya, Spécialisation et Ijazah",
     "showAllParas": "Afficher les 30 Paras",
     "showLess": "Afficher moins",
-    "faq1Q": "Comment fonctionnent les cours en direct ?",
-    "faq1A": "Vous bénéficiez de cours vidéo individuels avec un enseignant qualifié via Google Meet. Chaque cours dure 30 minutes.",
     "faq2Q": "Puis-je changer de plan ?",
-    "faq2A": "Oui, vous pouvez mettre à niveau ou rétrograder votre plan à tout moment depuis votre tableau de bord.",
-    "faq3Q": "L'Ustaz IA est-il disponible toute la journée ?",
-    "faq3A": "Oui ! L'Ustaz IA est disponible 24h/24 dans les 5 langues pour répondre à vos questions.",
-    "faq4Q": "Que se passe-t-il après l'essai gratuit ?",
-    "faq4A": "Après 5 jours, vous pouvez choisir de souscrire à un plan. Pas de frais automatiques — c'est vous qui décidez."
+    "faq2A": "Oui, vous pouvez mettre à niveau ou rétrograder votre plan à tout moment depuis votre tableau de bord."
   },
   "pricingPage": {
     "title": "Tarifs simples et transparents",
@@ -1915,5 +1909,12 @@
     "years": "{count, plural, one {# an d’expérience} other {# ans d’expérience}}",
     "certifications": "Certificats",
     "videos": "Vidéos"
+  },
+  "guides": {
+    "questions": "Questions et réponses",
+    "allPrices": "Tous les tarifs",
+    "allQuestions": "Toutes les questions",
+    "readMore": "À lire aussi",
+    "lesson": "Le déroulement d’un cours"
   }
 }

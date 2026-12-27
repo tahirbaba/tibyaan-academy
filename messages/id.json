@@ -660,14 +660,8 @@
     "aalimSyllabusDesc4": "Muwaththa Imam Malik, Thahawi, Hidayah, Spesialisasi & Ijazah",
     "showAllParas": "Tampilkan 30 Juz",
     "showLess": "Tampilkan Lebih Sedikit",
-    "faq1Q": "Bagaimana kelas langsung bekerja?",
-    "faq1A": "Anda mendapat kelas video 1-on-1 dengan guru berkualifikasi melalui Google Meet. Setiap kelas 30 menit.",
     "faq2Q": "Bisakah saya beralih antar paket?",
-    "faq2A": "Ya, Anda bisa upgrade atau downgrade paket kapan saja dari dashboard Anda.",
-    "faq3Q": "Apakah Ustaz AI tersedia sepanjang hari?",
-    "faq3A": "Ya! Ustaz AI tersedia 24/7 dalam semua 5 bahasa untuk menjawab pertanyaan Anda.",
-    "faq4Q": "Apa yang terjadi setelah uji coba gratis?",
-    "faq4A": "Setelah 5 hari, Anda bisa memilih untuk berlangganan paket. Tidak ada biaya otomatis — Anda yang memutuskan."
+    "faq2A": "Ya, Anda bisa upgrade atau downgrade paket kapan saja dari dashboard Anda."
   },
   "pricingPage": {
     "title": "Harga Sederhana dan Transparan",
@@ -1915,5 +1909,12 @@
     "years": "Pengalaman {count} tahun",
     "certifications": "Sertifikat",
     "videos": "Video"
+  },
+  "guides": {
+    "questions": "Tanya jawab",
+    "allPrices": "Semua harga",
+    "allQuestions": "Semua pertanyaan",
+    "readMore": "Baca juga",
+    "lesson": "Jalannya satu pelajaran"
   }
 }

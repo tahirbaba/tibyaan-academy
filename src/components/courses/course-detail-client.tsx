@@ -13,12 +13,10 @@ import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
+import { ArticleLinks } from "@/components/blog/article-links";
+import { QuestionList } from "@/components/shared/question-list";
+import type { ArticleLink } from "@/lib/content/articles";
+import type { CourseGuide } from "@/lib/data/course-guides";
 import { motion } from "framer-motion";
 import {
   BookOpen,
@@ -26,12 +24,10 @@ import {
   Languages,
   GraduationCap,
   Check,
-  Bot,
   MessageCircle,
   Clock,
   Globe,
   UserCheck,
-  Video,
   Star,
   ChevronDown,
 } from "lucide-react";
@@ -47,7 +43,6 @@ const courseData: Record<
     color: string;
     iconColor: string;
     heroGradient: string;
-    duration: string;
   }
 > = {
   "nazra-quran": {
@@ -56,7 +51,6 @@ const courseData: Record<
     color: "emerald",
     iconColor: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300",
     heroGradient: "from-emerald-600/10 via-background to-emerald-600/5",
-    duration: "3-6 months",
   },
   "hifz-quran": {
     key: "hifz",
@@ -64,7 +58,6 @@ const courseData: Record<
     color: "amber",
     iconColor: "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
     heroGradient: "from-amber-600/10 via-background to-amber-600/5",
-    duration: "2-4 years",
   },
   "arabic-language": {
     key: "arabic",
@@ -72,7 +65,6 @@ const courseData: Record<
     color: "blue",
     iconColor: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
     heroGradient: "from-blue-600/10 via-background to-blue-600/5",
-    duration: "6-12 months",
   },
   "aalim-course": {
     key: "aalim",
@@ -80,7 +72,6 @@ const courseData: Record<
     color: "purple",
     iconColor: "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300",
     heroGradient: "from-purple-600/10 via-background to-purple-600/5",
-    duration: "2-8 years",
   },
 };
 
@@ -140,8 +131,12 @@ const courseReviews: Record<string, { name: string; country: string; text: strin
 
 export default function CourseDetailClient({
   pricing,
+  guide,
+  articles,
 }: {
   pricing: PricingConfig;
+  guide: CourseGuide;
+  articles: ArticleLink[];
 }) {
   const params = useParams();
   const slug = params.slug as string;
@@ -149,6 +144,7 @@ export default function CourseDetailClient({
   const tc = useTranslations("coursesSection");
   const tp = useTranslations("coursesPage");
   const tpr = useTranslations("pricingPage");
+  const tg = useTranslations("guides");
 
   const course = courseData[slug];
   const [showAllSyllabus, setShowAllSyllabus] = useState(false);
@@ -183,7 +179,7 @@ export default function CourseDetailClient({
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 overflow-x-clip">
         {/* Hero */}
         <section
           className={`relative overflow-hidden bg-gradient-to-br ${course.heroGradient} py-16 md:py-24`}
@@ -206,7 +202,7 @@ export default function CourseDetailClient({
                 {t(`${k}Tagline`)}
               </p>
               <Badge variant="secondary" className="mt-4 text-sm px-4 py-1">
-                {course.duration}
+                {guide.duration}
               </Badge>
               <div className="mt-8 flex flex-col sm:flex-row gap-4">
                 <Link href="/signup">
@@ -217,7 +213,7 @@ export default function CourseDetailClient({
                     {t("enrollNow")}
                   </Button>
                 </Link>
-                <Link href="/signup">
+                <Link href={`/free-trial?course=${k}`}>
                   <Button
                     size="lg"
                     variant="outline"
@@ -364,6 +360,23 @@ export default function CourseDetailClient({
                 </motion.div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* How a lesson goes */}
+        <section className="py-16">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl md:text-3xl font-bold text-primary">{tg("lesson")}</h2>
+            <ol className="mt-8 space-y-4">
+              {guide.steps.map((step, i) => (
+                <li key={step} className="flex items-start gap-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    {i + 1}
+                  </span>
+                  <p className="pt-1 text-foreground">{step}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -661,28 +674,10 @@ export default function CourseDetailClient({
             >
               {t("faq")}
             </motion.h2>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="mt-8"
-            >
-              <Accordion>
-                {[1, 2, 3, 4].map((n) => (
-                  <AccordionItem key={n} className="border-b">
-                    <AccordionTrigger className="py-4 text-sm font-medium">
-                      {t(`faq${n}Q`)}
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <p className="text-sm text-muted-foreground pb-2">
-                        {t(`faq${n}A`)}
-                      </p>
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </motion.div>
+            <div className="mt-8">
+              <QuestionList questions={[...guide.questions, { q: t("faq2Q"), a: t("faq2A") }]} />
+              <ArticleLinks title={tg("readMore")} articles={articles} />
+            </div>
           </div>
         </section>
 
@@ -722,7 +717,7 @@ export default function CourseDetailClient({
                   {t("enrollNow")}
                 </Button>
               </Link>
-              <Link href="/signup">
+              <Link href={`/free-trial?course=${k}`}>
                 <Button
                   size="lg"
                   variant="outline"

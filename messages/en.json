@@ -660,14 +660,8 @@
     "aalimSyllabusDesc4": "Muwatta Imam Malik, Tahawi, Hidaya, Specialization & Ijazah",
     "showAllParas": "Show All 30 Paras",
     "showLess": "Show Less",
-    "faq1Q": "How do the live classes work?",
-    "faq1A": "You get 1-on-1 video classes with a qualified teacher via Google Meet. Classes are 30 minutes each.",
     "faq2Q": "Can I switch between plans?",
-    "faq2A": "Yes, you can upgrade or downgrade your plan at any time from your dashboard.",
-    "faq3Q": "Is the AI Ustaz available all day?",
-    "faq3A": "Yes! The AI Ustaz is available 24/7 in all 5 languages to answer your questions.",
-    "faq4Q": "What happens after the free trial?",
-    "faq4A": "After 5 days, you can choose to subscribe to a plan. No automatic charges — you decide."
+    "faq2A": "Yes, you can upgrade or downgrade your plan at any time from your dashboard."
   },
   "pricingPage": {
     "title": "Simple, Transparent Pricing",
@@ -1904,5 +1898,12 @@
     "years": "{count, plural, one {# year of experience} other {# years of experience}}",
     "certifications": "Certificates",
     "videos": "Videos"
+  },
+  "guides": {
+    "questions": "Questions and answers",
+    "allPrices": "All prices",
+    "allQuestions": "All questions",
+    "readMore": "Read more",
+    "lesson": "How a lesson goes"
   }
 }

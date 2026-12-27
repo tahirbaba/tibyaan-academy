@@ -53,5 +53,5 @@ export default async function UKLandingPage({
 }) {
   const { locale } = await params;
   const pricing = await getPricing();
-  return <CountryPageTemplate locale={locale} data={UK_PAGE} pricing={pricing} />;
+  return <CountryPageTemplate locale={locale} country="uk" data={UK_PAGE} pricing={pricing} />;
 }

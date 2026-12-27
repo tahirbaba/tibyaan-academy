@@ -6,7 +6,7 @@ import { INDONESIA_PAGE } from "@/lib/data/country-pages";
 import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
 
 const metaByLocale: Record<string, { title: string; description: string }> = {
-  en: { title: "Kelas Quran Online Indonesia | Tibyaan Academy", description: "Belajar Quran, Hifz, Bahasa Arab online bersama Tibyaan Academy. Uji coba gratis 5 hari." },
+  en: { title: "Online Quran Classes in Indonesia | Tibyaan Academy", description: "One-to-one Quran lessons on Zoom for families in Indonesia, in WIB, WITA or WIT. 5-day free trial." },
   id: { title: "Kelas Quran Online Indonesia | Tibyaan Academy", description: "Belajar Quran, Hifz, Bahasa Arab online. Uji coba gratis 5 hari." },
   ur: { title: "انڈونیشیا میں آن لائن قرآن کلاسز | تبیان اکیڈمی", description: "انڈونیشیا میں مسلم خاندانوں کے ساتھ آن لائن قرآن سیکھیں۔" },
   ar: { title: "دروس القرآن أونلاين في إندونيسيا | أكاديمية تبيان", description: "تعلم القرآن في إندونيسيا." },
@@ -30,5 +30,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function IndonesiaLandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const pricing = await getPricing();
-  return <CountryPageTemplate locale={locale} data={INDONESIA_PAGE} pricing={pricing} />;
+  return <CountryPageTemplate locale={locale} country="indonesia" data={INDONESIA_PAGE} pricing={pricing} />;
 }

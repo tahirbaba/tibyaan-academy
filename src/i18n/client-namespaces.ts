@@ -27,6 +27,7 @@ export const PUBLIC_CLIENT_NAMESPACES = [
   "features",
   "footer",
   "groupClassesSection",
+  "guides",
   "hero",
   "howItWorks",
   "notifications",

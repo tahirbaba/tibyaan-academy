@@ -30,5 +30,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function AustraliaLandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const pricing = await getPricing();
-  return <CountryPageTemplate locale={locale} data={AUSTRALIA_PAGE} pricing={pricing} />;
+  return <CountryPageTemplate locale={locale} country="australia" data={AUSTRALIA_PAGE} pricing={pricing} />;
 }

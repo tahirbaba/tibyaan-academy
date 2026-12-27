@@ -1,5 +1,3 @@
-"use client";
-
 import { Link } from "@/i18n/navigation";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
@@ -12,6 +10,13 @@ import {
 } from "@/lib/pricing";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 import { CoursePrice } from "@/components/pricing/course-price";
+import { ArticleLinks } from "@/components/blog/article-links";
+import { QuestionList } from "@/components/shared/question-list";
+import { articlesAbout } from "@/lib/content/articles";
+import { COUNTRY_QUESTIONS } from "@/lib/data/country-questions";
+import { termsQuestions } from "@/lib/data/questions";
+import type { COUNTRY_PATHS } from "@/lib/seo/article-plan";
+import { getTranslations } from "next-intl/server";
 
 type Locale = "ur" | "ar" | "en" | "fr" | "id";
 
@@ -55,14 +60,22 @@ export interface CountryPageData {
 
 interface Props {
   locale: string;
+  country: (typeof COUNTRY_PATHS)[number];
   data: CountryPageData;
   pricing: PricingConfig;
 }
 
-export function CountryPageTemplate({ locale, data, pricing }: Props) {
+export async function CountryPageTemplate({ locale, country, data, pricing }: Props) {
   const lang = (["ur", "ar", "en", "fr", "id"].includes(locale) ? locale : "en") as Locale;
   const t = data.translations[lang];
   const isRTL = lang === "ur" || lang === "ar";
+  // The form arrives with the country already filled in.
+  const trial = `/free-trial?country=${country}`;
+  const questions = [...COUNTRY_QUESTIONS[country][lang], ...termsQuestions(lang, pricing)];
+  const [text, articles] = await Promise.all([
+    getTranslations("guides"),
+    articlesAbout(lang, { country }, 3),
+  ]);
 
   // Tells search engines what this page is: the academy's online teaching,
   // offered in this country, with the real fee range from the pricing config.
@@ -102,7 +115,7 @@ export function CountryPageTemplate({ locale, data, pricing }: Props) {
             <p className="mx-auto mb-9 max-w-2xl text-lg leading-relaxed text-white/75">{t.hero_desc}</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                href="/signup"
+                href={trial}
                 className="inline-flex items-center justify-center rounded-full bg-[#C9A84C] px-9 py-3.5 font-semibold text-[#0F2922] shadow-lg shadow-black/25 transition-transform hover:-translate-y-0.5 hover:bg-[#D4BD6E]"
               >
                 {t.cta_trial}
@@ -203,13 +216,26 @@ export function CountryPageTemplate({ locale, data, pricing }: Props) {
           </div>
         </section>
 
+        {/* Questions */}
+        <section className="bg-muted/40 px-4 py-20 md:py-24">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="mb-8 text-center font-display text-3xl font-semibold text-primary dark:text-foreground md:text-4xl">{text("questions")}</h2>
+            <QuestionList questions={questions} />
+            <p className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium">
+              <Link href="/pricing" className="text-primary underline underline-offset-4 dark:text-foreground">{text("allPrices")}</Link>
+              <Link href="/faq" className="text-primary underline underline-offset-4 dark:text-foreground">{text("allQuestions")}</Link>
+            </p>
+            <ArticleLinks title={text("readMore")} articles={articles} />
+          </div>
+        </section>
+
         {/* Final CTA */}
         <section className="pattern-stars bg-gradient-to-br from-[#0F2922] via-[#1B4332] to-[#143528] px-4 py-20 text-white">
           <div className="max-w-2xl mx-auto text-center">
             <h2 className="mb-4 font-display text-3xl font-semibold md:text-4xl">{t.cta_final_heading}</h2>
             <p className="mb-8 text-white/75">{t.cta_final_desc}</p>
             <Link
-              href="/signup"
+              href={trial}
               className="inline-flex items-center justify-center rounded-full bg-[#C9A84C] px-9 py-3.5 font-semibold text-[#0F2922] shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#D4BD6E]"
             >
               {t.cta_final_btn}
