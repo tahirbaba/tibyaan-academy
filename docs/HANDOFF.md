@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 25 Dec 2026)
+# HANDOFF — read this first (last updated 27 Dec 2026, evening — audit work CLOSED)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -15,7 +15,7 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | `85a8c1a` — PR #5 merged (admin-role fix, mic, cancel ownership, pricing speed, captcha code) |
+| `main` | `297454e` — PR #6 merged 27 Dec 2026 (on the owner's go-ahead). Same code as production; only HANDOFF text differs. |
 | **Production** (tibyaanacademy.com) | runs commit **`de9a26c`** (branch `claude/adoring-allen-8m52d3`, everything in PR #6), deployed 25 Dec 2026 on the owner's say-so. *Ahead* of `main`. |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (draft, open). Latest preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
@@ -26,6 +26,69 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 not merged. The Cloudflare token **expired 14 Dec**; the Supabase token now
 returns "Invalid access token" (revoked or expired). Vercel access still works.
 DNS could not be checked from the container (resolver blocked).
+
+## 0. Audit follow-up is FINISHED (27 Dec 2026) — next project: AI-powered SEO
+
+Verified end to end on the live site:
+- Owner's real password reset: mail arrived in the Gmail **Inbox** (not spam)
+  from noreply@tibyaanacademy.com, link on tibyaanacademy.com, reset page opened.
+- `email_events` migration run by the owner on the Neon **production (Default)**
+  branch (after creating branch `backup-2026-12-27`).
+- Supabase: hook on, captcha on (Turnstile), min password 8, Site URL correct,
+  SMTP kept as fallback, `rls_auto_enable` locked to postgres/service_role,
+  26 real users (21 bots removed), `recordings` private, `course-pdfs` public by choice.
+- Live: 17 key URLs 200, sitemap 280 URLs, Meta + Google verification tags,
+  unsigned hook POST → 401.
+
+Open, small, owner-side: revoke the full-access Supabase token when not needed;
+Google OAuth "Submit for verification" if not yet done; decide whether to turn
+on "Confirm email" (`mailer_autoconfirm` is true today — signups need no email
+confirmation; the hook now makes confirmation mail work if switched on).
+Later engineering: enforce the CSP after watching Report-Only reports; courses
+page mobile LCP (~5.5 s); Supabase region (Tokyo) vs Vercel (iad1).
+
+**For the SEO session — what already exists:** `src/app/sitemap.ts` (locales ×
+pages + dars/blog from DB), `robots.ts`, per-locale canonicals and hreflang
+(`localeMetadataAlternates` in `src/lib/site-config.ts`), JSON-LD in the root
+layout, OG images, RSS `/feed.xml`, AI blog/dars generation (`src/lib/agents/`
+content-agent + seo-agent, crons in `vercel.json`), redirects for old URLs.
+Google Search Console + GA4 (key event `enrollment_submit`) are set up; the Dec
+audit (`docs/audit-2026-12.md` items 6–8) has the baseline: ~0 organic clicks,
+229 pages not indexed, 72 old URLs 404 (now redirected).
+
+**27 Dec 2026 (later):** correct tokens arrived.
+- Turnstile: Cloudflare account `348ce626…`, widget `tibyaan-academy`; allowed
+  hostnames now `tibyaanacademy.com` + `vercel.app` (preview captcha works).
+- **21 bot accounts deleted** from Supabase auth (47 → 26 users). Full
+  backup of all 47 rows was handed to the owner as a file before deleting (not
+  in the repo: it has emails). No new bots since 5 Dec — captcha works.
+- `SEND_EMAIL_HOOK_SECRET` set on Vercel (Production, sensitive) and production
+  redeployed from `main` (`tibyaan-academy-gkwrjncox`). Live hook tested:
+  bad signature → 401, signed recovery → 200 and Resend reported **delivered**.
+- **Hook ENABLED in Supabase** (27 Dec, full-access token): `hook_send_email_enabled`
+  true, URI `https://tibyaanacademy.com/api/auth/email-hook`, same secret as
+  Vercel. Supabase no longer sends auth mail via SMTP; our route does. Only
+  `signup` and `recovery` are built — magic link / invite / email change would
+  fail loudly (unused by the app). Rollback: Supabase → Auth → Hooks → disable
+  Send Email (falls back to SMTP + docs/email-templates).
+  Confirmed by the owner's real reset (see section 0).
+- **`email_events` table does not exist in production** (runtime log:
+  `relation "email_events" does not exist`, from the Resend webhook). Sends
+  work, records do not. Fix = `docs/migration-phase2-email-events.sql`. The
+  owner created Neon branch `backup-2026-12-27` and ran the SQL (6 statements,
+  success) on the backup branch, then again on **production (Default)** — done.
+
+**27 Dec 2026:** owner reports done: Meta domain **Verified**, DMARC TXT added
+in Namecheap, Google Auth Platform branding saved (publishing status "In
+production"; Google still asks to **submit for verification** in Verification
+Center), GA4 key event set. `course-pdfs` are **free** → the bucket stays public
+on purpose. PR #6 merged.
+New tokens were saved but **both are for the wrong account**:
+- Supabase token sees only a project named "seo", not `ukfvjadlonmjeugatyub`
+  (403 on the Tibyaan project). Needs a token from the account/org that owns Tibyaan.
+- Cloudflare token is for account `3cff1a22…` which has **no Turnstile widgets**;
+  the live site key `0x4AAAAAAGi2HGwehPaQNFCl` lives in another Cloudflare account.
+Until fixed: no bot deletion, no email hook, no preview captcha hostname.
 
 **25 Dec 2026:** Meta domain-verification tag added (`src/app/layout.tsx`,
 `verification.other`) and the whole branch deployed to production. Live check:
@@ -175,8 +238,7 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    padded with many dots, `needs_onboarding` true, no row in the app `users`
    table (checked). Back up `auth.users` rows before deleting — **the project
    has no backups**.
-7. **Decide**: are the `course-pdfs` (60 files, 645 MB, public bucket) free or paid?
-   If paid, make the bucket private and serve signed links (same pattern as recordings).
+7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. Test the preview, then say **"production deploy karo"**.
 
 ## 7. Known, deliberately not done yet
