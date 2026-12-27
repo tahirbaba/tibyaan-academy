@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 25 Dec 2026)
+# HANDOFF — read this first (last updated 27 Dec 2026)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -15,7 +15,7 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | `85a8c1a` — PR #5 merged (admin-role fix, mic, cancel ownership, pricing speed, captcha code) |
+| `main` | `297454e` — PR #6 merged 27 Dec 2026 (on the owner's go-ahead). Same code as production; only HANDOFF text differs. |
 | **Production** (tibyaanacademy.com) | runs commit **`de9a26c`** (branch `claude/adoring-allen-8m52d3`, everything in PR #6), deployed 25 Dec 2026 on the owner's say-so. *Ahead* of `main`. |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (draft, open). Latest preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
@@ -26,6 +26,18 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 not merged. The Cloudflare token **expired 14 Dec**; the Supabase token now
 returns "Invalid access token" (revoked or expired). Vercel access still works.
 DNS could not be checked from the container (resolver blocked).
+
+**27 Dec 2026:** owner reports done: Meta domain **Verified**, DMARC TXT added
+in Namecheap, Google Auth Platform branding saved (publishing status "In
+production"; Google still asks to **submit for verification** in Verification
+Center), GA4 key event set. `course-pdfs` are **free** → the bucket stays public
+on purpose. PR #6 merged.
+New tokens were saved but **both are for the wrong account**:
+- Supabase token sees only a project named "seo", not `ukfvjadlonmjeugatyub`
+  (403 on the Tibyaan project). Needs a token from the account/org that owns Tibyaan.
+- Cloudflare token is for account `3cff1a22…` which has **no Turnstile widgets**;
+  the live site key `0x4AAAAAAGi2HGwehPaQNFCl` lives in another Cloudflare account.
+Until fixed: no bot deletion, no email hook, no preview captcha hostname.
 
 **25 Dec 2026:** Meta domain-verification tag added (`src/app/layout.tsx`,
 `verification.other`) and the whole branch deployed to production. Live check:
@@ -175,8 +187,7 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    padded with many dots, `needs_onboarding` true, no row in the app `users`
    table (checked). Back up `auth.users` rows before deleting — **the project
    has no backups**.
-7. **Decide**: are the `course-pdfs` (60 files, 645 MB, public bucket) free or paid?
-   If paid, make the bucket private and serve signed links (same pattern as recordings).
+7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. Test the preview, then say **"production deploy karo"**.
 
 ## 7. Known, deliberately not done yet
