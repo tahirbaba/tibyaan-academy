@@ -38,11 +38,19 @@ Admin → Growth par report aa jayegi. Ghalti ho to wahin surkh dabbe mein likhi
 
 ## 2. Google Analytics (5 minute, muft)
 
-1. Is branch ke deploy hone ke baad site par ek test enquiry bhejein.
-2. Agle din: **Admin → Events** (ya Key events) → `generate_lead`, `sign_up` aur
-   `whatsapp_click` ko **key event** ka nishan lagayein.
+`enrollment_submit` ko aap pehle hi **key event** bana chuke hain, shukriya.
+Yahi asal enquiry ki ginti hai. Chahein to `sign_up` aur `whatsapp_click` ko bhi
+nishan laga dein.
 
-Is ke baghair Google Ads ko pata nahi chalta ke kaunsa click student laya.
+**Ab hafta-war report mein Analytics jorein**, taake nazar aaye ke kaunsi jagah
+(Google, Facebook, ads) se enquiry aati hai:
+
+1. <https://console.cloud.google.com> → wahi project `tibyaan-seo` → **APIs &
+   Services → Library** → "Google Analytics Data API" → **Enable**.
+2. <https://analytics.google.com> → **Admin → Property access management → +** →
+   service account ka wahi email → role **Viewer** (sirf dekh sakta hai).
+3. **Admin → Property details** → upar daayein **Property ID** (sirf number,
+   `G-` wala nahi) → Vercel mein `GA4_PROPERTY_ID`.
 
 ## 3. Google Ads (30 minute, paisa yahin lagta hai)
 
@@ -52,7 +60,7 @@ ya kharch nahi kar sakta. Qadam: [ads-plan.md](./ads-plan.md).
 1. <https://ads.google.com> → account banate waqt "Switch to Expert Mode" →
    "Create an account without a campaign".
 2. **Admin → Linked accounts → Google Analytics (GA4)** → link.
-3. **Goals → Conversions → Import → GA4** → `generate_lead` = **Primary**,
+3. **Goals → Conversions → Import → GA4** → `enrollment_submit` = **Primary**,
    `sign_up` aur `whatsapp_click` = **Secondary**.
 
 ## 4. Meta: Facebook aur Instagram (30 minute)

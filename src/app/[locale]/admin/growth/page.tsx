@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, Circle, TrendingUp } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { requireDbAdmin } from "@/lib/db-role";
+import { cn } from "@/lib/utils";
 import { articlePlanProgress } from "@/lib/seo/article-queue";
 import type { SearchRow } from "@/lib/seo/search-console";
 import { latestGrowthReport, type GrowthReport, type Tally } from "@/lib/seo/weekly-report";
@@ -49,7 +50,7 @@ export default async function GrowthPage({ params }: { params: Promise<{ locale:
               Next: <bdi className="font-medium">{plan.next.keyword}</bdi> ({plan.next.locale.toUpperCase()})
             </>
           ) : (
-            "Every planned topic has been written. New ones are needed."
+            "Every topic for this time of year has been written. New ones are needed."
           )}
         </p>
         <Link
@@ -73,6 +74,7 @@ function Connections() {
     { name: "Email (Resend)", on: has("RESEND_API_KEY"), use: "sends enquiries and this report" },
     { name: "Google Analytics", on: has("NEXT_PUBLIC_GA_ID"), use: "counts visits and enquiries for Google Ads" },
     { name: "Search Console", on: has("GOOGLE_SERVICE_ACCOUNT_JSON"), use: "shows what people search" },
+    { name: "Analytics in this report", on: has("GOOGLE_SERVICE_ACCOUNT_JSON") && has("GA4_PROPERTY_ID"), use: "shows which sources bring enquiries" },
     { name: "Meta Pixel", on: has("NEXT_PUBLIC_META_PIXEL_ID"), use: "counts enquiries from Facebook and Instagram ads" },
     { name: "TikTok Pixel", on: has("NEXT_PUBLIC_TIKTOK_PIXEL_ID"), use: "counts enquiries from TikTok ads" },
   ];
@@ -103,7 +105,7 @@ function Connections() {
 }
 
 function Report({ report }: { report: GrowthReport }) {
-  const { search, enquiries, signups, site, advice } = report;
+  const { search, visits, enquiries, signups, site, advice } = report;
   return (
     <>
       {report.failures.length > 0 && (
@@ -151,6 +153,23 @@ function Report({ report }: { report: GrowthReport }) {
           </Panel>
           <Panel title="Enquiries by country">
             <Counts rows={enquiries.byCountry} />
+          </Panel>
+        </div>
+      )}
+
+      {visits && visits !== "not_connected" && (
+        <div className="grid gap-6 md:grid-cols-2">
+          <Panel title="Where visitors came from" hint={`${visits.now.visits.toLocaleString("en")} visits in 28 days, ${visits.before.visits.toLocaleString("en")} before.`}>
+            <Numbers
+              columns={["Source", "Visits", "Enquiries"]}
+              rows={visits.channels.map((c) => [c.label, c.visits, c.enquiries])}
+            />
+          </Panel>
+          <Panel title="Where people from Google arrive" hint="Stayed means they did not leave at once.">
+            <Numbers
+              columns={["Page", "Visits", "Stayed"]}
+              rows={visits.searchPages.map((p) => [p.page, p.visits, p.stayed])}
+            />
           </Panel>
         </div>
       )}
@@ -239,25 +258,35 @@ function Counts({ rows }: { rows: Tally[] }) {
 }
 
 function Queries({ rows }: { rows: SearchRow[] }) {
+  return (
+    <Numbers
+      columns={["Search", "Shown", "Clicks", "Position"]}
+      rows={rows.map((r) => [r.key, r.impressions, r.clicks, Math.round(r.position)])}
+    />
+  );
+}
+
+function Numbers({ columns, rows }: { columns: string[]; rows: [string, ...number[]][] }) {
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">None this time.</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-muted-foreground border-b">
-            <th className="py-2 pe-4 text-start font-medium">Search</th>
-            <th className="py-2 px-2 text-end font-medium">Shown</th>
-            <th className="py-2 px-2 text-end font-medium">Clicks</th>
-            <th className="py-2 ps-2 text-end font-medium">Position</th>
+            {columns.map((name, i) => (
+              <th key={name} className={cn("py-2 px-2 font-medium first:ps-0 last:pe-0", i === 0 ? "text-start" : "text-end")}>
+                {name}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.key} className="border-b last:border-0">
-              <td className="py-2 pe-4 text-foreground"><bdi>{r.key}</bdi></td>
-              <td className="py-2 px-2 text-end tabular-nums">{r.impressions.toLocaleString("en")}</td>
-              <td className="py-2 px-2 text-end tabular-nums">{r.clicks.toLocaleString("en")}</td>
-              <td className="py-2 ps-2 text-end tabular-nums">{r.position.toFixed(0)}</td>
+          {rows.map(([label, ...numbers]) => (
+            <tr key={label} className="border-b last:border-0">
+              <td className="py-2 pe-2 break-words text-foreground"><bdi>{label}</bdi></td>
+              {numbers.map((n, i) => (
+                <td key={i} className="py-2 px-2 text-end tabular-nums last:pe-0">{n.toLocaleString("en")}</td>
+              ))}
             </tr>
           ))}
         </tbody>

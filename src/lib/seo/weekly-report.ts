@@ -8,15 +8,16 @@ import { enquiryOrigins } from "@/lib/enquiries/store";
 import { MAIL_FROM, SITE_URL, SUPPORT_EMAIL } from "@/lib/site-config";
 import { cleanSuggestedTopics, type ArticleTopic } from "./article-plan";
 import { articlePlanProgress, GROWTH_REPORT, usedArticleSlugs } from "./article-queue";
+import { googleConfigured } from "./google-auth";
 import { findOpportunities, type Opportunities } from "./opportunities";
 import {
   openSearchConsole,
   reportPeriods,
-  searchConsoleConfigured,
   type SearchPeriod,
   type SearchRow,
 } from "./search-console";
 import { checkSite, searchSnippet, type SiteCheck } from "./site-check";
+import { readVisits, visitsConfigured, type Visits } from "./visits";
 
 /**
  * What happened this week, from the academy's own records and from Google.
@@ -28,6 +29,8 @@ import { checkSite, searchSnippet, type SiteCheck } from "./site-check";
 export interface GrowthReport {
   createdAt: string;
   search: SearchSummary | "not_connected" | null;
+  /** Missing from reports saved before Analytics was read. */
+  visits?: Visits | "not_connected" | null;
   enquiries: {
     thisWeek: number;
     weekBefore: number;
@@ -151,10 +154,12 @@ export async function buildGrowthReport(): Promise<GrowthReport> {
     }
   };
 
-  const connected = searchConsoleConfigured();
+  const connected = googleConfigured();
+  const countsVisits = visitsConfigured();
   const week = Math.floor(Date.now() / WEEK);
-  const [search, enquiries, signups, articles, site] = await Promise.all([
+  const [search, visits, enquiries, signups, articles, site] = await Promise.all([
     connected ? part("Search Console", readSearch) : null,
+    countsVisits ? part("Google Analytics", readVisits) : null,
     part("Enquiries", readEnquiries),
     part("Sign-ups", readSignups),
     part("Articles", readArticles),
@@ -174,6 +179,7 @@ export async function buildGrowthReport(): Promise<GrowthReport> {
           topCountries: search.summary.topCountries,
           ...search.summary.opportunities,
           weakPages: await weakPages(search.pages),
+          visits,
           enquiries,
           signups,
           articles,
@@ -191,6 +197,7 @@ export async function buildGrowthReport(): Promise<GrowthReport> {
   return {
     createdAt: new Date().toISOString(),
     search: connected ? (search?.summary ?? null) : "not_connected",
+    visits: countsVisits ? visits : "not_connected",
     enquiries,
     signups,
     articles,
@@ -233,7 +240,7 @@ export function reportAsText(r: GrowthReport): string {
     if (r.advice.actions.length) section("What to do", r.advice.actions.map((a, i) => `${i + 1}. ${a}`));
   }
 
-  const { search } = r;
+  const { search, visits } = r;
   if (search === "not_connected") {
     section("Google search", ["Search Console is not connected yet. See docs/growth/access-guide.md."]);
   } else if (search) {
@@ -241,6 +248,15 @@ export function reportAsText(r: GrowthReport): string {
       `Clicks: ${compare(search.now.clicks, search.before.clicks)}`,
       `Times shown: ${compare(search.now.impressions, search.before.impressions)}`,
       ...search.topQueries.slice(0, 5).map((q) => `  ${q.key}: ${q.clicks} clicks, position ${q.position.toFixed(0)}`),
+    ]);
+  }
+
+  if (visits === "not_connected") {
+    section("Visitors", ["Google Analytics is not connected to this report yet. See docs/growth/access-guide.md."]);
+  } else if (visits) {
+    section("Visitors, last 28 days", [
+      `Visits: ${compare(visits.now.visits, visits.before.visits)}`,
+      ...visits.channels.slice(0, 6).map((c) => `  ${c.label}: ${c.visits} visits, ${c.enquiries} enquiries`),
     ]);
   }
 
