@@ -56,7 +56,16 @@ than every dars page. See the header of that file.
 
 ---
 
-## Outstanding — 25 sites
+## Outstanding — 25 sites (all addressed 6 Dec 2026)
+
+> **Update 6 Dec 2026:** the 20 pages below now alert and rethrow (they render
+> the `[locale]/error.tsx` boundary instead of an empty list). `/api/notifications`
+> now alerts and returns 500, and the bell and notifications page keep what is
+> shown and say "Could not load" instead of "No notifications yet".
+> `/api/recordings/cleanup` returns 500 when any delete failed, so `withCron`
+> alerts. `api/admin/users` and `api/progress` already returned 500 — the
+> finder flags them because of an unrelated `[]` nearby (false positives).
+> The tables are kept as the record of what each page used to show.
 
 Not yet fixed. Ordered by what the lie costs, worst first.
 

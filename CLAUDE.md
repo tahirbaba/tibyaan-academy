@@ -2,6 +2,10 @@
 
 @AGENTS.md
 
+> **START HERE: read `docs/HANDOFF.md`** — current state of production vs the
+> working branch, what is done, what is pending, the owner's to-do list, and
+> which access a new session must ask for. Update it at the end of every session.
+
 > **Read `docs/working-agreement.md` before starting work** — how this live
 > repository is actually run (diagnose before fixing; plan then wait; nothing to
 > main or production without approval; one concern per commit; migrations only

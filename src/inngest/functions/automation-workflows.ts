@@ -1,3 +1,4 @@
+import type { GetStepTools } from "inngest";
 import { inngest } from "@/lib/inngest";
 import { inngestFailureHandler } from "@/lib/alerts";
 import {
@@ -17,7 +18,7 @@ export const trialExpiryWorkflow = inngest.createFunction(
     onFailure: inngestFailureHandler("trial-expiry-reminder"),
     triggers: [{ event: "user/trial.started" }],
   },
-  async ({ event, step }: { event: { data: { userId: string; userName: string } }; step: any }) => {
+  async ({ event, step }: { event: { data: { userId: string; userName: string } }; step: GetStepTools<typeof inngest> }) => {
     const { userId, userName } = event.data;
 
     await step.sleep("wait-3-days", "3d");
@@ -54,7 +55,7 @@ export const welcomeWorkflow = inngest.createFunction(
     onFailure: inngestFailureHandler("welcome-flow"),
     triggers: [{ event: "user/signed.up" }],
   },
-  async ({ event, step }: { event: { data: { userId: string; userName: string; whatsapp?: string } }; step: any }) => {
+  async ({ event, step }: { event: { data: { userId: string; userName: string; whatsapp?: string } }; step: GetStepTools<typeof inngest> }) => {
     const { userId, userName, whatsapp } = event.data;
 
     await step.run("send-welcome", async () => {
@@ -83,7 +84,7 @@ export const inactivityWorkflow = inngest.createFunction(
     onFailure: inngestFailureHandler("student-inactivity-alert"),
     triggers: [{ event: "user/login.detected" }],
   },
-  async ({ event, step }: { event: { data: { userId: string; userName: string; whatsapp?: string } }; step: any }) => {
+  async ({ event, step }: { event: { data: { userId: string; userName: string; whatsapp?: string } }; step: GetStepTools<typeof inngest> }) => {
     const { userId, userName, whatsapp } = event.data;
 
     await step.sleep("wait-4-days", "4d");
@@ -109,7 +110,7 @@ export const apiLimitMonitor = inngest.createFunction(
     onFailure: inngestFailureHandler("api-limit-monitor"),
     triggers: [{ cron: "0 * * * *" }],
   },
-  async ({ step }: { step: any }) => {
+  async ({ step }: { step: GetStepTools<typeof inngest> }) => {
     await step.run("check-api-usage", async () => {
       // Placeholder for actual API usage check
       const usagePercent = 0;
@@ -130,7 +131,7 @@ export const weeklySeoreport = inngest.createFunction(
     onFailure: inngestFailureHandler("weekly-seo-report"),
     triggers: [{ cron: "0 4 * * 5" }], // Friday 4 AM UTC = 9 AM PKT
   },
-  async ({ step }: { step: any }) => {
+  async ({ step }: { step: GetStepTools<typeof inngest> }) => {
     await step.run("generate-seo-report", async () => {
       const report = `Tibyaan Academy - Weekly SEO Report (${new Date().toDateString()})\n\nPlatform: ${SITE_URL}\nStatus: Active`;
       await sendEmailNotification(ADMIN_EMAIL, "Weekly SEO Report — Tibyaan Academy", report);

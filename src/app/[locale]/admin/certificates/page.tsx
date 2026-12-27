@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { certificates, users, courses } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { AdminCertificatesClient } from "./certificates-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function AdminCertificatesPage({
   params,
@@ -62,8 +63,15 @@ export default async function AdminCertificatesPage({
       issuedAt: r.issuedAt ? String(r.issuedAt) : new Date().toISOString(),
       certificateUrl: r.certificateUrl,
     }));
-  } catch {
-    // DB unavailable
+  } catch (error) {
+    // Alert and rethrow — never fall through to an empty list: issued certificates would otherwise look like none exist.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/admin/certificates",
+      summary: "Query failed on /admin/certificates — issued certificates would otherwise look like none exist.",
+      error: error,
+    });
+    throw error;
   }
 
   return <AdminCertificatesClient certificates={certs} />;

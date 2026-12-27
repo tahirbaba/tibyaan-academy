@@ -86,12 +86,17 @@ async function runRecordingsCleanup() {
     }
   }
 
-  return NextResponse.json({
-    paused: false,
-    found: expired.length,
-    deleted: deletedCount,
-    errors: errors.length > 0 ? errors : undefined,
-  });
+  // A 200 carrying an `errors` field is read by nobody. Any failed delete
+  // returns 500 so withCron raises an alert (docs/silent-failure-sites.md).
+  return NextResponse.json(
+    {
+      paused: false,
+      found: expired.length,
+      deleted: deletedCount,
+      errors: errors.length > 0 ? errors : undefined,
+    },
+    { status: errors.length > 0 ? 500 : 200 },
+  );
 }
 
 export const GET = withCron("/api/recordings/cleanup", runRecordingsCleanup);

@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "NODE_OPTIONS='--require ./fix-ipv6.cjs' next dev",
+    "prebuild": "node scripts/check-client-namespaces.cjs",
     "build": "NODE_OPTIONS='--require ./fix-ipv6.cjs' next build",
     "start": "next start",
     "lint": "eslint",

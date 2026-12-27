@@ -5,6 +5,7 @@ import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { TeacherProgressClient } from "./teacher-progress-client";
 import { getTeacherStudents } from "@/lib/db/teacher-queries";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherProgressPage({
   params,
@@ -27,7 +28,16 @@ export default async function TeacherProgressPage({
     students = raw
       .filter((r) => { if (seen.has(r.student.id)) return false; seen.add(r.student.id); return true; })
       .map((r) => ({ id: r.student.id, name: r.student.fullName }));
-  } catch {}
+  } catch (error) {
+    // Alert and rethrow — never fall through to an empty list: a teacher would otherwise see no students to track.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/progress",
+      summary: "Query failed on /teacher/progress — a teacher would otherwise see no students to track.",
+      error: error,
+    });
+    throw error;
+  }
 
   return <TeacherProgressClient students={students} />;
 }

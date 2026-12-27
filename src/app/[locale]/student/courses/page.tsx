@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getStudentEnrollments } from "@/lib/db/queries";
 import { CoursesClient } from "./courses-client";
 import { redirect } from "next/navigation";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function MyCoursesPage({
   params,
@@ -20,7 +21,14 @@ export default async function MyCoursesPage({
   try {
     enrollmentsData = await getStudentEnrollments(user.id);
   } catch (error) {
-    console.error("Courses fetch error:", error);
+    // Alert and rethrow — never fall through to an empty list: a paying student would otherwise see no courses enrolled.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/student/courses",
+      summary: "Query failed on /student/courses — a paying student would otherwise see no courses enrolled.",
+      error: error,
+    });
+    throw error;
   }
 
   const courses = enrollmentsData.map((e, i) => {

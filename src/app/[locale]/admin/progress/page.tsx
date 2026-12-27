@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { AdminProgressClient } from "./admin-progress-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function AdminProgressPage({
   params,
@@ -61,7 +62,14 @@ export default async function AdminProgressPage({
       sessionDate: new Date(r.session_date as string).toISOString(),
     }));
   } catch (err) {
-    console.error("Failed to load progress:", err);
+    // Alert and rethrow — never fall through to an empty list: platform progress would otherwise show blank.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/admin/progress",
+      summary: "Query failed on /admin/progress — platform progress would otherwise show blank.",
+      error: err,
+    });
+    throw err;
   }
 
   return <AdminProgressClient entries={entries} />;

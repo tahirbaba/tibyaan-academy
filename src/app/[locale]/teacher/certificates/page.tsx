@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getTeacherCertificates } from "@/lib/db/teacher-queries";
 import { CertificatesClient } from "./certificates-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherCertificatesPage({
   params,
@@ -34,7 +35,14 @@ export default async function TeacherCertificatesPage({
       certificateUrl: r.certificate.certificateUrl,
     }));
   } catch (err) {
-    console.error("Failed to load certificates:", err);
+    // Alert and rethrow — never fall through to an empty list: issued certificates would otherwise be invisible.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/certificates",
+      summary: "Query failed on /teacher/certificates — issued certificates would otherwise be invisible.",
+      error: err,
+    });
+    throw err;
   }
 
   return <CertificatesClient certificates={certificates} />;

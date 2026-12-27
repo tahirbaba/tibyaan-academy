@@ -101,6 +101,8 @@ export function TeacherVideosSection() {
                         {/* Play button overlay */}
                         {video.videoUrl && (
                           <button
+                            type="button"
+                            aria-label={video.title}
                             onClick={() => setPlaying((p) => ({ ...p, [video.id]: true }))}
                             className="absolute inset-0 flex items-center justify-center bg-black/0 hover:bg-black/10 transition-colors"
                           >

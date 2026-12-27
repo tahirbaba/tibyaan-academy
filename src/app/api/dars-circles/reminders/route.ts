@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUpcomingReminders, getCircleEnrolledStudents } from "@/lib/db/dars-circle-queries";
-import { MAIL_FROM } from "@/lib/site-config";
 import { withCron } from "@/lib/cron-auth";
+import { sendTrackedEmail } from "@/lib/email/tracked-send";
 
 /**
  * GET /api/dars-circles/reminders — Cron endpoint
@@ -41,7 +41,6 @@ async function runCircleReminders() {
       });
     }
 
-    const apiKey = process.env.RESEND_API_KEY;
     let emailsSent = 0;
 
     for (const { circle, teacher } of upcomingCircles) {
@@ -56,56 +55,54 @@ async function runCircleReminders() {
 
       if (students.length === 0) continue;
 
-      // Send email reminders via Resend
-      if (apiKey) {
-        for (const student of students) {
-          try {
-            await fetch("https://api.resend.com/emails", {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${apiKey}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                from: MAIL_FROM,
-                to: [student.email],
-                subject: `Reminder: "${circleTitle}" starts soon`,
-                html: `
-                  <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
-                    <h2 style="color: #15803d;">Dars Circle Reminder</h2>
-                    <p>Assalamu Alaikum ${student.fullName || "Student"},</p>
-                    <p>Your dars circle <strong>"${circleTitle}"</strong> is starting soon!</p>
-                    <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-                      <tr>
-                        <td style="padding: 8px; font-weight: bold; color: #666;">Teacher</td>
-                        <td style="padding: 8px;">${teacher.fullName}</td>
-                      </tr>
-                      <tr>
-                        <td style="padding: 8px; font-weight: bold; color: #666;">Time</td>
-                        <td style="padding: 8px;">${scheduledTime}</td>
-                      </tr>
-                      ${circle.meetingLink ? `
-                      <tr>
-                        <td style="padding: 8px; font-weight: bold; color: #666;">Link</td>
-                        <td style="padding: 8px;"><a href="${circle.meetingLink}" style="color: #15803d;">Join Meeting</a></td>
-                      </tr>` : ""}
-                    </table>
-                    <p style="margin-top: 16px; color: #999; font-size: 12px;">
-                      Tibyaan Academy — Modern Digital Madrasah
-                    </p>
-                  </div>
-                `,
-              }),
-            });
-            emailsSent++;
-          } catch (emailErr) {
-            console.error(`[dars-circle-reminders] Email failed for ${student.email}:`, emailErr);
-          }
-        }
+      // Sent through sendTrackedEmail so every reminder lands in email_events
+      // and a provider rejection alerts. Previously a rejected send (HTTP 4xx)
+      // still counted as "sent", because fetch only throws on network errors.
+      for (const student of students) {
+        const result = await sendTrackedEmail({
+          to: student.email,
+          type: "dars_circle_reminder",
+          subject: `Reminder: "${circleTitle}" starts soon`,
+          text: [
+            `Assalamu Alaikum ${student.fullName || "Student"},`,
+            `Your dars circle "${circleTitle}" is starting soon.`,
+            `Teacher: ${teacher.fullName}`,
+            `Time: ${scheduledTime}`,
+            circle.meetingLink ? `Join: ${circle.meetingLink}` : "",
+            "Tibyaan Academy — Modern Digital Madrasah",
+          ].filter(Boolean).join("\n"),
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
+              <h2 style="color: #15803d;">Dars Circle Reminder</h2>
+              <p>Assalamu Alaikum ${student.fullName || "Student"},</p>
+              <p>Your dars circle <strong>"${circleTitle}"</strong> is starting soon!</p>
+              <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+                <tr>
+                  <td style="padding: 8px; font-weight: bold; color: #666;">Teacher</td>
+                  <td style="padding: 8px;">${teacher.fullName}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px; font-weight: bold; color: #666;">Time</td>
+                  <td style="padding: 8px;">${scheduledTime}</td>
+                </tr>
+                ${circle.meetingLink ? `
+                <tr>
+                  <td style="padding: 8px; font-weight: bold; color: #666;">Link</td>
+                  <td style="padding: 8px;"><a href="${circle.meetingLink}" style="color: #15803d;">Join Meeting</a></td>
+                </tr>` : ""}
+              </table>
+              <p style="margin-top: 16px; color: #999; font-size: 12px;">
+                Tibyaan Academy — Modern Digital Madrasah
+              </p>
+            </div>
+          `,
+        });
+        if (result.ok) emailsSent++;
+        else console.error(`[dars-circle-reminders] Email not sent to ${student.email}: ${result.reason}`);
       }
 
       console.log(
-        `[dars-circle-reminders] Circle "${circleTitle}" — sent ${students.length} reminders`
+        `[dars-circle-reminders] Circle "${circleTitle}" — ${students.length} enrolled`
       );
     }
 

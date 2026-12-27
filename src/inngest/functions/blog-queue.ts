@@ -1,3 +1,4 @@
+import type { GetStepTools } from "inngest";
 import { inngest } from "@/lib/inngest";
 import { inngestFailureHandler } from "@/lib/alerts";
 import { db } from "@/lib/db";
@@ -30,7 +31,7 @@ export const blogQueueManager = inngest.createFunction(
     onFailure: inngestFailureHandler("blog-queue-manager"),
     triggers: [{ cron: "0 9 * * 1" }],
   },
-  async ({ step }: { step: any }) => {
+  async ({ step }: { step: GetStepTools<typeof inngest> }) => {
     const queueCount = await step.run("check-queue", async () => {
       // Only count items actually awaiting review — rejected drafts should not
       // hold the queue open and stop new generation.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { PasswordStrength } from "@/components/auth/password-strength";
 import { Captcha } from "@/components/auth/captcha";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
@@ -84,6 +85,7 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [password, setPassword] = useState("");
   // A captcha token is single-use: a failed attempt re-mounts the widget.
   const [captchaKey, setCaptchaKey] = useState(0);
   const [selectedRole, setSelectedRole] = useState("student");
@@ -248,19 +250,26 @@ export default function SignupPage() {
                 id="password"
                 name="password"
                 type="password"
-                placeholder={t("passwordPlaceholder")}
+                placeholder={t("newPasswordPlaceholder")}
                 required
-                minLength={6}
+                minLength={8}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="h-12"
               />
+              <PasswordStrength value={password} />
             </div>
 
             {/* Language Select */}
             <div className="space-y-2">
               <Label>{t("selectLanguage")}</Label>
               <Select name="language" defaultValue={locale}>
-                <SelectTrigger className="h-12">
-                  <SelectValue />
+                <SelectTrigger className="h-12 w-full">
+                  {/* Show the language's name, not its code ("English", not "en"). */}
+                  <SelectValue>
+                    {(value: string) => languages.find((l) => l.value === value)?.label ?? value}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {languages.map((lang) => (
@@ -280,8 +289,10 @@ export default function SignupPage() {
                 defaultValue="student"
                 onValueChange={(val) => setSelectedRole(val ?? "student")}
               >
-                <SelectTrigger className="h-12">
-                  <SelectValue />
+                <SelectTrigger className="h-12 w-full">
+                  <SelectValue>
+                    {(value: string) => (value === "teacher" ? t("roleTeacher") : t("roleStudent"))}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="student">{t("roleStudent")}</SelectItem>

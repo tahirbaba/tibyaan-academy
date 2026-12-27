@@ -5,6 +5,7 @@ import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { getTeacherVideosList } from "@/lib/db/teacher-queries";
 import { VideosClient } from "./videos-client";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export default async function TeacherVideosPage({
   params,
@@ -58,7 +59,14 @@ export default async function TeacherVideosPage({
       createdAt: v.createdAt.toISOString(),
     }));
   } catch (err) {
-    console.error("Failed to load teacher videos:", err);
+    // Alert and rethrow — never fall through to an empty list: uploaded videos would otherwise look never uploaded.
+    // See docs/silent-failure-sites.md.
+    await sendFailureAlert({
+      source: "/teacher/videos",
+      summary: "Query failed on /teacher/videos — uploaded videos would otherwise look never uploaded.",
+      error: err,
+    });
+    throw err;
   }
 
   return <VideosClient videos={videos} teacherName={teacherName} />;

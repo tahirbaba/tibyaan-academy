@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getDb } from "@/lib/db";
 import { notifications } from "@/lib/db/schema";
 import { eq, sql } from "drizzle-orm";
+import { sendFailureAlert } from "@/lib/alerts";
 
 export const dynamic = "force-dynamic";
 
@@ -23,15 +24,22 @@ export async function GET() {
         .where(eq(notifications.userId, user.id))
         .orderBy(sql`${notifications.createdAt} DESC`)
         .limit(50);
-    } catch {
-      // DB connection may fail in dev (WSL2/network issues) — return empty
-      return NextResponse.json({ notifications: [] });
+    } catch (error) {
+      // Never answer [] on failure: an empty list reads as "no notifications"
+      // and the bell never rings. See docs/silent-failure-sites.md.
+      await sendFailureAlert({
+        source: "/api/notifications",
+        summary: "Notifications query failed — the bell would otherwise show nothing.",
+        error,
+        context: { userId: user.id },
+      });
+      return NextResponse.json({ error: "Could not load notifications" }, { status: 500 });
     }
 
     return NextResponse.json({ notifications: userNotifications });
   } catch (error) {
     console.error("Notifications get error:", error);
-    return NextResponse.json({ notifications: [] });
+    return NextResponse.json({ error: "Could not load notifications" }, { status: 500 });
   }
 }
 

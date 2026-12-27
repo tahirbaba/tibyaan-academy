@@ -112,6 +112,10 @@ export default function PricingPageClient({
                 {t("monthly")}
               </span>
               <button
+                type="button"
+                role="switch"
+                aria-checked={isYearly}
+                aria-label={t("yearly")}
                 onClick={() => setIsYearly(!isYearly)}
                 className={`relative w-12 h-6 rounded-full transition-colors ${
                   isYearly ? "bg-primary" : "bg-muted-foreground/30"
