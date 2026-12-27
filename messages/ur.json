@@ -1119,7 +1119,8 @@
     "shareArticle": "مضمون شیئر کریں",
     "startTrial": "آج ہی مفت ٹرائل شروع کریں",
     "startTrialDesc": "تبیان اکیڈمی کے ساتھ قرآن سیکھنے کا سفر شروع کریں — 5 دن مفت۔",
-    "startTrialButton": "مفت ٹرائل شروع کریں"
+    "startTrialButton": "مفت ٹرائل شروع کریں",
+    "onlyInLanguage": "یہ صفحہ ابھی صرف {language} میں دستیاب ہے۔"
   },
   "admin": {
     "title": "ایڈمن پینل",
@@ -1894,5 +1895,14 @@
     "good": "اچھا",
     "strong": "مضبوط",
     "hint": "12 یا زیادہ حروف، نمبر اور کوئی علامت (جیسے @ یا #) استعمال کریں۔"
+  },
+  "teacherProfile": {
+    "metaTitle": "{name}، آن لائن قرآن ٹیچر",
+    "metaDescription": "تبیان اکیڈمی میں {name} سے آن لائن سیکھیں۔ 5 دن مفت آزمائیں۔",
+    "rating": "ریٹنگ {rating}",
+    "students": "{count} طلبا",
+    "years": "{count} سال کا تجربہ",
+    "certifications": "اسناد",
+    "videos": "ویڈیوز"
   }
 }

@@ -1,7 +1,9 @@
-import { eq, desc, type SQL } from "drizzle-orm";
+import { and, eq, desc, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { dailyDars } from "@/lib/db/schema";
 import { sendFailureAlert } from "@/lib/alerts";
+import { publishedDars } from "@/lib/content/publication";
+import { UUID } from "@/lib/utils";
 
 /**
  * Reading daily_dars without letting deploy order be load-bearing.
@@ -135,6 +137,21 @@ async function selectDars(
 /** Published dars, newest first, for the list page. */
 export function listDars(where: SQL | undefined, limit: number, callSite: string) {
   return selectDars(where, limit, true, callSite);
+}
+
+/**
+ * The home page used to link its lessons by database id, which is no address at
+ * all: every one of those links was a 404 that Google may have collected. This
+ * finds the real address for such a link. Null when the id is not a lesson.
+ */
+export async function darsSlugForId(id: string): Promise<string | null> {
+  if (!UUID.test(id)) return null;
+  const rows = await getDb()
+    .select({ slug: dailyDars.slug })
+    .from(dailyDars)
+    .where(and(eq(dailyDars.id, id), publishedDars()))
+    .limit(1);
+  return rows[0]?.slug ?? null;
 }
 
 /** One dars by slug. Returns undefined when there is no such row. */

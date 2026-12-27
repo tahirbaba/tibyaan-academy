@@ -1128,7 +1128,8 @@
     "shareArticle": "Bagikan Artikel",
     "startTrial": "Mulai Uji Coba Gratis Hari Ini",
     "startTrialDesc": "Mulai perjalanan belajar Quran Anda dengan Tibyaan Academy — 5 hari gratis.",
-    "startTrialButton": "Uji Coba Gratis"
+    "startTrialButton": "Uji Coba Gratis",
+    "onlyInLanguage": "Halaman ini untuk saat ini hanya tersedia dalam bahasa {language}."
   },
   "admin": {
     "title": "Panel Admin",
@@ -1905,5 +1906,14 @@
     "good": "Baik",
     "strong": "Kuat",
     "hint": "Gunakan 12 karakter atau lebih dengan angka dan simbol."
+  },
+  "teacherProfile": {
+    "metaTitle": "{name}, guru Al-Quran online",
+    "metaDescription": "Belajar online bersama {name} di Tibyaan Academy. Coba 5 hari gratis.",
+    "rating": "Nilai {rating}",
+    "students": "{count} siswa",
+    "years": "Pengalaman {count} tahun",
+    "certifications": "Sertifikat",
+    "videos": "Video"
   }
 }

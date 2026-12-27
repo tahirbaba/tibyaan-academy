@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { eq } from "drizzle-orm";
 import { listDars, type DarsRow } from "@/lib/db/dars-queries";
 import { sendFailureAlert } from "@/lib/alerts";
 import { Link } from "@/i18n/navigation";
@@ -7,6 +6,7 @@ import { BookOpen, Calendar } from "lucide-react";
 import { localeMetadataAlternates, absoluteUrl, isSiteLocale, openGraphBase } from "@/lib/site-config";
 import { articlesIn, type ArticleLink } from "@/lib/content/articles";
 import { publishedDars } from "@/lib/content/publication";
+import { articleIn, contentLocales, languageName, shownLocale } from "@/lib/content/languages";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
 
@@ -92,7 +92,14 @@ export default async function DarsListPage({
     throw error;
   }
 
-  const titleKey = `title${locale.charAt(0).toUpperCase() + locale.slice(1)}` as keyof DarsRow;
+  // Lessons written in the reader's language come first; the others say which
+  // language they are in, instead of surprising the reader after the click.
+  const lessons = posts
+    .map((post) => {
+      const language = shownLocale(contentLocales(post), locale);
+      return { post, language, title: articleIn(post, language).title };
+    })
+    .sort((a, b) => Number(b.language === locale) - Number(a.language === locale));
 
   const pageTitle: Record<string, string> = {
     en: "Daily Dars",
@@ -140,8 +147,7 @@ export default async function DarsListPage({
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => {
-            const title = (post[titleKey] as string) || post.titleEn || "Untitled";
+          {lessons.map(({ post, language, title }) => {
             return (
               <Link key={post.id} href={`/dars/${post.slug}`} className="block h-full">
                 <div className="h-full rounded-xl border bg-card overflow-hidden hover:bg-muted/30 hover:border-emerald-600/40 transition-colors group">
@@ -170,8 +176,13 @@ export default async function DarsListPage({
                             <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
                           </div>
                         )}
+                        {language !== locale && (
+                          <span className="px-2.5 py-0.5 rounded-full border text-xs text-muted-foreground">
+                            {languageName(language, locale)}
+                          </span>
+                        )}
                       </div>
-                      <h2 className="text-lg font-semibold text-foreground group-hover:text-emerald-600 transition-colors">
+                      <h2 lang={language} className="text-lg font-semibold text-foreground group-hover:text-emerald-600 transition-colors">
                         {title}
                       </h2>
                       {post.sourceReference && (

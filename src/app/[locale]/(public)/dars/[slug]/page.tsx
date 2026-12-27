@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { getDarsBySlug } from "@/lib/db/dars-queries";
-import { getDb } from "@/lib/db";
-import { dailyDars } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { darsSlugForId, getDarsBySlug } from "@/lib/db/dars-queries";
 import { notFound } from "next/navigation";
-import { Link } from "@/i18n/navigation";
+import { Link, permanentRedirect } from "@/i18n/navigation";
 import { ArrowLeft, Calendar, BookOpen } from "lucide-react";
 
 import { SITE_URL as BASE_URL, openGraphBase } from "@/lib/site-config";
-import { articleAlternates, articleIn, contentLocales, shownLocale } from "@/lib/content/languages";
+import { articleAlternates, articleIn, articleUrl, contentLocales, shownLocale } from "@/lib/content/languages";
 import { renderPostContent, contentToPlainText, truncateText } from "@/lib/markdown";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
+import { OtherLanguageNotice } from "@/components/blog/other-language-notice";
 
 const categoryLabels: Record<string, Record<string, string>> = {
   quran: { en: "Quran", ur: "قرآن", ar: "القرآن", fr: "Coran", id: "Al-Quran" },
@@ -45,6 +43,7 @@ export async function generateMetadata({
   let publishedAt: Date | undefined;
   let storedPoster: string | undefined;
   let alternates: Metadata["alternates"] = {};
+  let url: string | undefined;
 
   try {
     const post = await getDarsBySlug(slug, "dars detail metadata");
@@ -54,6 +53,7 @@ export async function generateMetadata({
       title = article.title;
       if (article.content) description = truncate(stripHtml(article.content), 160);
       alternates = articleAlternates(available, locale, `/dars/${slug}`);
+      url = articleUrl(available, locale, `/dars/${slug}`);
       publishedAt = post.publishedAt ?? undefined;
       storedPoster = post.posterUrl ?? undefined;
     }
@@ -75,7 +75,7 @@ export async function generateMetadata({
       ...openGraphBase(locale),
       title,
       description,
-      url: `${BASE_URL}/${locale}/dars/${slug}`,
+      url,
       type: "article",
       publishedTime: publishedAt?.toISOString(),
       siteName: "Tibyaan Academy",
@@ -100,9 +100,14 @@ export default async function DarsDetailPage({
   // than be turned into a 404, which would tell Google the dars is gone.
   // getDarsBySlug survives a missing recoverable column on its own.
   const post = await getDarsBySlug(slug, "dars detail page");
-  if (!post || post.status !== "published") notFound();
+  if (!post || post.status !== "published") {
+    const realSlug = await darsSlugForId(slug);
+    if (realSlug) permanentRedirect({ href: `/dars/${realSlug}`, locale });
+    notFound();
+  }
 
-  const contentLocale = shownLocale(contentLocales(post), locale);
+  const available = contentLocales(post);
+  const contentLocale = shownLocale(available, locale);
   const { title, content, dir } = articleIn(post, contentLocale);
 
   const htmlContent = renderPostContent(content);
@@ -128,7 +133,7 @@ export default async function DarsDetailPage({
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${BASE_URL}/${contentLocale}/dars/${slug}`,
+      "@id": articleUrl(available, locale, `/dars/${slug}`),
     },
     inLanguage: contentLocale,
     keywords: categoryLabels[post.category]?.en ?? post.category,
@@ -147,6 +152,8 @@ export default async function DarsDetailPage({
           <ArrowLeft className="w-4 h-4" />
           <span>{locale === "ur" ? "تمام درس" : locale === "ar" ? "جميع الدروس" : "All Dars"}</span>
         </Link>
+
+        <OtherLanguageNotice language={contentLocale} locale={locale} />
 
         {/* The text can be in another language than the page around it. */}
         <article lang={contentLocale} dir={dir}>

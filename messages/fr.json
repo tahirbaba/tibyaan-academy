@@ -1128,7 +1128,8 @@
     "shareArticle": "Partager l'article",
     "startTrial": "Commencez votre essai gratuit aujourd'hui",
     "startTrialDesc": "Commencez votre parcours d'apprentissage du Coran avec Tibyaan Academy — 5 jours gratuits.",
-    "startTrialButton": "Essai Gratuit"
+    "startTrialButton": "Essai Gratuit",
+    "onlyInLanguage": "Cette page est pour le moment disponible en {language} uniquement."
   },
   "admin": {
     "title": "Panneau d'administration",
@@ -1905,5 +1906,14 @@
     "good": "Bon",
     "strong": "Fort",
     "hint": "Utilisez 12 caractères ou plus, avec des chiffres et un symbole."
+  },
+  "teacherProfile": {
+    "metaTitle": "{name}, cours de Coran en ligne",
+    "metaDescription": "Cours en ligne avec {name} à Tibyaan Academy. Essayez 5 jours gratuitement.",
+    "rating": "Note : {rating}",
+    "students": "{count, plural, one {# élève} other {# élèves}}",
+    "years": "{count, plural, one {# an d’expérience} other {# ans d’expérience}}",
+    "certifications": "Certificats",
+    "videos": "Vidéos"
   }
 }

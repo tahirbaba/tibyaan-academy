@@ -52,6 +52,20 @@ export function articleIn(row: LocalizedRow, locale: SiteLocale) {
 }
 
 /**
+ * The one address an article is known by when it is read under `locale`: its own
+ * page if it is written in that language, otherwise the page of the original.
+ * Canonical, og:url and structured data must all give this same answer.
+ */
+export function articleUrl(available: SiteLocale[], locale: string, path: string): string {
+  return absoluteUrl(shownLocale(available, locale), path);
+}
+
+/** "English" as a reader of `locale` would say it. */
+export function languageName(language: SiteLocale, locale: string): string {
+  return new Intl.DisplayNames([locale], { type: "language" }).of(language) ?? language;
+}
+
+/**
  * Canonical + hreflang for an article.
  *
  * A page showing its own language points at itself and at its real
@@ -61,8 +75,8 @@ export function articleIn(row: LocalizedRow, locale: SiteLocale) {
 export function articleAlternates(available: SiteLocale[], locale: string, path: string) {
   if (!isSiteLocale(locale) || available.length === 0) return {};
 
-  const shown = shownLocale(available, locale);
-  if (shown !== locale) return { canonical: absoluteUrl(shown, path) };
+  const canonical = articleUrl(available, locale, path);
+  if (shownLocale(available, locale) !== locale) return { canonical };
 
   const languages: Record<string, string> = {};
   for (const l of available) languages[l] = absoluteUrl(l, path);
@@ -70,7 +84,7 @@ export function articleAlternates(available: SiteLocale[], locale: string, path:
     available.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : shownLocale(available, "en"),
     path
   );
-  return { canonical: absoluteUrl(locale, path), languages };
+  return { canonical, languages };
 }
 
 /**

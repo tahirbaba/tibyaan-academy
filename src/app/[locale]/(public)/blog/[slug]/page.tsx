@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
+import { OtherLanguageNotice } from "@/components/blog/other-language-notice";
 import { BlogContent } from "@/components/blog/blog-content";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +21,7 @@ import { SITE_URL as BASE_URL, openGraphBase } from "@/lib/site-config";
 import {
   articleAlternates,
   articleIn,
+  articleUrl,
   contentLocales,
   shownLocale,
   type SiteLocale,
@@ -142,7 +144,7 @@ export async function generateMetadata({
       ...openGraphBase(locale),
       title,
       description,
-      url: `${BASE_URL}/${locale}/blog/${slug}`,
+      url: articleUrl(available, locale, `/blog/${slug}`),
       type: "article",
       publishedTime: post.publishedAt?.toISOString(),
       images: [{ url: posterUrl, width: 1200, height: 630, alt: title }],
@@ -169,7 +171,8 @@ export default async function BlogArticlePage({
     notFound();
   }
 
-  const contentLocale = shownLocale(contentLocales(post), locale);
+  const available = contentLocales(post);
+  const contentLocale = shownLocale(available, locale);
   const { title, content, dir } = articleIn(post, contentLocale);
   const readTime = estimateReadTime(content);
 
@@ -188,7 +191,7 @@ export default async function BlogArticlePage({
       name: "Tibyaan Academy",
       url: BASE_URL,
     },
-    mainEntityOfPage: `${BASE_URL}/${contentLocale}/blog/${slug}`,
+    mainEntityOfPage: articleUrl(available, locale, `/blog/${slug}`),
     keywords: post.keywords?.join(", "),
     inLanguage: contentLocale,
   };
@@ -230,6 +233,8 @@ export default async function BlogArticlePage({
           {/* Article Header */}
           <section className="py-10 md:py-16">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+              <OtherLanguageNotice language={contentLocale} locale={locale} />
+
               {/* Keywords */}
               {post.keywords && post.keywords.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-4">

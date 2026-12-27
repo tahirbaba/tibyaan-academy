@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { getDb } from "@/lib/db";
 import { users, teacherProfiles, teacherVideos } from "@/lib/db/schema";
 import { eq, and, sql, desc } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { sendFailureAlert } from "@/lib/alerts";
 import { Users, Star, BookOpen, Play } from "lucide-react";
 import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
 
@@ -109,9 +111,17 @@ export default async function TeachersPage({
       .orderBy(desc(teacherProfiles.totalStudents));
 
     teachers = rows;
-  } catch (err) {
-    console.error("Failed to load teachers:", err);
+  } catch (error) {
+    // "No teachers available yet" must only ever mean that.
+    await sendFailureAlert({
+      source: "/teachers",
+      summary: "The teachers query failed — the page is erroring for every visitor.",
+      error,
+      context: { locale },
+    });
+    throw error;
   }
+  const t = await getTranslations("teacherProfile");
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-12">
@@ -190,12 +200,14 @@ export default async function TeachersPage({
                         {parseFloat(teacher.averageRating).toFixed(1)}
                       </span>
                     )}
-                    <span className="flex items-center gap-1">
-                      <BookOpen className="w-3.5 h-3.5" />
-                      {teacher.totalStudents} students
-                    </span>
+                    {teacher.totalStudents > 0 && (
+                      <span className="flex items-center gap-1">
+                        <BookOpen className="w-3.5 h-3.5" />
+                        {t("students", { count: teacher.totalStudents })}
+                      </span>
+                    )}
                     {teacher.yearsExperience && (
-                      <span>{teacher.yearsExperience} yrs exp</span>
+                      <span>{t("years", { count: teacher.yearsExperience })}</span>
                     )}
                   </div>
                 </div>

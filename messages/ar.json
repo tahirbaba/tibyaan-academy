@@ -1128,7 +1128,8 @@
     "shareArticle": "شارك المقال",
     "startTrial": "ابدأ تجربتك المجانية اليوم",
     "startTrialDesc": "ابدأ رحلة تعلم القرآن مع أكاديمية تبيان — 5 أيام مجاناً.",
-    "startTrialButton": "ابدأ التجربة المجانية"
+    "startTrialButton": "ابدأ التجربة المجانية",
+    "onlyInLanguage": "هذه الصفحة متاحة حاليًا باللغة {language} فقط."
   },
   "admin": {
     "title": "لوحة الإدارة",
@@ -1905,5 +1906,14 @@
     "good": "جيدة",
     "strong": "قوية",
     "hint": "استخدم 12 حرفًا أو أكثر مع أرقام ورمز."
+  },
+  "teacherProfile": {
+    "metaTitle": "{name}، تعليم القرآن عبر الإنترنت",
+    "metaDescription": "دروس مباشرة مع {name} في أكاديمية تبيان. جرّب 5 أيام مجانًا.",
+    "rating": "التقييم {rating}",
+    "students": "عدد الطلاب: {count}",
+    "years": "سنوات الخبرة: {count}",
+    "certifications": "الشهادات",
+    "videos": "مقاطع الفيديو"
   }
 }

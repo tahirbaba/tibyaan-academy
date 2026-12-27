@@ -1119,7 +1119,8 @@
     "shareArticle": "Share Article",
     "startTrial": "Start Your Free Trial Today",
     "startTrialDesc": "Begin your Quran learning journey with Tibyaan Academy — 5 days free.",
-    "startTrialButton": "Start Free Trial"
+    "startTrialButton": "Start Free Trial",
+    "onlyInLanguage": "This page is available in {language} only for now."
   },
   "admin": {
     "title": "Admin Panel",
@@ -1894,5 +1895,14 @@
     "good": "Good",
     "strong": "Strong",
     "hint": "Use 12+ characters with numbers and a symbol."
+  },
+  "teacherProfile": {
+    "metaTitle": "{name}, online Quran teacher",
+    "metaDescription": "{name} teaches online at Tibyaan Academy. Try 5 days free.",
+    "rating": "Rating {rating}",
+    "students": "{count, plural, one {# student} other {# students}}",
+    "years": "{count, plural, one {# year of experience} other {# years of experience}}",
+    "certifications": "Certificates",
+    "videos": "Videos"
   }
 }
