@@ -27,6 +27,24 @@ not merged. The Cloudflare token **expired 14 Dec**; the Supabase token now
 returns "Invalid access token" (revoked or expired). Vercel access still works.
 DNS could not be checked from the container (resolver blocked).
 
+**27 Dec 2026 (later):** correct tokens arrived.
+- Turnstile: Cloudflare account `348ce626…`, widget `tibyaan-academy`; allowed
+  hostnames now `tibyaanacademy.com` + `vercel.app` (preview captcha works).
+- **21 bot accounts deleted** from Supabase auth (47 → 26 users). Full
+  backup of all 47 rows was handed to the owner as a file before deleting (not
+  in the repo: it has emails). No new bots since 5 Dec — captcha works.
+- `SEND_EMAIL_HOOK_SECRET` set on Vercel (Production, sensitive) and production
+  redeployed from `main` (`tibyaan-academy-gkwrjncox`). Live hook tested:
+  bad signature → 401, signed recovery → 200 and Resend reported **delivered**.
+- **Hook NOT yet enabled in Supabase:** the token lacks `project_admin_write`.
+  Needs either a token with that permission, or the owner enables it in the
+  dashboard (then the Vercel secret must be replaced with Supabase's).
+- **`email_events` table does not exist in production** (runtime log:
+  `relation "email_events" does not exist`, from the Resend webhook). Sends
+  work, records do not. Fix = `docs/migration-phase2-email-events.sql`, but
+  only after a verified Neon backup (working agreement). Claude was denied
+  reading the DB URL from Vercel, so this needs the owner.
+
 **27 Dec 2026:** owner reports done: Meta domain **Verified**, DMARC TXT added
 in Namecheap, Google Auth Platform branding saved (publishing status "In
 production"; Google still asks to **submit for verification** in Verification
