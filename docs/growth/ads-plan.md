@@ -53,7 +53,7 @@ keywords hain.
    - **Max CPC limit:** $2 se shuru.
    - **EU political ads:** "No".
 4. **Post** → campaign Paused aayega → sab dekh kar **Enable**.
-5. Goals mein `generate_lead` primary ho. ~15 enquiries ke baad bidding
+5. Goals mein `enrollment_submit` primary ho. ~15 enquiries ke baad bidding
    "Maximize conversions" par le jayein, us se pehle nahi.
 
 Har Peer ko **Insights → Search terms**: jo fazool talaash nazar aaye usay

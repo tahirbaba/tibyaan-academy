@@ -43,12 +43,12 @@ export function trackWhatsAppClick(pageLocale: string, pagePath: string) {
 /**
  * Fired when the enrollment form is submitted.
  *
- * `generate_lead` is GA4's own name for this, and the one to mark as a key
- * event and import into Google Ads. It carries no country or course.
+ * This is the key event in GA4, the conversion to import into Google Ads and
+ * the event the weekly report counts (src/lib/seo/visits.ts). One name only: a
+ * second one would count every enquiry twice.
  */
 export function trackEnrollmentSubmit(country: string, course: string) {
   track("enrollment_submit", { country, course });
-  track("generate_lead", {});
   trackPixelEvent("lead");
 }
 
