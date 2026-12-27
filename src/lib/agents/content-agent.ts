@@ -294,6 +294,7 @@ The reader:
 - Then give what a caring, experienced teacher would add: steps, examples, a timetable, mistakes to avoid. Every section must be useful even to someone who never joins us.
 - 900 to 1400 words. Markdown. Headings start at "##"; the page shows the title itself.
 - No filler, no keyword repetition, no list of cities.
+- It must still be true next year. Give no calendar date for Ramadan or Eid: they depend on the moon.
 
 Facts about Tibyaan Academy. These are the ONLY things you may say about it:
 - Live one-to-one lessons on Zoom with a teacher, plus AI Ustaz, an AI practice tool students can use at any time.
