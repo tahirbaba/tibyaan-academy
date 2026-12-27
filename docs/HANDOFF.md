@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 27 Dec 2026)
+# HANDOFF — read this first (last updated 27 Dec 2026, evening — audit work CLOSED)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -27,6 +27,35 @@ not merged. The Cloudflare token **expired 14 Dec**; the Supabase token now
 returns "Invalid access token" (revoked or expired). Vercel access still works.
 DNS could not be checked from the container (resolver blocked).
 
+## 0. Audit follow-up is FINISHED (27 Dec 2026) — next project: AI-powered SEO
+
+Verified end to end on the live site:
+- Owner's real password reset: mail arrived in the Gmail **Inbox** (not spam)
+  from noreply@tibyaanacademy.com, link on tibyaanacademy.com, reset page opened.
+- `email_events` migration run by the owner on the Neon **production (Default)**
+  branch (after creating branch `backup-2026-12-27`).
+- Supabase: hook on, captcha on (Turnstile), min password 8, Site URL correct,
+  SMTP kept as fallback, `rls_auto_enable` locked to postgres/service_role,
+  26 real users (21 bots removed), `recordings` private, `course-pdfs` public by choice.
+- Live: 17 key URLs 200, sitemap 280 URLs, Meta + Google verification tags,
+  unsigned hook POST → 401.
+
+Open, small, owner-side: revoke the full-access Supabase token when not needed;
+Google OAuth "Submit for verification" if not yet done; decide whether to turn
+on "Confirm email" (`mailer_autoconfirm` is true today — signups need no email
+confirmation; the hook now makes confirmation mail work if switched on).
+Later engineering: enforce the CSP after watching Report-Only reports; courses
+page mobile LCP (~5.5 s); Supabase region (Tokyo) vs Vercel (iad1).
+
+**For the SEO session — what already exists:** `src/app/sitemap.ts` (locales ×
+pages + dars/blog from DB), `robots.ts`, per-locale canonicals and hreflang
+(`localeMetadataAlternates` in `src/lib/site-config.ts`), JSON-LD in the root
+layout, OG images, RSS `/feed.xml`, AI blog/dars generation (`src/lib/agents/`
+content-agent + seo-agent, crons in `vercel.json`), redirects for old URLs.
+Google Search Console + GA4 (key event `enrollment_submit`) are set up; the Dec
+audit (`docs/audit-2026-12.md` items 6–8) has the baseline: ~0 organic clicks,
+229 pages not indexed, 72 old URLs 404 (now redirected).
+
 **27 Dec 2026 (later):** correct tokens arrived.
 - Turnstile: Cloudflare account `348ce626…`, widget `tibyaan-academy`; allowed
   hostnames now `tibyaanacademy.com` + `vercel.app` (preview captcha works).
@@ -42,15 +71,12 @@ DNS could not be checked from the container (resolver blocked).
   `signup` and `recovery` are built — magic link / invite / email change would
   fail loudly (unused by the app). Rollback: Supabase → Auth → Hooks → disable
   Send Email (falls back to SMTP + docs/email-templates).
-  Still to confirm by a human: a real reset from `/en/forgot-password` (captcha
-  blocks Claude) arrives with a tibyaanacademy.com link and opens reset-password.
+  Confirmed by the owner's real reset (see section 0).
 - **`email_events` table does not exist in production** (runtime log:
   `relation "email_events" does not exist`, from the Resend webhook). Sends
   work, records do not. Fix = `docs/migration-phase2-email-events.sql`. The
   owner created Neon branch `backup-2026-12-27` and ran the SQL (6 statements,
-  success) — but the SQL Editor was showing the **backup** branch, so it must be
-  confirmed that `email_events` exists on the **production/main** branch too
-  (run it there if not; it is idempotent and additive).
+  success) on the backup branch, then again on **production (Default)** — done.
 
 **27 Dec 2026:** owner reports done: Meta domain **Verified**, DMARC TXT added
 in Namecheap, Google Auth Platform branding saved (publishing status "In
