@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { SITE_URL as BASE_URL, SITE_LOCALES } from "@/lib/site-config";
 import { publishedBlogPosts, publishedDars } from "@/lib/content/publication";
+import { withoutRepeats } from "@/lib/content/repeated-dars";
 import { contentLocalesSql } from "@/lib/content/languages";
 import { sendFailureAlert } from "@/lib/alerts";
 
@@ -25,13 +26,10 @@ const locales = [...SITE_LOCALES];
 const staticPages = [
   "",
   "/courses",
-  "/group-classes",
   "/pricing",
   "/dars",
   "/about",
   "/teachers",
-  "/reviews",
-  "/dars-circles",
   "/faq",
   "/contact",
 ];
@@ -108,7 +106,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .where(publishedDars()),
     ]);
 
-    for (const [section, rows] of [["blog", posts], ["dars", dars]] as const) {
+    for (const [section, rows] of [["blog", posts], ["dars", withoutRepeats(dars)]] as const) {
       for (const row of rows) {
         for (const locale of row.locales) {
           entries.push({

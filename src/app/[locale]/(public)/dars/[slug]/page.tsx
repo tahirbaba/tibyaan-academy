@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { Link, permanentRedirect } from "@/i18n/navigation";
 import { ArrowLeft, Calendar, BookOpen } from "lucide-react";
 
-import { SITE_URL as BASE_URL, openGraphBase } from "@/lib/site-config";
+import { SITE_URL as BASE_URL, brandedTitle, openGraphBase } from "@/lib/site-config";
+import { keptLessonFor } from "@/lib/content/repeated-dars";
 import { articleAlternates, articleIn, articleUrl, contentLocales, shownLocale } from "@/lib/content/languages";
+import { breadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
 import { renderPostContent, contentToPlainText, truncateText } from "@/lib/markdown";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
@@ -27,6 +29,17 @@ const categoryColors: Record<string, string> = {
   dua: "bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300",
 };
 
+/** The lesson Google should show: the kept one when this one repeats it. */
+async function mainSlugOf(slug: string): Promise<string> {
+  const kept = keptLessonFor(slug);
+  if (!kept) return slug;
+  const lesson = await getDarsBySlug(kept, "kept dars");
+  return lesson?.status === "published" ? kept : slug;
+}
+
+const allLessons = (locale: string) =>
+  ({ ur: "تمام درس", ar: "جميع الدروس", fr: "Tous les dars", id: "Semua dars" })[locale] ?? "All Dars";
+
 const stripHtml = contentToPlainText;
 const truncate = truncateText;
 
@@ -37,7 +50,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
 
-  let title = "Daily Dars | Tibyaan Academy";
+  let title = "Dars | Tibyaan Academy";
   let description =
     "Read Islamic educational content from Tibyaan Academy — Quran, Hadith, Fiqh, Seerah & Dua.";
   let publishedAt: Date | undefined;
@@ -52,8 +65,10 @@ export async function generateMetadata({
       const article = articleIn(post, shownLocale(available, locale));
       title = article.title;
       if (article.content) description = truncate(stripHtml(article.content), 160);
-      alternates = articleAlternates(available, locale, `/dars/${slug}`);
-      url = articleUrl(available, locale, `/dars/${slug}`);
+      const mainSlug = await mainSlugOf(slug);
+      url = articleUrl(available, locale, `/dars/${mainSlug}`);
+      alternates =
+        mainSlug === slug ? articleAlternates(available, locale, `/dars/${slug}`) : { canonical: url };
       publishedAt = post.publishedAt ?? undefined;
       storedPoster = post.posterUrl ?? undefined;
     }
@@ -68,7 +83,7 @@ export async function generateMetadata({
   const posterUrl = storedPoster ?? `${BASE_URL}/api/og/dars/${slug}`;
 
   return {
-    title: title.includes("Tibyaan") ? title : `${title} | Tibyaan Academy`,
+    title: brandedTitle(title),
     description,
     alternates,
     openGraph: {
@@ -112,6 +127,12 @@ export default async function DarsDetailPage({
 
   const htmlContent = renderPostContent(content);
 
+  // The language and address Google should file this lesson under.
+  const mainPath = `/dars/${await mainSlugOf(slug)}`;
+  const breadcrumbs = breadcrumbJsonLd(contentLocale, [
+    { name: allLessons(contentLocale), path: "/dars" },
+    { name: title, path: mainPath },
+  ]);
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -133,7 +154,7 @@ export default async function DarsDetailPage({
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": articleUrl(available, locale, `/dars/${slug}`),
+      "@id": articleUrl(available, locale, mainPath),
     },
     inLanguage: contentLocale,
     keywords: categoryLabels[post.category]?.en ?? post.category,
@@ -143,14 +164,14 @@ export default async function DarsDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleJsonLd, breadcrumbs]) }}
       />
       <div className="flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-12">
         <Link href="/dars" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" />
-          <span>{locale === "ur" ? "تمام درس" : locale === "ar" ? "جميع الدروس" : "All Dars"}</span>
+          <span>{allLessons(locale)}</span>
         </Link>
 
         <OtherLanguageNotice language={contentLocale} locale={locale} />
@@ -164,6 +185,7 @@ export default async function DarsDetailPage({
             <img
               src={post.posterUrl ?? `/api/og/dars/${post.slug}`}
               alt=""
+              fetchPriority="high"
               className="absolute inset-0 w-full h-full object-cover"
             />
           </div>
@@ -215,6 +237,10 @@ export default async function DarsDetailPage({
                   ? "ناظرہ قرآن شروع کریں"
                   : locale === "ar"
                   ? "ابدأ تعلم القراءة"
+                  : locale === "fr"
+                  ? "Commencer à lire le Coran"
+                  : locale === "id"
+                  ? "Mulai belajar membaca Quran"
                   : "Start learning Quran with us"}
               </Link>
               {(post.category === "hadith" || post.category === "fiqh" || post.category === "seerah") ? (
@@ -222,14 +248,14 @@ export default async function DarsDetailPage({
                   href="/courses/aalim-course"
                   className="inline-flex items-center px-4 py-2 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-sm font-medium hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
                 >
-                  {locale === "ur" ? "عالم کورس دیکھیں" : locale === "ar" ? "استكشف دورة العالم" : "Explore Aalim course"}
+                  {{ ur: "عالم کورس دیکھیں", ar: "استكشف دورة العالم", fr: "Voir le cours Aalim", id: "Lihat kursus Aalim" }[locale] ?? "Explore Aalim course"}
                 </Link>
               ) : post.category === "quran" ? (
                 <Link
                   href="/courses/hifz-quran"
                   className="inline-flex items-center px-4 py-2 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-sm font-medium hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
                 >
-                  {locale === "ur" ? "حفظ پروگرام" : locale === "ar" ? "برنامج الحفظ" : "Enroll in our Hifz program"}
+                  {{ ur: "حفظ پروگرام", ar: "برنامج الحفظ", fr: "Voir le cours de Hifz", id: "Lihat program Hifz" }[locale] ?? "Enroll in our Hifz program"}
                 </Link>
               ) : null}
             </div>
