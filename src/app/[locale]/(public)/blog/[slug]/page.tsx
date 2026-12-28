@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { STATIC_BLOG_POSTS } from "@/lib/data/blog-seed";
 
-import { SITE_URL as BASE_URL, openGraphBase } from "@/lib/site-config";
+import { SITE_URL as BASE_URL, brandedTitle, openGraphBase } from "@/lib/site-config";
 import {
   articleAlternates,
   articleIn,
@@ -27,6 +27,7 @@ import {
   type SiteLocale,
 } from "@/lib/content/languages";
 import { contentToPlainText, truncateText } from "@/lib/markdown";
+import { breadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
 import { sendFailureAlert } from "@/lib/alerts";
 import { publishedBlogPosts } from "@/lib/content/publication";
 
@@ -137,7 +138,7 @@ export async function generateMetadata({
   const posterUrl = `${BASE_URL}/api/og/blog/${slug}`;
 
   return {
-    title,
+    title: brandedTitle(title),
     description,
     alternates: articleAlternates(available, locale, `/blog/${slug}`),
     openGraph: {
@@ -200,7 +201,13 @@ export default async function BlogArticlePage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([
+            articleJsonLd,
+            breadcrumbJsonLd(contentLocale, [
+              { name: t("title"), path: "/dars" },
+              { name: title, path: `/blog/${slug}` },
+            ]),
+          ]) }}
       />
       <div className="flex flex-col min-h-screen">
         <Navbar />
@@ -316,7 +323,7 @@ export default async function BlogArticlePage({
               <Link href="/signup">
                 <Button
                   size="lg"
-                  className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-white font-semibold shadow-lg"
+                  className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"
                 >
                   {t("startTrialButton")}
                 </Button>

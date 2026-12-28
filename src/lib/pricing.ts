@@ -206,6 +206,24 @@ export function feeSentence(
   }
 }
 
+
+/**
+ * A search description for a course: its own words, then the fee. Google cuts
+ * the text near 165 characters, and the fee at the end was what got cut, so
+ * whole sentences are left out of the middle until both fit.
+ */
+export function courseDescription(
+  description: string,
+  locale: string,
+  config: PricingConfig,
+  course: CourseKey,
+  maxLength = 165
+): string {
+  const fee = feeSentence(locale, config, course);
+  const sentences = description.split(/(?<=[.۔])\s+/);
+  while (sentences.length > 1 && `${sentences.join(" ")} ${fee}`.length > maxLength) sentences.pop();
+  return `${sentences.join(" ")} ${fee}`;
+}
 /**
  * Add the fee sentence to a page description when the result still fits in a
  * search result (about 165 characters). A description that would be cut off

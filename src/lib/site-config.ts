@@ -22,6 +22,16 @@ export const SITE_URL = resolveSiteUrl();
 export const SITE_NAME = "Tibyaan Academy";
 
 /**
+ * A page title with our name after it, when there is room. Google shows about
+ * 60 characters and prints the site name above every result anyway, so on a
+ * long title the name only pushes the useful words out of sight.
+ */
+export function brandedTitle(title: string): string {
+  const branded = `${title} | ${SITE_NAME}`;
+  return title.includes("Tibyaan") || branded.length > 60 ? title : branded;
+}
+
+/**
  * The one real mailbox. Used as the support address shown to users, the
  * recipient of admin notifications, and the From: on outgoing mail.
  * The old @tibyaan.com addresses were never real inboxes.

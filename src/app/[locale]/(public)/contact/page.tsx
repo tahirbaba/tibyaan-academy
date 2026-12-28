@@ -9,23 +9,23 @@ import { SITE_URL as BASE_URL, localeMetadataAlternates, openGraphBase } from "@
 const contactMeta: Record<string, { title: string; description: string }> = {
   ur: {
     title: "رابطہ کریں — تبیان اکیڈمی",
-    description: "تبیان اکیڈمی سے رابطہ کریں۔ ای میل یا واٹس ایپ کے ذریعے ہم سے بات کریں۔",
+    description: "آن لائن قرآن کلاسز، فیس یا مفت ٹرائل کے بارے میں پوچھنا ہے؟ تبیان اکیڈمی کو واٹس ایپ یا ای میل پر پیغام بھیجیں۔",
   },
   ar: {
     title: "اتصل بنا — أكاديمية تبيان",
-    description: "تواصل مع أكاديمية تبيان عبر البريد الإلكتروني أو واتساب.",
+    description: "هل لديك سؤال عن دروس القرآن أو الرسوم أو التجربة المجانية؟ راسل أكاديمية تبيان عبر واتساب أو البريد الإلكتروني.",
   },
   en: {
     title: "Contact Us — Tibyaan Academy",
-    description: "Get in touch with Tibyaan Academy. Reach us via email or WhatsApp.",
+    description: "Questions about online Quran classes, fees or the free trial? Message Tibyaan Academy on WhatsApp or send us an email.",
   },
   fr: {
     title: "Contactez-nous — Tibyaan Academy",
-    description: "Contactez Tibyaan Academy par e-mail ou WhatsApp.",
+    description: "Une question sur les cours de Coran en ligne, les tarifs ou l'essai gratuit ? Écrivez à Tibyaan Academy sur WhatsApp ou par e-mail.",
   },
   id: {
     title: "Hubungi Kami — Tibyaan Academy",
-    description: "Hubungi Tibyaan Academy melalui email atau WhatsApp.",
+    description: "Ada pertanyaan tentang kelas Quran online, biaya, atau uji coba gratis? Hubungi Tibyaan Academy lewat WhatsApp atau email.",
   },
 };
 

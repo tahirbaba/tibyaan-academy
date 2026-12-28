@@ -24,7 +24,7 @@ const pricingMeta: Record<string, { title: string; description: string }> = {
   fr: {
     title: "Tarifs — Cours de Coran en Ligne Abordables",
     description:
-      "Découvrez les tarifs de Tibyaan Academy. Enseignant en direct + plans IA. Réduction familiale. Essai gratuit 5 jours.",
+      "Tarifs de Tibyaan Academy. Réduction familiale. Essai gratuit de 5 jours.",
   },
   id: {
     title: "Harga — Kursus Quran Online Terjangkau",
