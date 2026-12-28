@@ -16,7 +16,7 @@ const metaByLocale: Record<string, { title: string; description: string }> = {
   },
   ar: {
     title: "أفضل دروس القرآن عبر الإنترنت في المملكة المتحدة | أكاديمية تبيان",
-    description: "انضم إلى أكثر من 500 مسلم في المملكة المتحدة يتعلمون القرآن والحفظ والعربية عبر الإنترنت.",
+    description: "انضم إلى المسلمين في المملكة المتحدة الذين يتعلمون القرآن والحفظ والعربية عبر الإنترنت.",
   },
   fr: {
     title: "Meilleurs cours de Coran en ligne au Royaume-Uni | Tibyaan Academy",
