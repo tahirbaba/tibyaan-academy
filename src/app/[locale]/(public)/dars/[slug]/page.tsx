@@ -229,7 +229,7 @@ export default async function DarsDetailPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/courses/nazra-quran"
-                className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors"
+                className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition-colors"
               >
                 {locale === "ur"
                   ? "ناظرہ قرآن شروع کریں"
