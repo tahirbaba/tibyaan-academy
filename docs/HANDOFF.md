@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 27 Dec 2026, night — audit CLOSED, growth work on its branch)
+# HANDOFF — read this first (last updated 28 Dec 2026 — growth work reviewed on its branch, NOT live; the owner said to wait)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -18,7 +18,7 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | `main` | `297454e` — PR #6 merged 27 Dec 2026 (on the owner's go-ahead). Same code as production; only HANDOFF text differs. |
 | **Production** (tibyaanacademy.com) | runs commit **`de9a26c`** (branch `claude/adoring-allen-8m52d3`, everything in PR #6), deployed 25 Dec 2026 on the owner's say-so. *Ahead* of `main`. |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | the growth system (section 10): everything in production **plus** SEO engine, enquiry emails, ad tracking, `/free-trial`, one Google address per article, fuller country and course pages. PR **#7** (draft, open), `main` merged into it on 27 Dec. Preview not deployed, production not touched. |
+| Branch `claude/adoring-planck-qa38dk` | the growth system (section 10): everything in production **plus** SEO engine, enquiry emails, ad tracking, `/free-trial`, one Google address per article, fuller country and course pages. PR **#7** (draft, open), `main` merged into it on 27 Dec, full review on 28 Dec. Previews only; production not touched. The owner: "jab tak main na kahun live nahi karna". |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -265,7 +265,7 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 - `docs/silent-failure-sites.md` — the silent-failure register.
 - PR #5 and #6 (merged) and #7 (open) descriptions on GitHub.
 
-## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 to 27 Dec 2026) — NOT in production
+## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 to 28 Dec 2026) — NOT in production
 
 Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
 `ads-plan.md`. Technical rules: CLAUDE.md → "Growth".
@@ -302,6 +302,32 @@ Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
     useful in 2027 they must be approved by about 15 January.
   - *Weekly report* also reads GA4 when `GA4_PROPERTY_ID` is set.
   - `docs/growth/outreach-kit.md`: messages for the owner to send.
+- **Added 28 Dec** (the owner asked for a full review, dars twice a week, and
+  reviews mentioned where needed):
+  - *Dars* are written on Tuesday and Thursday into the review queue
+    (`src/lib/content/dars-queue.ts`). The writer is given the titles we already
+    have, and the job stops while four lessons wait.
+  - *Repeated lessons.* 14 of the 33 live lessons repeat another one. Nothing
+    was deleted: `src/lib/content/repeated-dars.ts` points Google to the kept
+    lesson and leaves the repeat out of the lists. Removing a line undoes it.
+    The sitemap now holds 51 lesson addresses, 151 in all.
+  - *Reviews.* What the site already showed was left as it was, on the owner's
+    word. New: an enrolled student writes one from My Courses, an admin approves
+    it, and only then does it appear on the home, course, country, free-trial and
+    `/reviews` pages. It used to approve itself when the AI score was low, and
+    the AI check had always failed for want of a cookie.
+  - *Empty lists* (`/reviews`, `/group-classes`, `/dars-circles`) stay out of
+    Google until they have something (`src/lib/content/live-sections.ts`).
+  - *Phones.* Lighthouse, local production build, before → after: home 70 → 94,
+    Hifz course 74 → 98, pricing 69 → 93. Page headers no longer wait for the
+    scripts. `/ur` stays near 71: its opening text is shorter than the cookie
+    question, so Chrome times the page by that.
+- **Decisions the owner still has to make:**
+  - The lessons published 28 Sep to 20 Oct are padded with city and country
+    lists, some in another language. Google treats that as spam. Rewriting them
+    needs approval; the new writer is told not to do it.
+  - The three lessons on wiping over socks disagree on when the 24 hours start.
+    A scholar has to say which is right.
 - **Open with the owner:** the record behind the reviews and figures shown on the
   site. Settle it before any paid advert. Left as they were for now.
 - Owner must read section 6 of `/privacy` before the deploy: it now describes

@@ -247,13 +247,13 @@ All agents extend `BaseAgent` which handles Claude API calls and logging to `age
 - `GET/POST /api/admin/courses` — Course management
 - `PATCH/DELETE /api/admin/courses/[id]` — Single course management
 - `GET /api/admin/ai-monitor` — AI usage monitoring
-- `GET/PATCH /api/admin/reviews` — Review moderation
+- `GET/PATCH /api/admin/reviews` — Review moderation (`POST /api/reviews` takes them from enrolled students only; nothing is approved automatically)
 - `POST /api/admin/reviews/spam-check` — AI spam detection
 
 ### Content (Cron Jobs)
 - `GET /api/blog/generate` — Mon/Wed/Fri 6AM: writes or rewrites ONE article in its own language, into the review queue
 - `GET /api/seo/weekly` — Friday 4AM: growth report (Search Console, enquiries, site check), saved and emailed
-- `GET /api/dars/generate` — Daily 5AM: Daily dars generation (rotating categories)
+- `GET /api/dars/generate` — Tue/Thu 5AM: ONE dars into the review queue; the subject area waiting longest, never a subject already covered; stops while 4 wait
 - `GET /api/recordings/cleanup` — Daily midnight: Delete expired R2 recordings
 - `GET /api/parent-reports/weekly` — Sunday 8AM: WhatsApp weekly reports
 - `GET /api/dars-circles/reminders` — Hourly: Circle reminder notifications
@@ -309,6 +309,10 @@ Owner's guides (Roman Urdu): `docs/growth/`. Rules that are easy to break:
   which languages really exist.
 - **Topics** come from `src/lib/seo/article-plan.ts`; never change the slug of a
   published one.
+- **A repeated dars** is not deleted: list it in `src/lib/content/repeated-dars.ts`
+  and it points Google to the kept lesson.
+- **A public list that can be empty** (`src/lib/content/live-sections.ts`) stays
+  out of Google until it has something on it.
 - **No number, rating or guarantee we cannot prove** in articles, adverts or on
   `/free-trial`. `article-check.ts` and `scripts/build-google-ads.mjs` enforce it.
 - **Ad pixels load only after consent** (`src/lib/consent.ts`). Google and Meta

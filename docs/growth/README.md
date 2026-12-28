@@ -12,7 +12,7 @@
 | Kab (UTC) | Kya | Code |
 |---|---|---|
 | Peer, Budh, Jumma 06:00 | AI ek mazmoon likhta hai → review queue | `/api/blog/generate` |
-| Rozana 05:00 | Ek dars → review queue | `/api/dars/generate` |
+| Mangal, Jumeraat 05:00 | Ek dars → review queue (hafte mein 2) | `/api/dars/generate` |
 | Jumma 04:00 | Report: Google, enquiries, site ki jaanch, AI ka mashwara → email aur Admin → Growth | `/api/seo/weekly` |
 | Har enquiry par | Fori email, aur kahan se aaya | `src/lib/enquiries/notify.ts` |
 | Har approval par | Bing ko khabar | `src/lib/seo/indexnow.ts` |
@@ -22,7 +22,11 @@
 **Admin → Content Review.** Har mazmoon ke upar likha hota hai kaunsi ayat ya
 hadith check karni hai, aur English mein khulasa. Approve, ya note likh kar
 **Revise**: AI us note par dobara likhta hai. Jab 5 mazameen jama ho jayein to AI
-ruk jata hai jab tak aap faisla na karein.
+ruk jata hai jab tak aap faisla na karein. Dars ke liye yeh hadd 4 hai.
+
+**Admin → Reviews.** Sirf enrolled student review likh sakta hai (Student → My
+Courses → Write a Review). Aap approve karein to review home, course, mulk aur
+free-trial page par khud aa jata hai. Reject karein to kahin nahi aata.
 
 Kuch bhi aap ki manzoori ke baghair shaya nahi hota. Yeh jaan boojh kar hai:
 deen ke mamle mein AI ghalti kar sakta hai, aur Google baghair nazar daale
