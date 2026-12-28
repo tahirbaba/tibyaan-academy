@@ -4,6 +4,10 @@ import { darsCircles, users } from "@/lib/db/schema";
 import { eq, gte } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Calendar, Users, BookOpen } from "lucide-react";
+import { NothingYet } from "@/components/shared/nothing-yet";
+import { robotsForList } from "@/lib/content/live-sections";
+import { Navbar } from "@/components/shared/navbar";
+import { Footer } from "@/components/shared/footer";
 import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
 
 const circlesMeta: Record<string, { title: string; description: string }> = {
@@ -24,6 +28,7 @@ export async function generateMetadata({
   return {
     title: meta.title,
     description: meta.description,
+    ...(await robotsForList("/dars-circles")),
     alternates: localeMetadataAlternates(locale, "/dars-circles"),
     openGraph: {
       ...openGraphBase(locale), title: meta.title, description: meta.description, url: absoluteUrl(locale, "/dars-circles") },
@@ -69,16 +74,16 @@ export default async function PublicDarsCirclesPage() {
     .where(gte(darsCircles.scheduledAt, new Date()));
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-12">
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-12">
       <div className="text-center mb-10">
         <h1 className="text-3xl font-bold text-foreground">{t("publicTitle")}</h1>
         <p className="text-muted-foreground mt-2">{t("publicSubtitle")}</p>
       </div>
 
       {circles.length === 0 ? (
-        <p className="text-center text-muted-foreground py-12">
-          {t("noCircles")}
-        </p>
+        <NothingYet message={t("noCircles")} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {circles.map((circle) => (
@@ -123,6 +128,8 @@ export default async function PublicDarsCirclesPage() {
           ))}
         </div>
       )}
+      </main>
+      <Footer />
     </div>
   );
 }

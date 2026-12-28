@@ -10,6 +10,7 @@ import {
 } from "@/lib/pricing";
 import { SITE_NAME, SITE_URL } from "@/lib/site-config";
 import { CoursePrice } from "@/components/pricing/course-price";
+import { ApprovedReviews } from "@/components/shared/approved-reviews";
 import { ArticleLinks } from "@/components/blog/article-links";
 import { QuestionList } from "@/components/shared/question-list";
 import { articlesAbout } from "@/lib/content/articles";
@@ -215,6 +216,8 @@ export async function CountryPageTemplate({ locale, country, data, pricing }: Pr
             )}
           </div>
         </section>
+
+        <ApprovedReviews />
 
         {/* Questions */}
         <section className="bg-muted/40 px-4 py-20 md:py-24">

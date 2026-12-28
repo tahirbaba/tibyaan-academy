@@ -3,6 +3,8 @@ import { requireDbAdmin } from "@/lib/db-role";
 import { getDb } from "@/lib/db";
 import { reviews } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
+import { REVIEWS_CACHE_TAG } from "@/lib/reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +25,7 @@ export async function PATCH(
         await db.update(reviews).set({ isApproved: true, aiModerated: true }).where(eq(reviews.id, id));
         break;
       case "reject":
-        await db.update(reviews).set({ isApproved: false, aiModerated: true }).where(eq(reviews.id, id));
+        await db.update(reviews).set({ isApproved: false, isFeatured: false, aiModerated: true }).where(eq(reviews.id, id));
         break;
       case "feature":
         await db.update(reviews).set({ isApproved: true, isFeatured: true }).where(eq(reviews.id, id));
@@ -35,6 +37,7 @@ export async function PATCH(
         return NextResponse.json({ error: "Invalid action" }, { status: 400 });
     }
 
+    revalidateTag(REVIEWS_CACHE_TAG, { expire: 0 });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Admin review update error:", error);

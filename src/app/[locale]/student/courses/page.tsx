@@ -42,6 +42,7 @@ export default async function MyCoursesPage({
 
     return {
       id: e.enrollment.id,
+      courseId: e.course.id,
       name: locale === "ar" ? e.course.nameAr
         : locale === "fr" ? e.course.nameFr
         : locale === "id" ? e.course.nameId

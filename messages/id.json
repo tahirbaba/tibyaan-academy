@@ -1244,12 +1244,18 @@
     "yourRating": "Penilaian Anda",
     "reviewPlaceholder": "Bagikan pengalaman Anda dengan kursus ini...",
     "submitReview": "Kirim Ulasan",
-    "reviewSubmitted": "Ulasan terkirim! Akan muncul setelah moderasi.",
+    "reviewSubmitted": "Terima kasih! Ulasan Anda akan tampil setelah kami setujui.",
     "averageRating": "Rating Rata-rata",
     "totalReviews": "Total Ulasan",
     "noReviews": "Belum ada ulasan. Jadilah yang pertama!",
     "verifiedStudent": "Siswa Terverifikasi",
-    "featuredReview": "Ditampilkan"
+    "featuredReview": "Ditampilkan",
+    "student": "Siswa",
+    "fromStudents": "Ulasan dari siswa kami",
+    "howWeCollect": "Hanya siswa yang terdaftar di kursus yang dapat menulis ulasan. Kami membaca setiap ulasan sebelum diterbitkan dan tidak pernah mengubah kata-katanya.",
+    "seeAll": "Lihat semua ulasan",
+    "publishNote": "Setelah kami setujui, ulasan Anda tampil di situs kami dengan nama depan Anda.",
+    "reviewFailed": "Ulasan Anda tidak terkirim. Silakan coba lagi."
   },
   "referral": {
     "title": "Referensikan Teman",

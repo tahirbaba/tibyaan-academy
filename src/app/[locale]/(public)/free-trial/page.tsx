@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Check, MessageCircle } from "lucide-react";
+import { ApprovedReviews } from "@/components/shared/approved-reviews";
 import { Footer } from "@/components/shared/footer";
 import { Link } from "@/i18n/navigation";
 import { feeSentence, type CourseKey } from "@/lib/pricing";
@@ -130,6 +131,7 @@ export default async function FreeTrialPage({
             </p>
           </section>
         </div>
+        <ApprovedReviews course={chosen?.key} />
       </main>
       <Footer />
     </div>

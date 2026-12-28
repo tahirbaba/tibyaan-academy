@@ -1244,12 +1244,18 @@
     "yourRating": "Votre note",
     "reviewPlaceholder": "Partagez votre expérience avec ce cours...",
     "submitReview": "Soumettre l'avis",
-    "reviewSubmitted": "Avis soumis ! Il apparaîtra après modération.",
+    "reviewSubmitted": "Merci ! Votre avis apparaîtra après notre validation.",
     "averageRating": "Note moyenne",
     "totalReviews": "Total des avis",
     "noReviews": "Aucun avis. Soyez le premier !",
     "verifiedStudent": "Étudiant vérifié",
-    "featuredReview": "En vedette"
+    "featuredReview": "En vedette",
+    "student": "Élève",
+    "fromStudents": "Les avis de nos élèves",
+    "howWeCollect": "Seuls les élèves inscrits à un cours peuvent laisser un avis. Nous lisons chaque avis avant de le publier et ne changeons jamais les mots.",
+    "seeAll": "Voir tous les avis",
+    "publishNote": "Après notre validation, votre avis apparaît sur notre site avec votre prénom.",
+    "reviewFailed": "Votre avis n'a pas été envoyé. Veuillez réessayer."
   },
   "referral": {
     "title": "Parrainez un ami",

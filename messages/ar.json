@@ -1244,12 +1244,18 @@
     "yourRating": "تقييمك",
     "reviewPlaceholder": "شارك تجربتك مع هذه الدورة...",
     "submitReview": "إرسال المراجعة",
-    "reviewSubmitted": "تم إرسال المراجعة! ستظهر بعد المراجعة.",
+    "reviewSubmitted": "شكرًا لك! سيظهر رأيك بعد موافقتنا عليه.",
     "averageRating": "متوسط التقييم",
     "totalReviews": "إجمالي المراجعات",
     "noReviews": "لا توجد مراجعات بعد. كن الأول!",
     "verifiedStudent": "طالب موثق",
-    "featuredReview": "مميز"
+    "featuredReview": "مميز",
+    "student": "طالب",
+    "fromStudents": "آراء طلابنا",
+    "howWeCollect": "لا يكتب الرأي إلا طالب مسجّل في إحدى الدورات. نقرأ كل رأي قبل نشره ولا نغيّر كلماته أبدًا.",
+    "seeAll": "عرض كل الآراء",
+    "publishNote": "بعد موافقتنا يظهر رأيك في موقعنا مع اسمك الأول.",
+    "reviewFailed": "لم يُرسل رأيك. حاول مرة أخرى من فضلك."
   },
   "referral": {
     "title": "أحل صديقاً",

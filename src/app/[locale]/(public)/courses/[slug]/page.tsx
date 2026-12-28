@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { ApprovedReviews } from "@/components/shared/approved-reviews";
 import CourseDetailClient from "@/components/courses/course-detail-client";
 
 import { SITE_URL as BASE_URL, localeMetadataAlternates, openGraphBase } from "@/lib/site-config";
 import {
   COURSE_SLUG_TO_KEY,
   aiOnlyMonthly,
+  courseDescription,
   feeSentence,
   liveTeacherPrice,
   oneOnOneMonthly,
 } from "@/lib/pricing";
 import { getPricing } from "@/lib/pricing-server";
+import { breadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
 import { articlesAbout } from "@/lib/content/articles";
 import type { SiteLocale } from "@/lib/content/languages";
 import { COURSE_GUIDES } from "@/lib/data/course-guides";
@@ -89,7 +93,7 @@ export async function generateMetadata({
   const course = COURSE_SLUG_TO_KEY[slug];
   // In the page's own language. Arabic, French and Indonesian pages used to
   // carry the English description, and that is what Google showed there.
-  const description = `${COURSE_GUIDES[course][locale as SiteLocale].description} ${feeSentence(locale, pricing, course)}`;
+  const description = courseDescription(COURSE_GUIDES[course][locale as SiteLocale].description, locale, pricing, course);
 
   return {
     title,
@@ -117,9 +121,10 @@ export default async function CourseDetailPage({
   const lang = locale as SiteLocale;
   const courseKey = COURSE_SLUG_TO_KEY[slug];
   const guide = COURSE_GUIDES[courseKey][lang];
-  const [pricing, articles] = await Promise.all([
+  const [pricing, articles, tCommon] = await Promise.all([
     getPricing(),
     articlesAbout(lang, { course: courseKey }, 3),
+    getTranslations("common"),
   ]);
   // Structured data states the full range for this course: the AI-only fee
   // at the bottom, the dearest live-teacher fee at the top.
@@ -152,12 +157,21 @@ export default async function CourseDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            courseJsonLd,
+            breadcrumbJsonLd(locale, [
+              { name: tCommon("courses"), path: "/courses" },
+              { name: getCourseTitle(info, locale), path: `/courses/${slug}` },
+            ]),
+          ]),
+        }}
       />
       <CourseDetailClient
         pricing={pricing}
         guide={{ ...guide, questions: [...guide.questions, ...termsQuestions(lang, pricing, courseKey)] }}
         articles={articles}
+        reviews={<ApprovedReviews course={courseKey} />}
       />
     </>
   );

@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL as BASE_URL, SITE_LOCALES } from "@/lib/site-config";
 import { publishedBlogPosts, publishedDars } from "@/lib/content/publication";
 import { withoutRepeats } from "@/lib/content/repeated-dars";
+import { LIST_PAGES, hasContent } from "@/lib/content/live-sections";
 import { contentLocalesSql } from "@/lib/content/languages";
 import { sendFailureAlert } from "@/lib/alerts";
 
@@ -116,6 +117,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 0.6,
           });
         }
+      }
+    }
+
+    // Pages that are only a list, while there is something on it.
+    for (const page of LIST_PAGES) {
+      if (!(await hasContent(page))) continue;
+      for (const locale of locales) {
+        entries.push({ url: `${BASE_URL}/${locale}${page}`, changeFrequency: "weekly", priority: 0.7 });
       }
     }
   } catch (error) {

@@ -17,22 +17,25 @@ export function ReviewForm({ courseId, onSubmitted }: ReviewFormProps) {
   const [reviewText, setReviewText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (rating === 0) return;
 
     setSubmitting(true);
+    setFailed(false);
     try {
-      await fetch("/api/reviews", {
+      const response = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ courseId, rating, reviewText }),
       });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setSubmitted(true);
       onSubmitted?.();
     } catch {
-      // Error handling
+      setFailed(true);
     } finally {
       setSubmitting(false);
     }
@@ -62,6 +65,8 @@ export function ReviewForm({ courseId, onSubmitted }: ReviewFormProps) {
               onClick={() => setRating(star)}
               onMouseEnter={() => setHoverRating(star)}
               onMouseLeave={() => setHoverRating(0)}
+              aria-label={`${star}/5`}
+              aria-pressed={star === rating}
               className="p-0.5"
             >
               <Star
@@ -81,8 +86,17 @@ export function ReviewForm({ courseId, onSubmitted }: ReviewFormProps) {
         onChange={(e) => setReviewText(e.target.value)}
         placeholder={t("reviewPlaceholder")}
         rows={4}
+        maxLength={2000}
+        aria-label={t("writeReview")}
         className="w-full border rounded-lg px-4 py-3 bg-background text-sm resize-y"
       />
+
+      <p className="text-xs text-muted-foreground">{t("publishNote")}</p>
+      {failed && (
+        <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">
+          {t("reviewFailed")}
+        </p>
+      )}
 
       <Button type="submit" disabled={rating === 0 || submitting}>
         {submitting ? "..." : t("submitReview")}

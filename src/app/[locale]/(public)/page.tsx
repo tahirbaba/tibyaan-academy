@@ -1,3 +1,5 @@
+import { ApprovedReviews } from "@/components/shared/approved-reviews";
+import { approvedReviews } from "@/lib/reviews";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/shared/navbar";
 import { HeroSection } from "@/components/homepage/hero-section";
@@ -78,7 +80,7 @@ export default async function HomePage() {
   // One read of the pricing config for the whole page; every price shown
   // below comes from it. If it cannot be read the page fails loudly
   // (getPricing alerts) instead of showing prices nobody set.
-  const pricing = await getPricing();
+  const [pricing, reviews] = await Promise.all([getPricing(), approvedReviews()]);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -96,7 +98,8 @@ export default async function HomePage() {
           <TeacherVideosSection />
           <HowItWorksSection />
           <DailyDarsSection />
-          <TestimonialsSection />
+          <TestimonialsSection hasApprovedReviews={reviews.length > 0} />
+          <ApprovedReviews />
           <TrustSignalsSection />
           <DashboardPreviewSection />
           <PricingTeaserSection pricing={pricing} />
