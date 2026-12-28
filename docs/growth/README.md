@@ -4,6 +4,7 @@
 |---|---|
 | [access-guide.md](./access-guide.md) | Kaunsi access chahiye aur kaise dein |
 | [ads-plan.md](./ads-plan.md) | Budget, tarteeb, Google, Meta aur video ads |
+| [articles-and-links.md](./articles-and-links.md) | Dars aur mazmoon ka farq, achay links kahan se, kaun kya kare |
 | [outreach-kit.md](./outreach-kit.md) | Masajid, schools aur teachers ki videos: tayyar paighamat, bhejna aap ka kaam |
 | [google-ads/](./google-ads/) | Google Ads Editor ki files (`scripts/build-google-ads.mjs` se banti hain) |
 

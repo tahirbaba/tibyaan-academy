@@ -7,6 +7,7 @@ jaan pehchan se hota hai. Paighamat neeche tayyar hain, **bhejna aap ka kaam hai
 ## Usool
 
 - **Link kabhi na khareedein.** Google us par saza deta hai.
+- Masajid ke ilawa kahan zikr ho sakta hai: [articles-and-links.md](./articles-and-links.md).
 - Ek jaisa paighaam sainkron ko na bhejein. Hafte mein **5**, naam le kar.
 - Koi tadaad, rating ya sanad na likhein jiska record paas na ho.
 - `[ ]` wali jagah khud bharein. Jo peshkash aap poori na kar sakein, mita dein.

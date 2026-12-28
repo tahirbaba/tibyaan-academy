@@ -322,12 +322,28 @@ Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
     Hifz course 74 → 98, pricing 69 → 93. Page headers no longer wait for the
     scripts. `/ur` stays near 71: its opening text is shorter than the cookie
     question, so Chrome times the page by that.
+  - *Lessons and places.* The lesson writer had to put one country page link in
+    every lesson, which is where "online Quran classes in Germany" inside a
+    hadith came from. It now links to one course and names no place. Google
+    descriptions no longer run the heading into the first sentence.
+  - *Reading.* `@tailwindcss/typography` was never installed, so every `prose`
+    class did nothing and links in lessons looked like plain words. Now it is.
+  - `docs/growth/articles-and-links.md`: what an article is and is not, where
+    real links come from, who does what. There are **no articles on the site
+    yet**; the 33 published pieces are all lessons.
 - **Decisions the owner still has to make:**
-  - The lessons published 28 Sep to 20 Oct are padded with city and country
-    lists, some in another language. Google treats that as spam. Rewriting them
-    needs approval; the new writer is told not to do it.
+  - **When to clean the 22 published lessons** (28 Sep to 20 Oct). They are
+    padded with city lists and phrases in other languages, which Google counts
+    as spam. The owner asked on 28 Dec for the names to come out. The cleaned
+    text is ready in `docs/clean-dars-place-names.sql`: it keeps the old rows,
+    changes no address, and can be undone. **Not run.** Lessons are read from
+    the database on every request, so running it changes the live site at once,
+    before any deploy.
+  - Three of those lessons (`2026-09-28`, `2026-10-13`, `2026-10-18`) quote
+    "Seek knowledge from the cradle to the grave" as a hadith.
+    Scholars say it is not one. Left as it was: a ruling for the owner's ustaz.
   - The three lessons on wiping over socks disagree on when the 24 hours start.
-    A scholar has to say which is right.
+    A scholar has to say which is right. Left for now, on the owner's word.
 - **Open with the owner:** the record behind the reviews and figures shown on the
   site. Settle it before any paid advert. Left as they were for now.
 - Owner must read section 6 of `/privacy` before the deploy: it now describes
@@ -338,7 +354,8 @@ Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
 **Live site read on 25 Dec 2026 (nothing changed there):**
 
 - `/api/health` answers 503: `STRIPE_SECRET_KEY` is missing. Nobody can pay on
-  the site. Settle this before paying for adverts.
+  the site. Settle this before paying for adverts. Left for now, on the owner's
+  word (28 Dec).
 - The newest lesson online is dated 20 Oct. Lessons wait for approval, and the
   audit found the admin review screens broken until December, so a backlog is
   likely in `/admin/content-review`. Not checked in the database.
