@@ -8,7 +8,7 @@ import { SITE_URL as BASE_URL, brandedTitle, openGraphBase } from "@/lib/site-co
 import { keptLessonFor } from "@/lib/content/repeated-dars";
 import { articleAlternates, articleIn, articleUrl, contentLocales, shownLocale } from "@/lib/content/languages";
 import { breadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
-import { renderPostContent, contentToPlainText, truncateText } from "@/lib/markdown";
+import { renderPostContent, openingText } from "@/lib/markdown";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
 import { OtherLanguageNotice } from "@/components/blog/other-language-notice";
@@ -40,8 +40,6 @@ async function mainSlugOf(slug: string): Promise<string> {
 const allLessons = (locale: string) =>
   ({ ur: "تمام درس", ar: "جميع الدروس", fr: "Tous les dars", id: "Semua dars" })[locale] ?? "All Dars";
 
-const stripHtml = contentToPlainText;
-const truncate = truncateText;
 
 export async function generateMetadata({
   params,
@@ -64,7 +62,7 @@ export async function generateMetadata({
       const available = contentLocales(post);
       const article = articleIn(post, shownLocale(available, locale));
       title = article.title;
-      if (article.content) description = truncate(stripHtml(article.content), 160);
+      if (article.content) description = openingText(article.content, 160);
       const mainSlug = await mainSlugOf(slug);
       url = articleUrl(available, locale, `/dars/${mainSlug}`);
       alternates =
@@ -137,7 +135,7 @@ export default async function DarsDetailPage({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: title,
-    description: truncate(stripHtml(content), 160),
+    description: openingText(content, 160),
     datePublished: post.publishedAt?.toISOString(),
     dateModified: post.publishedAt?.toISOString(),
     author: {

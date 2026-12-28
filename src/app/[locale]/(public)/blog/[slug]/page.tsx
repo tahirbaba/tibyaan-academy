@@ -26,7 +26,7 @@ import {
   shownLocale,
   type SiteLocale,
 } from "@/lib/content/languages";
-import { contentToPlainText, truncateText } from "@/lib/markdown";
+import { openingText } from "@/lib/markdown";
 import { breadcrumbJsonLd } from "@/lib/seo/breadcrumbs";
 import { sendFailureAlert } from "@/lib/alerts";
 import { publishedBlogPosts } from "@/lib/content/publication";
@@ -54,7 +54,7 @@ interface BlogPostData {
 function getMetaDesc(post: BlogPostData, locale: SiteLocale, content: string): string {
   if (locale === "en" && post.metaDescriptionEn) return post.metaDescriptionEn;
   if (locale === "ur" && post.metaDescriptionUr) return post.metaDescriptionUr;
-  return truncateText(contentToPlainText(content), 160);
+  return openingText(content, 160);
 }
 
 function estimateReadTime(content: string): number {

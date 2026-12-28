@@ -4,13 +4,10 @@ import { dailyDars } from "@/lib/db/schema";
 import { and, desc, notInArray } from "drizzle-orm";
 import { publishedDars } from "@/lib/content/publication";
 import { REPEATED_DARS } from "@/lib/content/repeated-dars";
-import { contentToPlainText, truncateText } from "@/lib/markdown";
+import { openingText } from "@/lib/markdown";
 
-/** The opening words. The first heading only says the title again. */
 function excerpt(content: string | null): string | null {
-  if (!content) return null;
-  const body = content.replace(/^\s*(<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>|#{1,6} .*)/i, "");
-  return truncateText(contentToPlainText(body), 110);
+  return content ? openingText(content, 110) : null;
 }
 
 /**
