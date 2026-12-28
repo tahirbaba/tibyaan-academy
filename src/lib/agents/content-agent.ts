@@ -16,12 +16,11 @@ import {
   type SiteLocale,
 } from "@/lib/content/languages";
 import { articlesIn } from "@/lib/content/articles";
+import type { DarsCategory } from "@/lib/content/dars-queue";
 import { aiOnlyMonthly, type CourseKey } from "@/lib/pricing";
 import { getPricing } from "@/lib/pricing-server";
 import { ARTICLE_PLAN, COURSE_SLUGS, type ArticleTopic } from "@/lib/seo/article-plan";
 import { checkArticle, type WrittenArticle } from "@/lib/seo/article-check";
-
-const DARS_CATEGORIES = ["quran", "hadith", "fiqh", "seerah", "dua"] as const;
 
 interface DarsContent {
   slug: string;
@@ -115,11 +114,12 @@ Rules:
   }
 
   private async generateDailyDars(task: AgentTask) {
-    const category =
-      (task.input.category as string) ??
-      DARS_CATEGORIES[Math.floor(Math.random() * DARS_CATEGORIES.length)];
+    const { category, writtenTitles } = task.input as {
+      category: DarsCategory;
+      writtenTitles: string[];
+    };
 
-    const categoryPrompts: Record<string, string> = {
+    const categoryPrompts: Record<DarsCategory, string> = {
       quran: "Generate a short Quran Tafseer post. Pick a meaningful verse, provide Arabic text, translation, and brief tafseer (explanation). Include Surah name and verse number.",
       hadith: "Generate a Hadith of the Day post. Pick an authentic hadith, provide Arabic text, translation, narrator chain, and brief explanation of its lesson. Include source book.",
       fiqh: "Generate a short Fiqh Q&A. Pick a common daily practice question and answer it with scholarly evidence. Keep it practical.",
@@ -140,6 +140,10 @@ Requirements:
 - Apart from the two links described below, do not mention cities, countries, tutors or classes. A religious lesson padded with "Quran tutor London" helps no reader, and Google treats it as spam.
 - Use proper HTML heading hierarchy: start at <h2> (the page renders the title as the only <h1>), with 2-3 <h3>s as needed
 - Write content in proper HTML (not Markdown)
+- Choose a subject none of the lessons below covers. A lesson that answers the same question again, quotes the same ayah or hadith as its main text, or retells the same incident competes with our own page in Google and gives readers nothing new.
+
+Lessons we already have:
+${writtenTitles.map((t) => `- ${t}`).join("\n") || "- none yet"}
 
 ${internalLinkInstructions(linkPlan)}
 
@@ -168,7 +172,7 @@ Respond in JSON format (valid JSON only, no extra text):
       slug,
       titleEn: parsed.titleEn,
       contentEn: parsed.contentEn,
-      category: category as typeof DARS_CATEGORIES[number],
+      category,
       sourceReference: parsed.sourceReference,
       generatedBy: this.name,
       status: "pending_review",

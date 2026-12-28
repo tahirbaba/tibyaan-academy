@@ -21,7 +21,7 @@ export async function GET(
 ) {
   const { slug } = await params;
 
-  let title = "Daily Dars";
+  let title = "Dars";
   let category: string | null = null;
   let categoryKey: string | null = null;
   let citation: string | null = null;
