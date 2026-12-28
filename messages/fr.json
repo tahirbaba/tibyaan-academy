@@ -1871,7 +1871,8 @@
   },
   "consent": {
     "title": "Cookies",
-    "body": "Nous aimerions utiliser des cookies pour savoir quelles annonces et quelles pages aident les familles à nous trouver. Rien n'est enregistré à des fins publicitaires sans votre accord.",
+    "body": "Pouvons-nous utiliser des cookies pour savoir quelles annonces et pages aident les familles à nous trouver ?",
+    "promise": "Rien n'est enregistré à des fins publicitaires sans votre accord.",
     "policy": "Politique de confidentialité",
     "accept": "Accepter",
     "reject": "Non, merci",

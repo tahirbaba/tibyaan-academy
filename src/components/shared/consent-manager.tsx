@@ -47,8 +47,12 @@ export function ConsentManager({ needed, metaPixelId, tiktokPixelId }: Props) {
       className="fixed inset-x-3 bottom-3 z-[10000] mx-auto max-w-2xl rounded-2xl border bg-card p-4 shadow-2xl sm:p-5"
     >
       <p className="text-sm font-semibold text-foreground">{t("title")}</p>
-      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-        {t("body")}{" "}
+      {/* Two short paragraphs, not one long one. On a phone the single block was
+          larger than the page's own opening text, so Google timed the page by
+          when this banner appeared. */}
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{t("body")}</p>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+        {t("promise")}{" "}
         <Link href="/privacy" className="underline hover:text-foreground">
           {t("policy")}
         </Link>

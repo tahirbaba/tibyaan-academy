@@ -122,22 +122,16 @@ export default function CoursesPageClient({
         <section className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-background to-accent/5 py-16 md:py-20">
           <div className="absolute inset-0 opacity-[0.03] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDAgMEw0MCA4ME0wIDQwTDgwIDQwTTAgMEw4MCA4ME04MCAwTDAgODBNMjAgMEwyMCA4ME02MCAwTDYwIDgwTTAgMjBMODAgMjBNMCA2MEw4MCA2MCIgc3Ryb2tlPSIjMUI0MzMyIiBzdHJva2Utd2lkdGg9IjAuNSIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==')] pointer-events-none" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+            <h1
               className="text-3xl md:text-5xl font-bold text-primary"
             >
               {t("title")}
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
+            </h1>
+            <p
               className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto"
             >
               {t("subtitle")}
-            </motion.p>
+            </p>
           </div>
         </section>
 
@@ -179,7 +173,7 @@ export default function CoursesPageClient({
                     <div className="relative h-40 w-full bg-primary/5">
                       <Image
                         src={course.thumbnail}
-                        alt={`${course.key} course`}
+                        alt={tc(`${course.key}Title`)}
                         fill
                         sizes="(max-width: 768px) 100vw, 50vw"
                         // The first cards are in view on arrival and are the
@@ -197,7 +191,7 @@ export default function CoursesPageClient({
                       </div>
                     </div>
                     <div className="p-6 md:p-8">
-                      <h3 className="text-xl font-bold text-foreground">
+                      <h3 aria-level={2} className="text-xl font-bold text-foreground">
                         {tc(`${course.key}Title`)}
                       </h3>
                       <p className="mt-1 text-sm text-muted-foreground">
@@ -242,7 +236,7 @@ export default function CoursesPageClient({
                       <Link href="/signup" className="flex-1">
                         <Button
                           variant="outline"
-                          className="w-full border-accent text-accent hover:bg-accent hover:text-white"
+                          className="w-full border-accent text-foreground hover:bg-accent hover:text-accent-foreground"
                         >
                           {t("freeTrial")}
                         </Button>

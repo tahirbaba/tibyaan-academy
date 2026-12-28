@@ -133,10 +133,13 @@ export default function CourseDetailClient({
   pricing,
   guide,
   articles,
+  reviews,
 }: {
   pricing: PricingConfig;
   guide: CourseGuide;
   articles: ArticleLink[];
+  /** Approved reviews of this course, rendered on the server. */
+  reviews: React.ReactNode;
 }) {
   const params = useParams();
   const slug = params.slug as string;
@@ -186,12 +189,9 @@ export default function CourseDetailClient({
         >
           <div className="absolute inset-0 opacity-[0.03] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDAgMEw0MCA4ME0wIDQwTDgwIDQwTTAgMEw4MCA4ME04MCAwTDAgODBNMjAgMEwyMCA4ME02MCAwTDYwIDgwTTAgMjBMODAgMjBNMCA2MEw4MCA2MCIgc3Ryb2tlPSIjMUI0MzMyIiBzdHJva2Utd2lkdGg9IjAuNSIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==')] pointer-events-none" />
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="flex flex-col items-center text-center"
-            >
+            {/* Not a motion.div: that kept the course name and its button invisible
+                until the scripts had loaded, seconds on a slow phone. */}
+            <div className="flex flex-col items-center text-center">
               <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${course.iconColor}`}>
                 <Icon className="w-8 h-8" />
               </div>
@@ -208,7 +208,7 @@ export default function CourseDetailClient({
                 <Link href="/signup">
                   <Button
                     size="lg"
-                    className="h-12 px-8 bg-accent hover:bg-accent/90 text-white font-semibold shadow-lg"
+                    className="h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"
                   >
                     {t("enrollNow")}
                   </Button>
@@ -223,7 +223,7 @@ export default function CourseDetailClient({
                   </Button>
                 </Link>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -597,7 +597,7 @@ export default function CourseDetailClient({
                   <Link href="/signup" className="block mt-6">
                     <Button
                       variant="outline"
-                      className="w-full border-accent text-accent hover:bg-accent hover:text-white"
+                      className="w-full border-accent text-foreground hover:bg-accent hover:text-accent-foreground"
                     >
                       {t("startTrial")}
                     </Button>
@@ -662,6 +662,8 @@ export default function CourseDetailClient({
           </div>
         </section>
 
+        {reviews}
+
         {/* FAQ */}
         <section className="py-16 bg-muted/30">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -712,7 +714,7 @@ export default function CourseDetailClient({
               <Link href="/signup">
                 <Button
                   size="lg"
-                  className="h-12 px-8 bg-accent hover:bg-accent/90 text-white font-semibold shadow-lg"
+                  className="h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"
                 >
                   {t("enrollNow")}
                 </Button>

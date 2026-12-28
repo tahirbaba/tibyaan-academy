@@ -1860,7 +1860,8 @@
   },
   "consent": {
     "title": "Cookies",
-    "body": "We would like to use cookies to see which of our adverts and pages help families find us. Nothing is stored for advertising unless you accept.",
+    "body": "May we use cookies to see which adverts and pages help families find us?",
+    "promise": "Nothing is stored for advertising unless you accept.",
     "policy": "Privacy policy",
     "accept": "Accept",
     "reject": "No, thank you",

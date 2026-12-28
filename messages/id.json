@@ -1871,7 +1871,8 @@
   },
   "consent": {
     "title": "Cookie",
-    "body": "Kami ingin memakai cookie untuk mengetahui iklan dan halaman mana yang membantu keluarga menemukan kami. Tidak ada yang disimpan untuk keperluan iklan tanpa persetujuan Anda.",
+    "body": "Bolehkah kami memakai cookie untuk mengetahui iklan dan halaman mana yang membantu keluarga menemukan kami?",
+    "promise": "Tidak ada yang disimpan untuk iklan tanpa persetujuan Anda.",
     "policy": "Kebijakan privasi",
     "accept": "Setuju",
     "reject": "Tidak, terima kasih",
