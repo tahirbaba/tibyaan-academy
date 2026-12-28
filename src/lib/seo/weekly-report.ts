@@ -3,7 +3,7 @@ import { orchestrate } from "@/lib/agents/orchestrator";
 import { sourceLabel } from "@/lib/attribution";
 import { publishedBlogPosts } from "@/lib/content/publication";
 import { getDb } from "@/lib/db";
-import { agentLogs, blogPosts, users } from "@/lib/db/schema";
+import { agentLogs, blogPosts, dailyDars, reviews, users } from "@/lib/db/schema";
 import { enquiryOrigins } from "@/lib/enquiries/store";
 import { MAIL_FROM, SITE_URL, SUPPORT_EMAIL } from "@/lib/site-config";
 import { cleanSuggestedTopics, type ArticleTopic } from "./article-plan";
@@ -40,6 +40,9 @@ export interface GrowthReport {
   signups: { thisWeek: number; weekBefore: number } | null;
   articles: {
     waitingForReview: number;
+    /** Missing in reports saved before December 2026. */
+    lessonsWaiting?: number;
+    reviewsWaiting?: number;
     publishedThisWeek: number;
     planned: number;
     written: number;
@@ -124,15 +127,20 @@ async function readSignups(): Promise<GrowthReport["signups"]> {
 
 async function readArticles(): Promise<GrowthReport["articles"]> {
   const db = getDb();
-  const [[{ waiting }], [{ published }], { planned, written }] = await Promise.all([
+  const [[{ waiting }], [{ lessonsWaiting }], [{ reviewsWaiting }], [{ published }], { planned, written }] = await Promise.all([
     db.select({ waiting: count() }).from(blogPosts).where(eq(blogPosts.status, "pending_review")),
+    db.select({ lessonsWaiting: count() }).from(dailyDars).where(eq(dailyDars.status, "pending_review")),
+    db
+      .select({ reviewsWaiting: count() })
+      .from(reviews)
+      .where(and(eq(reviews.isApproved, false), eq(reviews.aiModerated, false))),
     db
       .select({ published: count() })
       .from(blogPosts)
       .where(and(publishedBlogPosts(), gte(blogPosts.publishedAt, new Date(Date.now() - WEEK)))),
     articlePlanProgress(),
   ]);
-  return { waitingForReview: waiting, publishedThisWeek: published, planned, written };
+  return { waitingForReview: waiting, lessonsWaiting, reviewsWaiting, publishedThisWeek: published, planned, written };
 }
 
 /** Seen often, clicked rarely, with the words Google shows for them today. */
@@ -268,9 +276,11 @@ export function reportAsText(r: GrowthReport): string {
   }
   if (r.signups) section("New student accounts, last 7 days", [compare(r.signups.thisWeek, r.signups.weekBefore)]);
   if (r.articles) {
-    section("Articles", [
-      `Waiting for your approval: ${r.articles.waitingForReview}`,
-      `Published this week: ${r.articles.publishedThisWeek}`,
+    section("Waiting for your approval", [
+      `Articles: ${r.articles.waitingForReview}`,
+      `Dars: ${r.articles.lessonsWaiting ?? 0}`,
+      `Student reviews: ${r.articles.reviewsWaiting ?? 0}`,
+      `Articles published this week: ${r.articles.publishedThisWeek}`,
     ]);
   }
   if (r.site) {
