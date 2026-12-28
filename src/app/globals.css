@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Draws everything under a `prose` class: headings, spacing, lists, quotes and
+   links in lessons and articles. Without it those classes do nothing. */
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -655,4 +658,15 @@ body[data-motion] main :is(.rounded-2xl.border, .rounded-xl.border, .rounded-3xl
   body[data-motion] main .auto-tilt-on {
     transform: none;
   }
+}
+
+/* Quotations in lessons are ayat and ahadith. Slanted Arabic is hard to read,
+   and the plugin's own quote marks land on the wrong side in Urdu and Arabic. */
+.prose blockquote {
+  font-style: normal;
+  font-weight: 400;
+}
+.prose blockquote p::before,
+.prose blockquote p::after {
+  content: none;
 }

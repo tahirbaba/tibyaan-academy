@@ -210,7 +210,7 @@ export default async function DarsDetailPage({
           )}
 
           <div
-            className="prose dark:prose-invert prose-emerald max-w-none prose-headings:text-foreground prose-p:text-foreground/80 prose-strong:text-foreground"
+            className="prose dark:prose-invert prose-emerald max-w-none prose-headings:text-foreground prose-p:text-foreground/80 prose-li:text-foreground/80 prose-a:text-primary dark:prose-a:text-accent prose-strong:text-foreground"
             dangerouslySetInnerHTML={{ __html: htmlContent }}
           />
 
