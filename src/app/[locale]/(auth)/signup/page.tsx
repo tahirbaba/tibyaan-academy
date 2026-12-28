@@ -370,7 +370,7 @@ export default function SignupPage() {
 
             <Button
               type="submit"
-              className="w-full h-12 bg-accent hover:bg-accent/90 text-white font-semibold"
+              className="w-full h-12 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
               disabled={loading || !termsAccepted}
             >
               {loading ? tc("loading") : t("signupButton")}

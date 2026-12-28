@@ -475,7 +475,11 @@
     "languages": "اللغات",
     "madeWith": "صنع بالقيم الإسلامية",
     "rights": "جميع الحقوق محفوظة",
-    "refundPolicy": "سياسة الاسترداد"
+    "refundPolicy": "سياسة الاسترداد",
+    "teachers": "معلمونا",
+    "pricing": "الأسعار",
+    "faq": "الأسئلة الشائعة",
+    "countries": "الدول"
   },
   "coursesPage": {
     "title": "دوراتنا",

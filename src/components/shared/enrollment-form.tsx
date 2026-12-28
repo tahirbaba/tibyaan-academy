@@ -166,7 +166,7 @@ export function EnrollmentForm({
         type="submit"
         disabled={loading}
         size="lg"
-        className="w-full h-12 bg-accent hover:bg-accent/90 text-white font-semibold rounded-full"
+        className="w-full h-12 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold rounded-full"
       >
         {loading ? "..." : t("submit")}
       </Button>

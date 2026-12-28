@@ -475,7 +475,11 @@
     "languages": "Langues",
     "madeWith": "Fait avec les valeurs islamiques",
     "rights": "Tous droits réservés",
-    "refundPolicy": "Politique de remboursement"
+    "refundPolicy": "Politique de remboursement",
+    "teachers": "Nos enseignants",
+    "pricing": "Tarifs",
+    "faq": "FAQ",
+    "countries": "Pays"
   },
   "coursesPage": {
     "title": "Nos cours",

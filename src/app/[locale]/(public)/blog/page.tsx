@@ -276,7 +276,7 @@ export default async function BlogPage({
             <Link href="/signup">
               <Button
                 size="lg"
-                className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-white font-semibold shadow-lg"
+                className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"
               >
                 {t("startTrialButton")}
               </Button>

@@ -184,7 +184,7 @@ export default function LoginPage() {
           <Link href="/signup" className="block">
             <Button
               variant="outline"
-              className="w-full h-12 border-accent text-accent hover:bg-accent hover:text-white font-semibold"
+              className="w-full h-12 border-accent text-foreground hover:bg-accent hover:text-accent-foreground font-semibold"
             >
               {t("startTrial")}
             </Button>

@@ -56,10 +56,10 @@ export function PWAInstallPrompt() {
         <p className="text-xs text-muted-foreground">Add to your home screen for quick access</p>
       </div>
       <div className="flex items-center gap-1 shrink-0">
-        <Button size="sm" onClick={handleInstall}>
+        <Button size="sm" onClick={handleInstall} aria-label="Install the app">
           <Download className="w-4 h-4" />
         </Button>
-        <Button variant="ghost" size="sm" onClick={handleDismiss}>
+        <Button variant="ghost" size="sm" onClick={handleDismiss} aria-label="Close">
           <X className="w-4 h-4" />
         </Button>
       </div>

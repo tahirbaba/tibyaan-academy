@@ -4,16 +4,18 @@ import { users, teacherProfiles, teacherVideos } from "@/lib/db/schema";
 import { eq, and, sql, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { Navbar } from "@/components/shared/navbar";
+import { Footer } from "@/components/shared/footer";
 import { sendFailureAlert } from "@/lib/alerts";
 import { Users, Star, BookOpen, Play } from "lucide-react";
 import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
 
 const teachersMeta: Record<string, { title: string; description: string }> = {
-  ur: { title: "ہمارے اساتذہ — مستند قرآن ٹیچرز", description: "تبیان اکیڈمی کے مستند اساتذہ سے ملیں — قرآن، حفظ، عربی اور اسلامی علوم۔" },
-  ar: { title: "أساتذتنا — معلمو القرآن المعتمدون", description: "تعرف على معلمي أكاديمية تبيان المعتمدين — القرآن والحفظ والعربية." },
+  ur: { title: "ہمارے اساتذہ — مستند قرآن ٹیچرز", description: "تبیان اکیڈمی کے اساتذہ سے ملیں جو قرآن، تجوید، حفظ، عربی اور عالم کورس لائیو پڑھاتے ہیں۔ ان کا تعارف پڑھیں اور 5 دن مفت آزمائیں۔" },
+  ar: { title: "أساتذتنا — معلمو القرآن المعتمدون", description: "تعرّف على معلمي أكاديمية تبيان الذين يدرّسون القرآن والتجويد والحفظ والعربية مباشرة عبر الإنترنت، وجرّب الدروس مجانًا 5 أيام." },
   en: { title: "Our Teachers — Certified Quran Tutors", description: "Meet Tibyaan Academy's certified teachers for Quran, Hifz, Arabic and Islamic sciences." },
   fr: { title: "Nos Enseignants — Professeurs de Coran Certifiés", description: "Rencontrez les enseignants certifiés de Tibyaan Academy — Coran, Hifz et arabe." },
-  id: { title: "Guru Kami — Pengajar Quran Bersertifikat", description: "Kenali guru bersertifikat Tibyaan Academy — Quran, Hifz, Bahasa Arab." },
+  id: { title: "Guru Kami — Pengajar Quran Bersertifikat", description: "Kenali guru Tibyaan Academy yang mengajar Quran, tajwid, Hifz, dan bahasa Arab secara langsung lewat Zoom. Coba gratis 5 hari." },
 };
 
 export async function generateMetadata({
@@ -124,7 +126,9 @@ export default async function TeachersPage({
   const t = await getTranslations("teacherProfile");
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-12">
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-12">
       <div className="text-center mb-10">
         <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center mx-auto mb-4">
           <Users className="w-7 h-7 text-emerald-600" />
@@ -170,7 +174,7 @@ export default async function TeachersPage({
                 </div>
 
                 <div className="p-4">
-                  <h3 className="font-semibold text-foreground text-lg group-hover:text-emerald-600 transition-colors">
+                  <h3 aria-level={2} className="font-semibold text-foreground text-lg group-hover:text-emerald-600 transition-colors">
                     {teacher.fullName}
                   </h3>
 
@@ -216,6 +220,8 @@ export default async function TeachersPage({
           ))}
         </div>
       )}
+      </main>
+      <Footer />
     </div>
   );
 }

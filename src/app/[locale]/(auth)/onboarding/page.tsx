@@ -390,7 +390,7 @@ export default function OnboardingPage() {
                       <span className="font-bold text-lg">
                         {t("plan1Title")}
                       </span>
-                      <Badge className="bg-accent text-white">Popular</Badge>
+                      <Badge className="bg-accent text-accent-foreground">Popular</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
                       {t("plan1Desc")}
