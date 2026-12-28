@@ -3,12 +3,7 @@ import { getDb } from "@/lib/db";
 import { dailyDars, blogPosts } from "@/lib/db/schema";
 import { BaseAgent } from "./base-agent";
 import type { AgentName, AgentTask } from "./types";
-import {
-  internalLinkInstructions,
-  planInternalLinks,
-  recordCountryLink,
-  pickCourseLink,
-} from "@/lib/content/internal-links";
+import { internalLinkInstructions, pickCourseLink } from "@/lib/content/internal-links";
 import {
   articleIn,
   contentLocales,
@@ -127,8 +122,6 @@ Rules:
       dua: "Generate a Daily Dua post. Pick a Sunnah dua, provide Arabic text, transliteration, translation, and when to recite it. Include source.",
     };
 
-    const linkPlan = await planInternalLinks(category);
-
     const { text: englishJson, tokensUsed: genTokens } = await this.callClaude(
       [
         {
@@ -137,7 +130,7 @@ Rules:
 
 Requirements:
 - At least 600 words that teach the topic itself. Open by answering the question a reader would have typed ("How do I make wudu?", "What is the dua for travelling?").
-- Apart from the two links described below, do not mention cities, countries, tutors or classes. A religious lesson padded with "Quran tutor London" helps no reader, and Google treats it as spam.
+- Apart from the one link described below, do not mention cities, countries, tutors or classes, unless the place is part of the ayah, hadith or incident itself. A religious lesson padded with "Quran tutor London" helps no reader, and Google treats it as spam.
 - Use proper HTML heading hierarchy: start at <h2> (the page renders the title as the only <h1>), with 2-3 <h3>s as needed
 - Write content in proper HTML (not Markdown)
 - Choose a subject none of the lessons below covers. A lesson that answers the same question again, quotes the same ayah or hadith as its main text, or retells the same incident competes with our own page in Google and gives readers nothing new.
@@ -145,14 +138,14 @@ Requirements:
 Lessons we already have:
 ${writtenTitles.map((t) => `- ${t}`).join("\n") || "- none yet"}
 
-${internalLinkInstructions(linkPlan)}
+${internalLinkInstructions(pickCourseLink(category))}
 
 Respond in JSON format (valid JSON only, no extra text):
 \`\`\`json
 {
   "slug": "kebab-case-unique-slug",
   "titleEn": "Title in English — max 60 characters, says what the lesson teaches",
-  "contentEn": "Full article content in proper HTML starting at H2, minimum 600 words, containing exactly the two internal links specified above.",
+  "contentEn": "Full article content in proper HTML starting at H2, minimum 600 words, containing exactly the one internal link specified above.",
   "sourceReference": "Source reference (e.g., Sahih Bukhari #123)"
 }
 \`\`\``,
@@ -179,15 +172,12 @@ Respond in JSON format (valid JSON only, no extra text):
       isPublished: false,
     });
 
-    await recordCountryLink(linkPlan.country.country, "dars", slug);
-
     return {
       output: {
         slug,
         category,
         titleEn: parsed.titleEn,
         status: "pending_review",
-        countryLinked: linkPlan.country.country,
       },
       tokensUsed: genTokens,
     };

@@ -387,6 +387,5 @@ Each reported success, or nothing at all, while producing nothing useful.
 | Sitemap | A valid file | A database error silently dropped every article | Alerts and errors; Google keeps its last good copy |
 | Old article pages | "Article not found" | The database was unreachable | A 500, so that Google does not drop the page |
 
-Still open: `pickCountryLink()` and `recordCountryLink()` in
-`src/lib/content/internal-links.ts` swallow database errors. The cost is only a
-repeated link in a lesson, so they were left alone.
+`pickCountryLink()` and `recordCountryLink()` in `internal-links.ts`, which
+swallowed database errors, are gone: lessons no longer carry a country link.
