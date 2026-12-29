@@ -31,6 +31,10 @@
       "schedule": "0 4 * * 5"
     },
     {
+      "path": "/api/growth/reminder",
+      "schedule": "20 3 * * *"
+    },
+    {
       "path": "/api/alerts/canary",
       "schedule": "0 9 * * 1"
     }
