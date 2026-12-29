@@ -1,10 +1,13 @@
 "use client";
 
 import { useLocale } from "next-intl";
+import { usePathname } from "@/i18n/navigation";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 
 export function FloatingWhatsApp() {
   const locale = useLocale();
+  // It is there for visitors. In the admin panel it covered the Reject button on a phone.
+  const inAdmin = usePathname().startsWith("/admin");
 
   const tooltip =
     locale === "ur" ? "ہم سے بات کریں" :
@@ -13,6 +16,7 @@ export function FloatingWhatsApp() {
     locale === "id" ? "Chat dengan kami" :
     "Chat with us";
 
+  if (inAdmin) return null;
   return (
     <a
       href={SOCIAL_LINKS.whatsapp}

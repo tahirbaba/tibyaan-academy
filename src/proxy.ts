@@ -98,7 +98,7 @@ export async function proxy(request: NextRequest) {
     // Not logged in trying to access protected route → redirect to login
     if (!user && isProtectedRoute) {
       const loginUrl = new URL(`/${locale}/login`, request.url);
-      loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
+      loginUrl.searchParams.set("redirect", request.nextUrl.pathname + request.nextUrl.search);
       return NextResponse.redirect(loginUrl);
     }
 

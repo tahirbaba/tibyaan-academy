@@ -13,6 +13,7 @@ import {
   type SiteLocale,
 } from "@/lib/content/languages";
 import { REVIEW_QUEUE_STATUSES } from "@/lib/content/publication";
+import { shareTextFor } from "@/lib/growth/agent";
 import { announcePages } from "@/lib/seo/indexnow";
 import { absoluteUrl } from "@/lib/site-config";
 import { renderPostContent } from "@/lib/markdown";
@@ -168,12 +169,20 @@ export async function POST(request: NextRequest) {
           .update(dailyDars)
           .set(patch)
           .where(and(eq(dailyDars.slug, slug), inArray(dailyDars.status, REVIEW_QUEUE_STATUSES)))
-          .returning({ slug: dailyDars.slug, status: dailyDars.status, locales: darsLocales })
+          .returning({
+            slug: dailyDars.slug, status: dailyDars.status, locales: darsLocales,
+            titleUr: dailyDars.titleUr, titleAr: dailyDars.titleAr, titleEn: dailyDars.titleEn,
+            titleFr: dailyDars.titleFr, titleId: dailyDars.titleId,
+          })
       : await db
           .update(blogPosts)
           .set(patch)
           .where(and(eq(blogPosts.slug, slug), inArray(blogPosts.status, REVIEW_QUEUE_STATUSES)))
-          .returning({ slug: blogPosts.slug, status: blogPosts.status, locales: blogLocales });
+          .returning({
+            slug: blogPosts.slug, status: blogPosts.status, locales: blogLocales,
+            titleUr: blogPosts.titleUr, titleAr: blogPosts.titleAr, titleEn: blogPosts.titleEn,
+            titleFr: blogPosts.titleFr, titleId: blogPosts.titleId,
+          });
 
   if (!updated[0]) {
     return NextResponse.json(
@@ -208,7 +217,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Tell the search engines that listen. Only the languages that really exist.
-  const { locales, ...result } = updated[0];
+  const { locales, status } = updated[0];
   const announced =
     action === "approve"
       ? await announcePages(locales.map((l) => absoluteUrl(l, `/${type}/${slug}`)))
@@ -222,6 +231,15 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  let share: { text: string; url: string } | undefined;
+  if (action === "approve") {
+    const locale = shownLocale(locales, "en");
+    share = {
+      text: (await shareTextFor(slug)) ?? articleIn(updated[0], locale).title,
+      url: absoluteUrl(locale, `/${type}/${slug}`),
+    };
+  }
+
   // Reported, never silent: a failed poster leaves the dars published with no
   // stored image, which the page handles by falling back to the on-demand
   // route — but the admin is told it happened rather than left to find out.
@@ -231,7 +249,9 @@ export async function POST(request: NextRequest) {
   ].filter(Boolean);
   return NextResponse.json({
     success: true,
-    ...result,
+    slug,
+    status,
+    ...(share ? { share } : {}),
     ...(poster ? { poster } : {}),
     ...(warnings.length ? { warning: `Published, but ${warnings.join("; and ")}` } : {}),
   });

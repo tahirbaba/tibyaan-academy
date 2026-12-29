@@ -9,15 +9,26 @@ import {
   Inbox,
   Loader2,
   RotateCcw,
+  Share2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type PostType = "dars" | "blog";
 
-interface QueueItem {
+/** What to send people once an item is live. */
+interface Share {
+  text: string;
+  url: string;
+}
+
+/** Enough to open an item: the approval emails link straight to one. */
+interface ItemRef {
   type: PostType;
   slug: string;
+}
+
+interface QueueItem extends ItemRef {
   title: string;
   locales: string[];
   category: string | null;
@@ -66,15 +77,16 @@ const STATUS_LABELS: Record<string, string> = {
   needs_revision: "Revision requested",
 };
 
-export function ContentReviewClient() {
+export function ContentReviewClient({ open }: { open: ItemRef | null }) {
   const [items, setItems] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [selected, setSelected] = useState<QueueItem | null>(null);
+  const [selected, setSelected] = useState<ItemRef | null>(open);
   // A warning from the last approve — the item published but something (the
   // poster) did not. Held here so it stays visible on the queue rather than
   // vanishing with the detail view.
   const [actionWarning, setActionWarning] = useState<string | null>(null);
+  const [share, setShare] = useState<Share | null>(null);
 
   const loadQueue = useCallback(async () => {
     setLoading(true);
@@ -100,9 +112,10 @@ export function ContentReviewClient() {
       <ReviewDetail
         item={selected}
         onBack={() => setSelected(null)}
-        onDone={(warning) => {
+        onDone={({ warning, share }) => {
           setSelected(null);
           setActionWarning(warning ?? null);
+          setShare(share ?? null);
           loadQueue();
         }}
       />
@@ -143,6 +156,8 @@ export function ContentReviewClient() {
           </button>
         </div>
       )}
+
+      {share && <SharePanel key={share.url} share={share} onClose={() => setShare(null)} />}
 
       {loading ? (
         <div className="py-20 flex justify-center">
@@ -212,14 +227,74 @@ export function ContentReviewClient() {
   );
 }
 
+/** Shown after an approval: the moment it is live is the moment to pass it on. */
+function SharePanel({ share, onClose }: { share: Share; onClose: () => void }) {
+  const [text, setText] = useState(share.text);
+  const [copied, setCopied] = useState(false);
+  const message = `${text}\n\n${share.url}`;
+  const [m, t, u] = [message, text, share.url].map(encodeURIComponent);
+  const places = [
+    ["WhatsApp", `https://wa.me/?text=${m}`],
+    ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+    ["Telegram", `https://t.me/share/url?url=${u}&text=${t}`],
+    ["X", `https://twitter.com/intent/tweet?text=${t}&url=${u}`],
+    ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+  ];
+
+  return (
+    <section className="rounded-xl border border-emerald-300 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/30 p-4 space-y-3">
+      <div className="flex items-start gap-2">
+        <Share2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+        <div className="flex-1 min-w-0">
+          <h2 className="font-semibold text-foreground">It is live. Share it now</h2>
+          <a href={share.url} target="_blank" rel="noopener noreferrer" className="text-xs text-emerald-800 dark:text-emerald-300 underline break-all">
+            {share.url}
+          </a>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close" className="text-muted-foreground shrink-0">
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+      <textarea
+        dir="auto"
+        rows={4}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        aria-label="Text to share"
+        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+      />
+      <div className="flex flex-wrap gap-2">
+        {places.map(([name, href]) => (
+          <a
+            key={name}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center h-10 px-3 rounded-lg border bg-background text-sm font-medium text-foreground hover:bg-muted"
+          >
+            {name}
+          </a>
+        ))}
+        <button
+          type="button"
+          onClick={() => navigator.clipboard.writeText(message).then(() => setCopied(true), () => setCopied(false))}
+          className="inline-flex items-center h-10 px-3 rounded-lg border bg-background text-sm font-medium text-foreground hover:bg-muted"
+        >
+          {copied ? "Copied" : "Copy the text and link"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function ReviewDetail({
   item,
   onBack,
   onDone,
 }: {
-  item: QueueItem;
+  item: ItemRef;
   onBack: () => void;
-  onDone: (warning?: string) => void;
+  onDone: (result: { warning?: string; share?: Share }) => void;
 }) {
   const [detail, setDetail] = useState<DetailItem | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
@@ -280,7 +355,7 @@ function ReviewDetail({
       // A 200 can still carry a warning — the item published but a side effect
       // (e.g. the poster) failed. Pass it up so it is shown on the queue,
       // rather than dropped, which taught everyone the operation fully worked.
-      onDone(typeof data.warning === "string" ? data.warning : undefined);
+      onDone({ warning: data.warning, share: data.share });
     } catch {
       setError("Network error — try again.");
     } finally {
@@ -289,6 +364,8 @@ function ReviewDetail({
   };
 
   const version = versions[shown];
+  // A link in an old email can open something decided since.
+  const undecided = detail !== null && detail.status in STATUS_LABELS;
   const meta =
     version?.locale === "en"
       ? detail?.metaDescriptionEn
@@ -313,7 +390,9 @@ function ReviewDetail({
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
       ) : !detail || !version ? (
-        <p className="text-sm text-muted-foreground">Could not load this item.</p>
+        <p className="text-sm text-muted-foreground">
+          This item could not be loaded. It may have been approved or rejected already.
+        </p>
       ) : (
         <>
           <article>
@@ -342,7 +421,12 @@ function ReviewDetail({
                 </button>
               ))}
             </div>
-            {versions.length > 1 && (
+            {!undecided && (
+              <p role="status" className="mb-3 rounded-lg border bg-muted px-4 py-3 text-sm text-foreground">
+                {detail.status === "published" ? "This is already approved and live." : "This was already decided. It is not in the queue."}
+              </p>
+            )}
+            {undecided && versions.length > 1 && (
               <p className="mb-3 text-xs text-muted-foreground">
                 Approving publishes all {versions.length} languages.
               </p>
@@ -399,91 +483,93 @@ function ReviewDetail({
           </article>
 
           {/* Sticky action bar — thumb-reachable on mobile. */}
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-            <div className="max-w-3xl mx-auto px-4 py-3 space-y-3">
-              {noteFor && (
-                <div className="space-y-2">
-                  <textarea
-                    autoFocus
-                    rows={2}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder={
-                      noteFor === "reject"
-                        ? "Reason for rejecting (one line)"
-                        : item.type === "blog" ? "What should be changed? The AI rewrites it from this note." : "What should be changed?"
-                    }
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
-                  />
-                  <div className="flex gap-2">
+          {undecided && (
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+              <div className="max-w-3xl mx-auto px-4 py-3 space-y-3">
+                {noteFor && (
+                  <div className="space-y-2">
+                    <textarea
+                      autoFocus
+                      rows={2}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder={
+                        noteFor === "reject"
+                          ? "Reason for rejecting (one line)"
+                          : "What should be changed? The AI rewrites it from this note."
+                      }
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => submit(noteFor)}
+                        disabled={busy !== null}
+                        className="flex-1 h-11"
+                      >
+                        {busy ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : noteFor === "reject" ? (
+                          "Confirm reject"
+                        ) : (
+                          "Send back for revision"
+                        )}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="h-11"
+                        onClick={() => {
+                          setNoteFor(null);
+                          setNote("");
+                          setError("");
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {error && <p className="text-xs text-red-600">{error}</p>}
+
+                {!noteFor && (
+                  <div className="grid grid-cols-3 gap-2">
                     <Button
-                      onClick={() => submit(noteFor)}
+                      onClick={() => submit("approve")}
                       disabled={busy !== null}
-                      className="flex-1 h-11"
+                      className="h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
                     >
-                      {busy ? (
+                      {busy === "approve" ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : noteFor === "reject" ? (
-                        "Confirm reject"
                       ) : (
-                        "Send back for revision"
+                        <>
+                          <Check className="w-4 h-4 me-1.5" />
+                          Approve
+                        </>
                       )}
                     </Button>
                     <Button
                       variant="outline"
-                      className="h-11"
-                      onClick={() => {
-                        setNoteFor(null);
-                        setNote("");
-                        setError("");
-                      }}
+                      onClick={() => setNoteFor("request_revision")}
+                      disabled={busy !== null}
+                      className="h-12"
                     >
-                      Cancel
+                      <RotateCcw className="w-4 h-4 me-1.5" />
+                      Revise
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setNoteFor("reject")}
+                      disabled={busy !== null}
+                      className="h-12 border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    >
+                      <X className="w-4 h-4 me-1.5" />
+                      Reject
                     </Button>
                   </div>
-                </div>
-              )}
-
-              {error && <p className="text-xs text-red-600">{error}</p>}
-
-              {!noteFor && (
-                <div className="grid grid-cols-3 gap-2">
-                  <Button
-                    onClick={() => submit("approve")}
-                    disabled={busy !== null}
-                    className="h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
-                  >
-                    {busy === "approve" ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <>
-                        <Check className="w-4 h-4 me-1.5" />
-                        Approve
-                      </>
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setNoteFor("request_revision")}
-                    disabled={busy !== null}
-                    className="h-12"
-                  >
-                    <RotateCcw className="w-4 h-4 me-1.5" />
-                    Revise
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setNoteFor("reject")}
-                    disabled={busy !== null}
-                    className="h-12 border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
-                  >
-                    <X className="w-4 h-4 me-1.5" />
-                    Reject
-                  </Button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
     </div>
