@@ -268,6 +268,12 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   on Admin → Growth → they put it in the secure form for host
   `tibyaanacademy.com` (Bearer) in the cloud environment the scheduled tasks use.
 - Until then the scheduled tasks can only read the public site, and say so.
+- The scheduled tasks exist since 29 Dec, in the owner's Claude account:
+  "Tibyaan: dars aur mazameen likhna" (Mon, Wed, Fri 10:37 Pakistan) and
+  "Tibyaan: hafta-war growth jaiza" (Saturday 10:38). They run in a cloud
+  environment of their own, `tibyaan-growth`, which can reach only
+  tibyaanacademy.com and holds no Vercel or database access. Their prompts are
+  complete in themselves and are changed there, not in this repository.
 - **Tested** on a local production build with a local database and mocked email:
   who may use the key, refused drafts, saved drafts, rewrites, approval, share
   text, message limit, reminders, and the paid writer standing back and taking

@@ -15,13 +15,10 @@
 -- but no source is recorded until this has run.
 --
 -- Idempotent: IF NOT EXISTS, so a second run changes nothing.
--- One transaction: any error rolls it back.
 --
--- Run with:
---   psql "$DIRECT_URL" --single-transaction -v ON_ERROR_STOP=1 \
---        -f docs/migration-enquiry-attribution.sql
---
--- Do NOT paste into a SQL editor that autocommits statement by statement.
+-- Run it whole, with psql or pasted into Neon's SQL Editor on the production
+-- branch. It is one ALTER and one SELECT, so an editor that runs statements one
+-- by one does no harm.
 -- =============================================================================
 
 ALTER TABLE "public"."enrollment_requests"
