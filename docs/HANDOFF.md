@@ -267,8 +267,10 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
 
 - Owner's guide: `docs/growth/claude-schedule.md`. Rules: CLAUDE.md → "Growth".
 - **To switch it on:** production deploy (done 29 Dec) → the owner makes the key
-  on Admin → Growth → they put it in the secure form for host
-  `tibyaanacademy.com` (Bearer) in the cloud environment the scheduled tasks use.
+  on Admin → Growth → they save it themselves in the settings of the cloud
+  environment `tibyaan-growth`, under Network secrets: host `tibyaanacademy.com`,
+  Bearer. The secure form cannot be opened there: a session that another session
+  started does not have it. "Tibyaan: KEY YAHAN DAALEIN" waits to test the key.
 - Until then the scheduled tasks can only read the public site, and say so. The
   site's own paid writer runs meanwhile (its crons are live).
 - The scheduled tasks exist since 29 Dec, in the owner's Claude account:

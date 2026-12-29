@@ -28,7 +28,9 @@ nahi jate, aur paisa kharch nahi hota.
 ## Chabi (key)
 
 Admin → Growth → **Claude on a schedule** → *Make the key*. Sirf ek dafa nazar
-aati hai. Ise sirf Claude ke mehfooz form mein daalein, chat mein nahi.
+aati hai. Ise chat mein na likhein. Yahan save karein: Claude mein session
+"Tibyaan: KEY YAHAN DAALEIN" → upar cloud environment ka menu → **tibyaan-growth**
+→ Edit → **Network secrets** → host `tibyaanacademy.com`, type Bearer.
 
 Is chabi se Claude: likhne ka plan parh sakta hai, draft queue mein rakh sakta
 hai, academy ko email kar sakta hai (din mein 3). **Nahi kar sakta:** publish,
