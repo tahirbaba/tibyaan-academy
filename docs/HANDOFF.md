@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 29 Dec 2026 — the owner said "production deploy" for commit `26d5589`; the deploy waits for their yes in the deploy session. Section 11, the scheduled Claude, was added after that word)
+# HANDOFF — read this first (last updated 29 Dec 2026 — the growth system is LIVE: commit `2e0d80c`, deployed on the owner's word. Left to do: the key for the scheduled Claude, section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -15,10 +15,10 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | `297454e` — PR #6 merged 27 Dec 2026 (on the owner's go-ahead). Same code as production; only HANDOFF text differs. |
-| **Production** (tibyaanacademy.com) | runs commit **`de9a26c`** (branch `claude/adoring-allen-8m52d3`, everything in PR #6), deployed 25 Dec 2026 on the owner's say-so. *Ahead* of `main`. |
+| `main` | `297454e` — PR #6 merged 27 Dec 2026. **Behind production**: it does not hold the growth system (PR #7, open). Do not deploy from `main` until PR #7 is merged: it would take the live system off. |
+| **Production** (tibyaanacademy.com) | runs commit **`2e0d80c`** (branch `claude/adoring-planck-qa38dk`, PR #7), deployed 29 Dec 2026 on the owner's say-so: `tibyaan-academy-1v78ztuig-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-gkwrjncox-hire-ai-1.vercel.app` (what ran before). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | the growth system (section 10): everything in production **plus** SEO engine, enquiry emails, ad tracking, `/free-trial`, one Google address per article, fuller country and course pages. PR **#7** (draft, open), `main` merged into it on 27 Dec, full review on 28 Dec. Previews only; production not touched. The owner: "jab tak main na kahun live nahi karna". |
+| Branch `claude/adoring-planck-qa38dk` | the growth system (sections 10 and 11). PR **#7** (draft, open). Production runs it; commits after `2e0d80c` are documents only. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -242,7 +242,9 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    table (checked). Back up `auth.users` rows before deleting — **the project
    has no backups**.
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
-8. Test the preview, then say **"production deploy karo"**.
+8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
+9. Run `docs/migration-enquiry-attribution.sql` in Neon, make the key (section 11),
+   give Search Console and Analytics access (`docs/growth/access-guide.md`).
 
 ## 7. Known, deliberately not done yet
 
@@ -258,16 +260,17 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 - Schema changes ship with their migration (`docs/schema-and-migrations.md`).
 - Report your own mistakes plainly.
 
-## 11. Claude runs the growth system on a schedule (29 Dec 2026) — code NOT live yet
+## 11. Claude runs the growth system on a schedule (29 Dec 2026) — code live, key not made yet
 
 The owner's words: Claude is to run the system itself, on its own schedule, tell
 them by email or WhatsApp whenever an approval is needed, and prefer free ways.
 
 - Owner's guide: `docs/growth/claude-schedule.md`. Rules: CLAUDE.md → "Growth".
-- **To switch it on, in this order:** production deploy → the owner makes the key
+- **To switch it on:** production deploy (done 29 Dec) → the owner makes the key
   on Admin → Growth → they put it in the secure form for host
   `tibyaanacademy.com` (Bearer) in the cloud environment the scheduled tasks use.
-- Until then the scheduled tasks can only read the public site, and say so.
+- Until then the scheduled tasks can only read the public site, and say so. The
+  site's own paid writer runs meanwhile (its crons are live).
 - The scheduled tasks exist since 29 Dec, in the owner's Claude account:
   "Tibyaan: dars aur mazameen likhna" (Mon, Wed, Fri 10:37 Pakistan) and
   "Tibyaan: hafta-war growth jaiza" (Saturday 10:38). They run in a cloud
@@ -277,7 +280,15 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
 - **Tested** on a local production build with a local database and mocked email:
   who may use the key, refused drafts, saved drafts, rewrites, approval, share
   text, message limit, reminders, and the paid writer standing back and taking
-  over. Not yet run on the live site.
+  over.
+- **Checked live after the deploy (29 Dec), reading only:** all 151 sitemap
+  addresses answer 200, each names itself as canonical and has its own title and
+  a description; the new routes refuse without the key (401); Admin sends to the
+  login and keeps the address; eight pages at phone and laptop size show no
+  script error and no sideways scroll. **Not tested live:** sign-in, an enquiry,
+  an approval email, the crons, AI Ustaz.
+- `docs/migration-enquiry-attribution.sql` is still for the owner to run in Neon.
+  Until then an enquiry is saved without its source.
 - WhatsApp to the owner was left out: Meta bills business messages and wants
   approved templates. Email and the Claude app's own notification are free.
 
@@ -288,7 +299,7 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
 - `docs/silent-failure-sites.md` — the silent-failure register.
 - PR #5 and #6 (merged) and #7 (open) descriptions on GitHub.
 
-## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 to 28 Dec 2026) — NOT in production
+## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 to 28 Dec 2026) — LIVE since 29 Dec 2026
 
 Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
 `ads-plan.md`. Technical rules: CLAUDE.md → "Growth".
