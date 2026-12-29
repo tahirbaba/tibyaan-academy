@@ -339,6 +339,11 @@ Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
     changes no address, and can be undone. **Not run.** Lessons are read from
     the database on every request, so running it changes the live site at once,
     before any deploy.
+    **29 Dec: the owner said yes to running it now, ahead of the deploy**, and
+    chose not to give a Neon API key, so the owner runs it in Neon's SQL Editor
+    (backup branch first, then paste the file once with production selected).
+    The file is now safe to paste: one statement, all 22 or none, and one result
+    row. **Not run yet.** After it: compare the 22 live pages with the new text.
   - Three of those lessons (`2026-09-28`, `2026-10-13`, `2026-10-18`) quote
     "Seek knowledge from the cradle to the grave" as a hadith.
     Scholars say it is not one. Left as it was: a ruling for the owner's ustaz.
