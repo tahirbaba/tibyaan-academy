@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 29 Dec 2026 — 22 lessons cleaned on the live site; the growth CODE is still on its branch, NOT live, the owner said to wait)
+# HANDOFF — read this first (last updated 29 Dec 2026 — the owner said "production deploy" for commit `26d5589`; the deploy waits for their yes in the deploy session. Section 11, the scheduled Claude, was added after that word)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -257,6 +257,23 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 - Never ask for secrets in chat; use `request_credential`. Never commit secrets.
 - Schema changes ship with their migration (`docs/schema-and-migrations.md`).
 - Report your own mistakes plainly.
+
+## 11. Claude runs the growth system on a schedule (29 Dec 2026) — code NOT live yet
+
+The owner's words: Claude is to run the system itself, on its own schedule, tell
+them by email or WhatsApp whenever an approval is needed, and prefer free ways.
+
+- Owner's guide: `docs/growth/claude-schedule.md`. Rules: CLAUDE.md → "Growth".
+- **To switch it on, in this order:** production deploy → the owner makes the key
+  on Admin → Growth → they put it in the secure form for host
+  `tibyaanacademy.com` (Bearer) in the cloud environment the scheduled tasks use.
+- Until then the scheduled tasks can only read the public site, and say so.
+- **Tested** on a local production build with a local database and mocked email:
+  who may use the key, refused drafts, saved drafts, rewrites, approval, share
+  text, message limit, reminders, and the paid writer standing back and taking
+  over. Not yet run on the live site.
+- WhatsApp to the owner was left out: Meta bills business messages and wants
+  approved templates. Email and the Claude app's own notification are free.
 
 ## 9. Where the history is
 

@@ -2,6 +2,7 @@
 
 | File | Kya hai |
 |---|---|
+| [claude-schedule.md](./claude-schedule.md) | Claude khud kab kya karta hai, aap ka kaam, chabi, kharcha |
 | [access-guide.md](./access-guide.md) | Kaunsi access chahiye aur kaise dein |
 | [ads-plan.md](./ads-plan.md) | Budget, tarteeb, Google, Meta aur video ads |
 | [articles-and-links.md](./articles-and-links.md) | Dars aur mazmoon ka farq, achay links kahan se, kaun kya kare |
@@ -12,8 +13,11 @@
 
 | Kab (UTC) | Kya | Code |
 |---|---|---|
-| Peer, Budh, Jumma 06:00 | AI ek mazmoon likhta hai → review queue | `/api/blog/generate` |
-| Mangal, Jumeraat 05:00 | Ek dars → review queue (hafte mein 2) | `/api/dars/generate` |
+| Peer, Budh, Jumma 05:37 | Claude ek mazmoon likhta hai, hafte mein 2 dars bhi → review queue | `/api/growth/agent` |
+| Peer, Budh, Jumma 06:00 | Site ka apna AI likhne wala, **sirf jab Claude 5 din se kuch na de** | `/api/blog/generate` |
+| Mangal, Jumeraat 05:00 | Usi tarah dars (hafte mein 2 se zyada kabhi nahi) | `/api/dars/generate` |
+| Naya draft aate hi | "Approval chahiye" email, seedha us cheez ka link | `src/lib/growth/review-mail.ts` |
+| Roz 03:20 | Yaad dehani, jab koi cheez 1, 3 ya 7 din se ruki ho | `/api/growth/reminder` |
 | Jumma 04:00 | Report: Google, enquiries, site ki jaanch, AI ka mashwara → email aur Admin → Growth | `/api/seo/weekly` |
 | Har enquiry par | Fori email, aur kahan se aaya | `src/lib/enquiries/notify.ts` |
 | Har approval par | Bing ko khabar | `src/lib/seo/indexnow.ts` |
@@ -22,7 +26,7 @@
 
 **Admin → Content Review.** Har mazmoon ke upar likha hota hai kaunsi ayat ya
 hadith check karni hai, aur English mein khulasa. Approve, ya note likh kar
-**Revise**: AI us note par dobara likhta hai. Jab 5 mazameen jama ho jayein to AI
+**Revise**: AI us note par dobara likhta hai (dars ko sirf Claude dobara likhta hai). Jab 5 mazameen jama ho jayein to AI
 ruk jata hai jab tak aap faisla na karein. Dars ke liye yeh hadd 4 hai.
 
 **Admin → Reviews.** Sirf enrolled student review likh sakta hai (Student → My

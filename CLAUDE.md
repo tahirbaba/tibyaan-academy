@@ -114,6 +114,7 @@ src/
 │   ├── claude/                       # Model and reply reader (model.ts), system prompts (ustaz.ts, teacher-assistant.ts)
 │   ├── content/                      # Which languages an article exists in, publication rules, internal links
 │   ├── enquiries/                    # Save, list and email enquiries, with the ad they came from
+│   ├── growth/                       # Claude's key and history, approval emails, what waits and what went live
 │   ├── seo/                          # Growth engine: article plan, checks, queue, Search Console, weekly report, IndexNow
 │   ├── data/course-syllabus.ts       # Static syllabus data (Nazra, Hifz 30 juz, Arabic, Aalim)
 │   ├── db/
@@ -252,6 +253,7 @@ All agents extend `BaseAgent` which handles Claude API calls and logging to `age
 
 ### Content (Cron Jobs)
 - `GET /api/blog/generate` — Mon/Wed/Fri 6AM: writes or rewrites ONE article in its own language, into the review queue
+- `GET /api/growth/reminder` — Daily 03:20: email about drafts waiting 1, 3 or 7 days, and an alert when Claude has stopped coming
 - `GET /api/seo/weekly` — Friday 4AM: growth report (Search Console, enquiries, site check), saved and emailed
 - `GET /api/dars/generate` — Tue/Thu 5AM: ONE dars into the review queue; the subject area waiting longest, never a subject already covered; stops while 4 wait
 - `GET /api/recordings/cleanup` — Daily midnight: Delete expired R2 recordings
@@ -302,6 +304,13 @@ All agents extend `BaseAgent` which handles Claude API calls and logging to `age
 
 Owner's guides (Roman Urdu): `docs/growth/`. Rules that are easy to break:
 
+- **Claude is the writer.** Scheduled Claude sessions read their brief and hand
+  in drafts at `/api/growth/agent` with a key made on Admin → Growth. The site's
+  own paid writer stands back while they do (`claudeIsWriting()`). Both use
+  `article-draft.ts` and `dars-draft.ts`: change the rules there, once. Two dars
+  a week is the owner's limit, enforced in `dars-queue.ts`.
+- **Everything that needs the owner's approval is emailed** by the code that
+  saves it (`src/lib/growth/review-mail.ts`). Keep that when adding a new kind.
 - **Nothing publishes itself.** Articles and dars go to `pending_review`; a
   person approves them in `/admin/content-review`.
 - **An article belongs to one language.** Never copy English into the other
