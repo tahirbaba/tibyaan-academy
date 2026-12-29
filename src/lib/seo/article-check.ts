@@ -28,6 +28,14 @@ const FORBIDDEN: [RegExp, string][] = [
   [/\b(number one|no\.?\s?1|#1)\b/i, 'a "number one" claim'],
 ];
 
+/** Claims in this text that we could not back up. */
+export function unprovenClaims(text: string): string[] {
+  return FORBIDDEN.flatMap(([pattern, what]) => {
+    const hit = text.match(pattern);
+    return hit ? [`Remove ${what} ("${hit[0].trim()}"): the academy cannot prove it.`] : [];
+  });
+}
+
 export function checkArticle(
   article: WrittenArticle,
   locale: SiteLocale,
@@ -66,10 +74,7 @@ export function checkArticle(
   }
   if (/<a\s/i.test(content)) problems.push("Write links in Markdown, not HTML.");
 
-  for (const [pattern, what] of FORBIDDEN) {
-    const hit = `${title}\n${metaDescription}\n${text}`.match(pattern);
-    if (hit) problems.push(`Remove ${what} ("${hit[0].trim()}"): the academy cannot prove it.`);
-  }
+  problems.push(...unprovenClaims(`${title}\n${metaDescription}\n${text}`));
   for (const [, before, after] of text.matchAll(/(?:US)?\$\s?(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s?(?:US)?\$/g)) {
     const amount = Number(before ?? after);
     if (!allowedPrices.includes(amount)) problems.push(`$${amount} is not one of our prices. Use only the prices given, or none.`);

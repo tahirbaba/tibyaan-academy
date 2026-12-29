@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { orchestrate } from "@/lib/agents/orchestrator";
 import { nextDarsJob } from "@/lib/content/dars-queue";
 import { withCron } from "@/lib/cron-auth";
+import { claudeIsWriting } from "@/lib/growth/agent";
 
 /** One long generation call; the default limit can be shorter than it needs. */
 export const maxDuration = 300;
@@ -14,6 +15,9 @@ export const maxDuration = 300;
 async function generateDars() {
   const job = await nextDarsJob();
   if (job.kind === "wait") return NextResponse.json({ skipped: true, reason: job.reason });
+  if (await claudeIsWriting()) {
+    return NextResponse.json({ skipped: true, reason: "Claude is doing the writing on its own schedule." });
+  }
 
   const result = await orchestrate({
     taskType: "generate_daily_dars",

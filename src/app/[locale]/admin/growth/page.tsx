@@ -5,9 +5,11 @@ import { AlertCircle, ArrowRight, CheckCircle2, Circle, TrendingUp } from "lucid
 import { Link } from "@/i18n/navigation";
 import { requireDbAdmin } from "@/lib/db-role";
 import { cn } from "@/lib/utils";
+import { agentStatus } from "@/lib/growth/agent";
 import { articlePlanProgress } from "@/lib/seo/article-queue";
 import type { SearchRow } from "@/lib/seo/search-console";
 import { latestGrowthReport, type GrowthReport, type Tally } from "@/lib/seo/weekly-report";
+import { ClaudePanel } from "./claude-panel";
 
 /**
  * The weekly growth report, and what is still not connected.
@@ -20,10 +22,11 @@ export default async function GrowthPage({ params }: { params: Promise<{ locale:
   const admin = await requireDbAdmin();
   if (!admin.ok) redirect(`/${locale}`);
 
-  const [t, report, plan] = await Promise.all([
+  const [t, report, plan, claude] = await Promise.all([
     getTranslations("admin"),
     latestGrowthReport(),
     articlePlanProgress(),
+    agentStatus(),
   ]);
 
   return (
@@ -41,6 +44,10 @@ export default async function GrowthPage({ params }: { params: Promise<{ locale:
       </header>
 
       <Connections />
+
+      <Panel title="Claude on a schedule">
+        <ClaudePanel {...claude} />
+      </Panel>
 
       <Panel title="Articles">
         <p className="text-sm text-foreground">

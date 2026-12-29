@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { orchestrate } from "@/lib/agents/orchestrator";
 import { withCron } from "@/lib/cron-auth";
+import { claudeIsWriting } from "@/lib/growth/agent";
 import { nextArticleJob } from "@/lib/seo/article-queue";
 
 /** One article, and a second attempt when the first fails its checks. */
@@ -13,6 +14,9 @@ export const maxDuration = 300;
 async function generateArticle() {
   const job = await nextArticleJob();
   if (job.kind === "wait") return NextResponse.json({ skipped: true, reason: job.reason });
+  if (await claudeIsWriting()) {
+    return NextResponse.json({ skipped: true, reason: "Claude is doing the writing on its own schedule." });
+  }
 
   const result = await orchestrate(
     job.kind === "revise"

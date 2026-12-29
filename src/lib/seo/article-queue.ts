@@ -1,7 +1,8 @@
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, or } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { agentLogs, blogPosts } from "@/lib/db/schema";
 import { contentLocalesSql } from "@/lib/content/languages";
+import { CLAUDE } from "@/lib/growth/agent";
 import {
   ARTICLE_PLAN,
   cleanSuggestedTopics,
@@ -23,14 +24,19 @@ export async function usedArticleSlugs(): Promise<Set<string>> {
   return new Set(rows.map((r) => r.slug));
 }
 
-/** Topics the weekly reports found in real searches, newest report first. */
+/** Topics from real searches (weekly report) and from Claude's research, newest first. */
 export async function suggestedTopics(used: ReadonlySet<string>): Promise<ArticleTopic[]> {
   const rows = await getDb()
     .select({ output: agentLogs.output })
     .from(agentLogs)
-    .where(and(eq(agentLogs.agentName, GROWTH_REPORT.agentName), eq(agentLogs.taskType, GROWTH_REPORT.taskType)))
+    .where(
+      or(
+        and(eq(agentLogs.agentName, GROWTH_REPORT.agentName), eq(agentLogs.taskType, GROWTH_REPORT.taskType)),
+        and(eq(agentLogs.agentName, CLAUDE), eq(agentLogs.taskType, "topics"))
+      )
+    )
     .orderBy(desc(agentLogs.createdAt))
-    .limit(8);
+    .limit(16);
   return cleanSuggestedTopics(
     rows.flatMap((r) => (r.output as { newTopics?: unknown[] } | null)?.newTopics ?? []),
     used

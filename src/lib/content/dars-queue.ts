@@ -11,6 +11,11 @@ export type DarsCategory = (typeof DARS_CATEGORIES)[number];
  */
 export const MAX_WAITING_DARS = 4;
 
+/** The owner's choice, whoever writes them. */
+const DARS_A_WEEK = 2;
+/** A day short of a week, so that a run on the same weekday is not blocked by last week's. */
+const WEEK = 6 * 86_400_000;
+
 export type NextDarsJob =
   | { kind: "write"; category: DarsCategory; writtenTitles: string[] }
   | { kind: "wait"; reason: string };
@@ -26,13 +31,23 @@ export type NextDarsJob =
  */
 export async function nextDarsJob(): Promise<NextDarsJob> {
   const lessons = await getDb()
-    .select({ category: dailyDars.category, title: dailyDars.titleEn, status: dailyDars.status })
+    .select({
+      category: dailyDars.category,
+      title: dailyDars.titleEn,
+      status: dailyDars.status,
+      createdAt: dailyDars.createdAt,
+    })
     .from(dailyDars)
     .orderBy(desc(dailyDars.createdAt));
 
   const waiting = lessons.filter((l) => l.status === "pending_review").length;
   if (waiting >= MAX_WAITING_DARS) {
     return { kind: "wait", reason: `${waiting} lessons are waiting for review. Approve or reject some first.` };
+  }
+
+  const thisWeek = lessons.filter((l) => Date.now() - l.createdAt.getTime() < WEEK).length;
+  if (thisWeek >= DARS_A_WEEK) {
+    return { kind: "wait", reason: `${thisWeek} lessons were already written this week. Two a week is the plan.` };
   }
 
   // Newest first, so a higher index means longer ago; -1 means never.
