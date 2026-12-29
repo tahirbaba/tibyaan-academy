@@ -1,6 +1,10 @@
 -- =============================================================================
 -- daily_dars: take the place names and foreign phrases out of 22 lessons
---                                                              (NOT YET RUN)
+--                                       (RUN ON PRODUCTION 29 Dec 2026, 20:05 UTC)
+--
+-- The owner ran it in Neon's SQL Editor: cleaned_now 22, old_copies_kept 22,
+-- nothing left over. Checked on the live site straight after: 110 pages (22
+-- lessons, 5 languages) show the new text, the other 11 lessons are unchanged.
 --
 -- THIS CHANGES PUBLISHED LESSONS. They are read from the database, so the live
 -- site shows the new text at once, with no deploy. Run it only on the owner's

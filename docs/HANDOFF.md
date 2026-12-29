@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 28 Dec 2026 — growth work reviewed on its branch, NOT live; the owner said to wait)
+# HANDOFF — read this first (last updated 29 Dec 2026 — 22 lessons cleaned on the live site; the growth CODE is still on its branch, NOT live, the owner said to wait)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -331,20 +331,16 @@ Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
   - `docs/growth/articles-and-links.md`: what an article is and is not, where
     real links come from, who does what. There are **no articles on the site
     yet**; the 33 published pieces are all lessons.
+- **LIVE since 29 Dec 2026: the 22 lessons of 28 Sep to 20 Oct are clean.** They
+  were padded with city lists and phrases in other languages. The owner ran
+  `docs/clean-dars-place-names.sql` in Neon's SQL Editor on **production**, on
+  their own word, before any deploy: 22 cleaned, 22 old copies kept in the table
+  `daily_dars_before_cleaning` (undo is in the file's header, drop the table only
+  when the owner says so). All 110 live pages checked, addresses unchanged. The
+  file also ran on a backup branch first. The owner chose not to give a Neon API
+  key: database work goes through them, as files that can be pasted.
 - **Decisions the owner still has to make:**
-  - **When to clean the 22 published lessons** (28 Sep to 20 Oct). They are
-    padded with city lists and phrases in other languages, which Google counts
-    as spam. The owner asked on 28 Dec for the names to come out. The cleaned
-    text is ready in `docs/clean-dars-place-names.sql`: it keeps the old rows,
-    changes no address, and can be undone. **Not run.** Lessons are read from
-    the database on every request, so running it changes the live site at once,
-    before any deploy.
-    **29 Dec: the owner said yes to running it now, ahead of the deploy**, and
-    chose not to give a Neon API key, so the owner runs it in Neon's SQL Editor
-    (backup branch first, then paste the file once with production selected).
-    The file is now safe to paste: one statement, all 22 or none, and one result
-    row. **Not run yet.** After it: compare the 22 live pages with the new text.
-  - Three of those lessons (`2026-09-28`, `2026-10-13`, `2026-10-18`) quote
+  - Three of the cleaned lessons (`2026-09-28`, `2026-10-13`, `2026-10-18`) quote
     "Seek knowledge from the cradle to the grave" as a hadith.
     Scholars say it is not one. Left as it was: a ruling for the owner's ustaz.
   - The three lessons on wiping over socks disagree on when the 24 hours start.
