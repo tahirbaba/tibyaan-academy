@@ -298,8 +298,8 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   Growth (`src/lib/seo/google-auth.ts`), which uses the Google project the login
   already has. It finds the Search Console entry and the Analytics property
   itself, and the two may belong to different Google accounts.
-- **Live since 30 Dec.** The owner switched on the three APIs, made the client
-  `tibyaan-growth` and saved both values in Vercel. Still to do by the owner: press
+- **Live since 30 Dec.** The owner switched on the three APIs (screenshots) and
+  saved both values in Vercel; the client itself was not seen. Still to do by the owner: press
   the button on Admin → Growth. **Not yet proven against the real Google.** The Meta
   pixel number is not in Vercel yet. A new client secret means connecting again.
   Steps: `docs/growth/access-guide.md`.
