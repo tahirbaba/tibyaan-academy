@@ -283,14 +283,16 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   same key. Fix: a new key from the Claude Console, saved on Vercel, then a new
   production deploy (the owner's word). `/api/health` does not notice this: it only
   checks that the variable exists. The scheduled Claude does not use this key.
-- The environment could not open quran.com and sunnah.com. The owner was asked to
-  allow `quran.com`, `api.quran.com` and `sunnah.com` there (session "Tibyaan:
-  quran.com aur sunnah.com ki ijazat").
+- **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
+  in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
+  sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is
+  checked in search extracts of that site and the draft says so; the reviewer opens
+  the link once. sunnah.com has an official API with a key, if the owner wants one.
 - The scheduled tasks exist since 29 Dec, in the owner's Claude account:
   "Tibyaan: dars aur mazameen likhna" (Mon, Wed, Fri 10:37 Pakistan) and
   "Tibyaan: hafta-war growth jaiza" (Saturday 10:38). They run in a cloud
   environment of their own, `tibyaan-growth`, which can reach
-  tibyaanacademy.com and holds no Vercel or database access. Their prompts are
+  only tibyaanacademy.com and those three, and holds no Vercel or database access. Their prompts are
   complete in themselves and are changed there, not in this repository.
 - **Tested** on a local production build with a local database and mocked email:
   who may use the key, refused drafts, saved drafts, rewrites, approval, share
