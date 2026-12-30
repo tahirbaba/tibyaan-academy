@@ -8,6 +8,8 @@ import { SITE_URL } from "@/lib/site-config";
 import { getDashboardPath } from "@/lib/auth/get-dashboard-path";
 import { getUserById } from "@/lib/db/queries";
 import { captchaTokenFrom } from "@/lib/auth/captcha-token";
+import { sendFailureAlert } from "@/lib/alerts";
+import { saveParentNumber } from "@/lib/enquiries/parent-number";
 
 /**
  * Record the "Remember me" choice BEFORE the session cookies are written, so
@@ -74,6 +76,20 @@ export async function loginWithEmail(formData: FormData) {
     await supabase.auth.updateUser({
       data: { needs_onboarding: false },
     });
+  }
+
+  // For accounts made before onboarding saved it. Not worth refusing a sign-in.
+  if (dbRole === "student") {
+    try {
+      await saveParentNumber(data.user);
+    } catch (error) {
+      await sendFailureAlert({
+        source: "login",
+        summary: "A student signed in, but the parent's WhatsApp number could not be copied to the profile.",
+        error,
+        context: { userId: data.user.id },
+      });
+    }
   }
 
   const dashboardPath = await getDashboardPath(

@@ -11,6 +11,7 @@ import {
 } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { selfServiceRole } from "@/lib/auth/signup-role";
+import { saveParentNumber } from "@/lib/enquiries/parent-number";
 
 export async function completeOnboarding(formData: {
   age: number;
@@ -85,6 +86,8 @@ export async function completeOnboarding(formData: {
           formData.planType === "human_ai" ? formData.classesPerWeek : null,
       });
     }
+
+    await saveParentNumber(user);
 
     // 3. Find the selected course and create enrollment
     const courseList = await db
