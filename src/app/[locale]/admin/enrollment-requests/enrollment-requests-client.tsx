@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Clock, Users, RefreshCw } from "lucide-react";
+import { CheckCircle2, Clock, Megaphone, Users, RefreshCw } from "lucide-react";
+import { sourceLabel, type Attribution } from "@/lib/attribution";
 
 interface Request {
   id: string;
@@ -18,13 +19,13 @@ interface Request {
   locale: string;
   status: string;
   created_at: string;
+  attribution: Attribution | null;
 }
 
 export default function EnrollmentRequestsClient() {
   const t = useTranslations("admin");
   const [requests, setRequests] = useState<Request[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const fetch_ = () => {
@@ -120,6 +121,10 @@ export default function EnrollmentRequestsClient() {
                 {req.message && (
                   <p className="text-xs text-muted-foreground italic mt-1">&ldquo;{req.message}&rdquo;</p>
                 )}
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Megaphone className="w-3 h-3" />
+                  Came from: {sourceLabel(req.attribution)}
+                </p>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Clock className="w-3 h-3" />
                   {new Date(req.created_at).toLocaleString()}

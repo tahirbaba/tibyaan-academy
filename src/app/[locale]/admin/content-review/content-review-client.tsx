@@ -9,16 +9,28 @@ import {
   Inbox,
   Loader2,
   RotateCcw,
+  Share2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type PostType = "dars" | "blog";
 
-interface QueueItem {
+/** What to send people once an item is live. */
+interface Share {
+  text: string;
+  url: string;
+}
+
+/** Enough to open an item: the approval emails link straight to one. */
+interface ItemRef {
   type: PostType;
   slug: string;
-  title: string | null;
+}
+
+interface QueueItem extends ItemRef {
+  title: string;
+  locales: string[];
   category: string | null;
   status: string;
   sourceReference: string | null;
@@ -28,16 +40,30 @@ interface QueueItem {
 
 interface DetailItem {
   slug: string;
-  titleEn: string | null;
-  contentEn: string | null;
   category?: string | null;
   sourceReference?: string | null;
   metaDescriptionEn?: string | null;
-  keywords?: string[] | null;
+  metaDescriptionUr?: string | null;
   status: string;
   reviewNote: string | null;
   createdAt: string;
 }
+
+/** The article in one language, as it will appear on the site. */
+interface Version {
+  locale: string;
+  title: string;
+  dir: "rtl" | "ltr";
+  html: string;
+}
+
+const LANGUAGES: Record<string, string> = {
+  en: "English",
+  ur: "Urdu",
+  ar: "Arabic",
+  fr: "French",
+  id: "Indonesian",
+};
 
 type Action = "approve" | "reject" | "request_revision";
 
@@ -51,23 +77,27 @@ const STATUS_LABELS: Record<string, string> = {
   needs_revision: "Revision requested",
 };
 
-export function ContentReviewClient() {
+export function ContentReviewClient({ open }: { open: ItemRef | null }) {
   const [items, setItems] = useState<QueueItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<QueueItem | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [selected, setSelected] = useState<ItemRef | null>(open);
   // A warning from the last approve — the item published but something (the
   // poster) did not. Held here so it stays visible on the queue rather than
   // vanishing with the detail view.
   const [actionWarning, setActionWarning] = useState<string | null>(null);
+  const [share, setShare] = useState<Share | null>(null);
 
   const loadQueue = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/content-review");
-      const data = await res.json();
-      setItems(Array.isArray(data.items) ? data.items : []);
-    } catch {
-      setItems([]);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setItems((await res.json()).items);
+      setLoadError("");
+    } catch (e) {
+      // Never shown as an empty queue: that reads as "all done".
+      setLoadError(e instanceof Error ? e.message : "Network error");
     } finally {
       setLoading(false);
     }
@@ -82,9 +112,10 @@ export function ContentReviewClient() {
       <ReviewDetail
         item={selected}
         onBack={() => setSelected(null)}
-        onDone={(warning) => {
+        onDone={({ warning, share }) => {
           setSelected(null);
           setActionWarning(warning ?? null);
+          setShare(share ?? null);
           loadQueue();
         }}
       />
@@ -106,7 +137,7 @@ export function ContentReviewClient() {
           </p>
         </div>
         <span className="shrink-0 inline-flex items-center justify-center min-w-8 h-8 px-2.5 rounded-full bg-accent text-white text-sm font-bold tabular-nums">
-          {loading ? "—" : items.length}
+          {loading || loadError ? "—" : items.length}
         </span>
       </header>
 
@@ -126,9 +157,19 @@ export function ContentReviewClient() {
         </div>
       )}
 
+      {share && <SharePanel key={share.url} share={share} onClose={() => setShare(null)} />}
+
       {loading ? (
         <div className="py-20 flex justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : loadError ? (
+        <div className="py-16 text-center space-y-3">
+          <p className="text-sm text-red-600">The queue could not be loaded ({loadError}).</p>
+          <Button variant="outline" onClick={loadQueue}>
+            <RotateCcw className="w-4 h-4 me-1.5" />
+            Try again
+          </Button>
         </div>
       ) : items.length === 0 ? (
         <div className="py-20 text-center">
@@ -155,6 +196,9 @@ export function ContentReviewClient() {
                       {item.category}
                     </span>
                   )}
+                  <span className="px-2 py-0.5 rounded-full text-[11px] bg-muted text-muted-foreground">
+                    {item.locales.map((l) => LANGUAGES[l]).join(", ") || "No text"}
+                  </span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
                       STATUS_STYLES[item.status] ?? "bg-muted text-muted-foreground"
@@ -163,10 +207,10 @@ export function ContentReviewClient() {
                     {STATUS_LABELS[item.status] ?? item.status}
                   </span>
                 </div>
-                <p className="font-semibold text-foreground text-[15px] leading-snug">
-                  {item.title || item.slug}
+                <p dir="auto" className="font-semibold text-foreground text-[15px] leading-snug">
+                  {item.title}
                 </p>
-                {item.reviewNote && (
+                {item.reviewNote && item.status === "needs_revision" && (
                   <p className="mt-1 text-xs text-blue-600 dark:text-blue-400">
                     Your note: {item.reviewNote}
                   </p>
@@ -183,17 +227,78 @@ export function ContentReviewClient() {
   );
 }
 
+/** Shown after an approval: the moment it is live is the moment to pass it on. */
+function SharePanel({ share, onClose }: { share: Share; onClose: () => void }) {
+  const [text, setText] = useState(share.text);
+  const [copied, setCopied] = useState(false);
+  const message = `${text}\n\n${share.url}`;
+  const [m, t, u] = [message, text, share.url].map(encodeURIComponent);
+  const places = [
+    ["WhatsApp", `https://wa.me/?text=${m}`],
+    ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+    ["Telegram", `https://t.me/share/url?url=${u}&text=${t}`],
+    ["X", `https://twitter.com/intent/tweet?text=${t}&url=${u}`],
+    ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+  ];
+
+  return (
+    <section className="rounded-xl border border-emerald-300 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/30 p-4 space-y-3">
+      <div className="flex items-start gap-2">
+        <Share2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+        <div className="flex-1 min-w-0">
+          <h2 className="font-semibold text-foreground">It is live. Share it now</h2>
+          <a href={share.url} target="_blank" rel="noopener noreferrer" className="text-xs text-emerald-800 dark:text-emerald-300 underline break-all">
+            {share.url}
+          </a>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close" className="text-muted-foreground shrink-0">
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+      <textarea
+        dir="auto"
+        rows={4}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        aria-label="Text to share"
+        className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+      />
+      <div className="flex flex-wrap gap-2">
+        {places.map(([name, href]) => (
+          <a
+            key={name}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center h-10 px-3 rounded-lg border bg-background text-sm font-medium text-foreground hover:bg-muted"
+          >
+            {name}
+          </a>
+        ))}
+        <button
+          type="button"
+          onClick={() => navigator.clipboard.writeText(message).then(() => setCopied(true), () => setCopied(false))}
+          className="inline-flex items-center h-10 px-3 rounded-lg border bg-background text-sm font-medium text-foreground hover:bg-muted"
+        >
+          {copied ? "Copied" : "Copy the text and link"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function ReviewDetail({
   item,
   onBack,
   onDone,
 }: {
-  item: QueueItem;
+  item: ItemRef;
   onBack: () => void;
-  onDone: (warning?: string) => void;
+  onDone: (result: { warning?: string; share?: Share }) => void;
 }) {
   const [detail, setDetail] = useState<DetailItem | null>(null);
-  const [html, setHtml] = useState("");
+  const [versions, setVersions] = useState<Version[]>([]);
+  const [shown, setShown] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<Action | null>(null);
   const [noteFor, setNoteFor] = useState<Exclude<Action, "approve"> | null>(null);
@@ -210,7 +315,9 @@ function ReviewDetail({
         const data = await res.json();
         if (!active) return;
         setDetail(data.item ?? null);
-        setHtml(data.renderedHtml ?? "");
+        setVersions(data.versions ?? []);
+      } catch {
+        // `detail` stays null and the page says it could not load.
       } finally {
         if (active) setLoading(false);
       }
@@ -248,13 +355,23 @@ function ReviewDetail({
       // A 200 can still carry a warning — the item published but a side effect
       // (e.g. the poster) failed. Pass it up so it is shown on the queue,
       // rather than dropped, which taught everyone the operation fully worked.
-      onDone(typeof data.warning === "string" ? data.warning : undefined);
+      onDone({ warning: data.warning, share: data.share });
     } catch {
       setError("Network error — try again.");
     } finally {
       setBusy(null);
     }
   };
+
+  const version = versions[shown];
+  // A link in an old email can open something decided since.
+  const undecided = detail !== null && detail.status in STATUS_LABELS;
+  const meta =
+    version?.locale === "en"
+      ? detail?.metaDescriptionEn
+      : version?.locale === "ur"
+        ? detail?.metaDescriptionUr
+        : null;
 
   return (
     // pb-32 keeps the sticky action bar from covering the end of the article on a phone.
@@ -272,8 +389,10 @@ function ReviewDetail({
         <div className="py-20 flex justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
-      ) : !detail ? (
-        <p className="text-sm text-muted-foreground">Could not load this item.</p>
+      ) : !detail || !version ? (
+        <p className="text-sm text-muted-foreground">
+          This item could not be loaded. It may have been approved or rejected already.
+        </p>
       ) : (
         <>
           <article>
@@ -286,11 +405,47 @@ function ReviewDetail({
                   {detail.category}
                 </span>
               )}
+              {versions.map((v, i) => (
+                <button
+                  key={v.locale}
+                  type="button"
+                  onClick={() => setShown(i)}
+                  aria-pressed={i === shown}
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                    i === shown
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background text-muted-foreground border-border"
+                  }`}
+                >
+                  {LANGUAGES[v.locale]}
+                </button>
+              ))}
             </div>
+            {!undecided && (
+              <p role="status" className="mb-3 rounded-lg border bg-muted px-4 py-3 text-sm text-foreground">
+                {detail.status === "published" ? "This is already approved and live." : "This was already decided. It is not in the queue."}
+              </p>
+            )}
+            {undecided && versions.length > 1 && (
+              <p className="mb-3 text-xs text-muted-foreground">
+                Approving publishes all {versions.length} languages.
+              </p>
+            )}
 
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-tight">
-              {detail.titleEn || detail.slug}
+            <h1
+              lang={version.locale}
+              dir={version.dir}
+              className="text-2xl md:text-3xl font-bold text-foreground leading-tight"
+            >
+              {version.title}
             </h1>
+
+            {/* For AI articles: the references to check, and an English summary. */}
+            {detail.reviewNote && (
+              <div className="mt-4 px-4 py-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-sm text-amber-900 dark:text-amber-200 whitespace-pre-line break-words">
+                {detail.reviewNote}
+              </div>
+            )}
 
             {/* Citations — the thing most worth checking before approving. */}
             {detail.sourceReference && (
@@ -307,107 +462,114 @@ function ReviewDetail({
               </div>
             )}
 
-            {detail.metaDescriptionEn && (
-              <p className="mt-3 text-xs text-muted-foreground border-s-2 border-border ps-3">
-                Meta: {detail.metaDescriptionEn}
+            {meta && (
+              <p
+                dir={version.dir}
+                className="mt-3 text-xs text-muted-foreground border-s-2 border-border ps-3"
+              >
+                Meta: {meta}
               </p>
             )}
 
             <div
+              lang={version.locale}
+              dir={version.dir}
               className="mt-6 prose dark:prose-invert prose-emerald max-w-none
                 prose-headings:text-foreground prose-h2:text-xl prose-h3:text-lg
                 prose-p:text-foreground/85 prose-a:text-emerald-600 prose-a:underline
                 prose-strong:text-foreground break-words"
-              dangerouslySetInnerHTML={{ __html: html }}
+              dangerouslySetInnerHTML={{ __html: version.html }}
             />
           </article>
 
           {/* Sticky action bar — thumb-reachable on mobile. */}
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-            <div className="max-w-3xl mx-auto px-4 py-3 space-y-3">
-              {noteFor && (
-                <div className="space-y-2">
-                  <textarea
-                    autoFocus
-                    rows={2}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder={
-                      noteFor === "reject"
-                        ? "Reason for rejecting (one line)"
-                        : "What should be changed?"
-                    }
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
-                  />
-                  <div className="flex gap-2">
+          {undecided && (
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+              <div className="max-w-3xl mx-auto px-4 py-3 space-y-3">
+                {noteFor && (
+                  <div className="space-y-2">
+                    <textarea
+                      autoFocus
+                      rows={2}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder={
+                        noteFor === "reject"
+                          ? "Reason for rejecting (one line)"
+                          : "What should be changed? The AI rewrites it from this note."
+                      }
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => submit(noteFor)}
+                        disabled={busy !== null}
+                        className="flex-1 h-11"
+                      >
+                        {busy ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : noteFor === "reject" ? (
+                          "Confirm reject"
+                        ) : (
+                          "Send back for revision"
+                        )}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="h-11"
+                        onClick={() => {
+                          setNoteFor(null);
+                          setNote("");
+                          setError("");
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {error && <p className="text-xs text-red-600">{error}</p>}
+
+                {!noteFor && (
+                  <div className="grid grid-cols-3 gap-2">
                     <Button
-                      onClick={() => submit(noteFor)}
+                      onClick={() => submit("approve")}
                       disabled={busy !== null}
-                      className="flex-1 h-11"
+                      className="h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
                     >
-                      {busy ? (
+                      {busy === "approve" ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : noteFor === "reject" ? (
-                        "Confirm reject"
                       ) : (
-                        "Send back for revision"
+                        <>
+                          <Check className="w-4 h-4 me-1.5" />
+                          Approve
+                        </>
                       )}
                     </Button>
                     <Button
                       variant="outline"
-                      className="h-11"
-                      onClick={() => {
-                        setNoteFor(null);
-                        setNote("");
-                        setError("");
-                      }}
+                      onClick={() => setNoteFor("request_revision")}
+                      disabled={busy !== null}
+                      className="h-12"
                     >
-                      Cancel
+                      <RotateCcw className="w-4 h-4 me-1.5" />
+                      Revise
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setNoteFor("reject")}
+                      disabled={busy !== null}
+                      className="h-12 border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    >
+                      <X className="w-4 h-4 me-1.5" />
+                      Reject
                     </Button>
                   </div>
-                </div>
-              )}
-
-              {error && <p className="text-xs text-red-600">{error}</p>}
-
-              {!noteFor && (
-                <div className="grid grid-cols-3 gap-2">
-                  <Button
-                    onClick={() => submit("approve")}
-                    disabled={busy !== null}
-                    className="h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
-                  >
-                    {busy === "approve" ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <>
-                        <Check className="w-4 h-4 me-1.5" />
-                        Approve
-                      </>
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setNoteFor("request_revision")}
-                    disabled={busy !== null}
-                    className="h-12"
-                  >
-                    <RotateCcw className="w-4 h-4 me-1.5" />
-                    Revise
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setNoteFor("reject")}
-                    disabled={busy !== null}
-                    className="h-12 border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
-                  >
-                    <X className="w-4 h-4 me-1.5" />
-                    Reject
-                  </Button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
     </div>

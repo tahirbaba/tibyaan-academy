@@ -182,7 +182,7 @@ export function EnrollPanel(props: EnrollPanelProps) {
       ) : (
         <>
           <Button
-            className="w-full bg-accent text-white hover:bg-accent/90"
+            className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
             size="lg"
             disabled={busy !== null}
             onClick={() => run("enroll")}

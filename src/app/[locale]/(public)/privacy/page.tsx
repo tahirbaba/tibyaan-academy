@@ -57,6 +57,7 @@ export default async function PrivacyPage() {
     { title: "section2Title", content: "section2Content" },
     { title: "section3Title", content: "section3Content" },
     { title: "section4Title", content: "section4Content" },
+    { title: "section6Title", content: "section6Content" },
     { title: "section5Title", content: "section5Content" },
   ] as const;
 

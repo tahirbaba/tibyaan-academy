@@ -1647,9 +1647,8 @@ export const scheduleRequestsRelations = relations(
 // ========================
 // 39. POST_COUNTRY_LINKS TABLE
 // ========================
-// One row per country link placed inside a generated post. The next post links
-// to whichever country page has gone longest without a row here, so all eight
-// get coverage over time instead of every post linking to all eight.
+// One row per country link placed inside a generated post. Lessons no longer
+// carry country links, so nothing writes here; the old rows are kept.
 export const postCountryLinks = pgTable("post_country_links", {
   id: uuid("id").defaultRandom().primaryKey(),
   country: varchar("country", { length: 60 }).notNull(),
@@ -1675,6 +1674,8 @@ export const enrollmentRequests = pgTable("enrollment_requests", {
   locale: varchar("locale", { length: 10 }).notNull().default("en"),
   status: varchar("status", { length: 50 }).notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Ad or site the visitor came from. See docs/migration-enquiry-attribution.sql. */
+  attribution: jsonb("attribution"),
 });
 
 // ========================

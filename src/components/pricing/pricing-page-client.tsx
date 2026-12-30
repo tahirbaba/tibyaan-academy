@@ -80,28 +80,19 @@ export default function PricingPageClient({
         <section className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-background to-accent/5 py-16 md:py-20">
           <div className="absolute inset-0 opacity-[0.03] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDAgMEw0MCA4ME0wIDQwTDgwIDQwTTAgMEw4MCA4ME04MCAwTDAgODBNMjAgMEwyMCA4ME02MCAwTDYwIDgwTTAgMjBMODAgMjBNMCA2MEw4MCA2MCIgc3Ryb2tlPSIjMUI0MzMyIiBzdHJva2Utd2lkdGg9IjAuNSIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==')] pointer-events-none" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+            <h1
               className="text-3xl md:text-5xl font-bold text-primary"
             >
               {t("title")}
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
+            </h1>
+            <p
               className="mt-4 text-lg text-muted-foreground"
             >
               {t("subtitle")}
-            </motion.p>
+            </p>
 
             {/* Monthly / Yearly Toggle */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+            <div
               className="mt-8 flex items-center justify-center gap-3"
             >
               <span
@@ -135,16 +126,16 @@ export default function PricingPageClient({
                 {t("yearly")}
               </span>
               {isYearly && (
-                <Badge className="bg-accent text-white text-xs">
+                <Badge className="bg-accent text-accent-foreground text-xs">
                   {t("yearlyDiscount")}
                 </Badge>
               )}
-            </motion.div>
+            </div>
           </div>
         </section>
 
         {/* Plan Cards */}
-        <section className="py-16">
+        <section className="overflow-x-clip py-16">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Plan 1: Human + AI */}
@@ -155,10 +146,10 @@ export default function PricingPageClient({
                 transition={{ duration: 0.5 }}
                 className="relative rounded-2xl border-2 border-primary bg-card p-8 shadow-xl"
               >
-                <Badge className="absolute -top-3 start-4 bg-accent text-white px-3">
+                <Badge className="absolute -top-3 start-4 bg-accent text-accent-foreground px-3">
                   {t("popular")}
                 </Badge>
-                <h3 className="text-xl font-bold text-foreground mt-2">
+                <h3 aria-level={2} className="text-xl font-bold text-foreground mt-2">
                   {t("plan1Title")}
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -228,7 +219,7 @@ export default function PricingPageClient({
                 transition={{ duration: 0.5 }}
                 className="rounded-2xl border bg-card p-8"
               >
-                <h3 className="text-xl font-bold text-foreground">
+                <h3 aria-level={2} className="text-xl font-bold text-foreground">
                   {t("plan2Title")}
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -279,7 +270,7 @@ export default function PricingPageClient({
                   <Button
                     size="lg"
                     variant="outline"
-                    className="w-full border-accent text-accent hover:bg-accent hover:text-white font-semibold"
+                    className="w-full border-accent text-foreground hover:bg-accent hover:text-accent-foreground font-semibold"
                   >
                     {t("startTrial")}
                   </Button>
@@ -436,7 +427,7 @@ export default function PricingPageClient({
               <Link href="/signup">
                 <Button
                   size="lg"
-                  className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-white font-semibold shadow-lg"
+                  className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"
                 >
                   {t("trialButton")}
                 </Button>

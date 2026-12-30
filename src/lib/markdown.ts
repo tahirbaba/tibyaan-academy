@@ -60,10 +60,13 @@ export function renderPostContent(source: string | null | undefined): string {
   return sanitizeHtml(html, SANITIZE_OPTIONS);
 }
 
-/** Plain text of stored content — for meta descriptions and excerpts. */
+/** Plain text of stored content. */
 export function contentToPlainText(source: string | null | undefined): string {
   if (!source) return "";
-  const html = marked.parse(source, { async: false }) as string;
+  const html = (marked.parse(source, { async: false }) as string)
+    // Without the space a heading runs into the paragraph under it:
+    // "The Obligation of Seeking KnowledgeThis hadith serves...".
+    .replace(/<\/(?:h[1-6]|p|li|blockquote|div|td|th|tr|figcaption)>|<br\s*\/?>/gi, "$& ");
   return sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} })
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
@@ -72,6 +75,19 @@ export function contentToPlainText(source: string | null | undefined): string {
     .replace(/&#39;/g, "'")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * The first sentences of a post, for descriptions and excerpts. Headings are
+ * left out: the title is already shown above, and the first heading repeats it.
+ */
+export function openingText(source: string | null | undefined, max: number): string {
+  if (!source) return "";
+  const html = (marked.parse(source, { async: false }) as string).replace(
+    /<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/gi,
+    " "
+  );
+  return truncateText(contentToPlainText(html), max);
 }
 
 export function truncateText(text: string, max: number): string {

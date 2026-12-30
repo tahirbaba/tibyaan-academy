@@ -2,6 +2,7 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter, usePathname } from "@/i18n/navigation";
+import { reopenConsent } from "@/lib/consent";
 import { Youtube, Linkedin, Facebook, Instagram, MessageCircle } from "lucide-react";
 
 const languages = [
@@ -24,6 +25,7 @@ const socials = [
 export function Footer() {
   const t = useTranslations("footer");
   const tc = useTranslations("common");
+  const tConsent = useTranslations("consent");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -57,7 +59,7 @@ export function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h4 className="font-semibold mb-3">{t("quickLinks")}</h4>
+            <h2 className="font-semibold mb-3">{t("quickLinks")}</h2>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/courses" className="opacity-70 hover:opacity-100 transition-opacity">
@@ -75,8 +77,23 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="opacity-70 hover:opacity-100 transition-opacity">
+                <Link href="/teachers" className="opacity-70 hover:opacity-100 transition-opacity">
+                  {t("teachers")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/pricing" className="opacity-70 hover:opacity-100 transition-opacity">
+                  {t("pricing")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/dars" className="opacity-70 hover:opacity-100 transition-opacity">
                   {t("blog")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="opacity-70 hover:opacity-100 transition-opacity">
+                  {t("faq")}
                 </Link>
               </li>
               <li>
@@ -89,7 +106,7 @@ export function Footer() {
 
           {/* Legal */}
           <div>
-            <h4 className="font-semibold mb-3">{t("legal")}</h4>
+            <h2 className="font-semibold mb-3">{t("legal")}</h2>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/privacy" className="opacity-70 hover:opacity-100 transition-opacity">
@@ -107,21 +124,20 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/dars" className="opacity-70 hover:opacity-100 transition-opacity">
-                  Daily Dars
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="opacity-70 hover:opacity-100 transition-opacity">
-                  FAQ
-                </Link>
+                <button
+                  type="button"
+                  onClick={reopenConsent}
+                  className="opacity-70 hover:opacity-100 transition-opacity"
+                >
+                  {tConsent("settings")}
+                </button>
               </li>
             </ul>
           </div>
 
           {/* Countries */}
           <div>
-            <h4 className="font-semibold mb-3">Countries</h4>
+            <h2 className="font-semibold mb-3">{t("countries")}</h2>
             <ul className="space-y-2 text-sm">
               <li><Link href="/uk" className="opacity-70 hover:opacity-100 transition-opacity">🇬🇧 UK</Link></li>
               <li><Link href="/usa" className="opacity-70 hover:opacity-100 transition-opacity">🇺🇸 USA</Link></li>
@@ -136,7 +152,7 @@ export function Footer() {
 
           {/* Languages */}
           <div>
-            <h4 className="font-semibold mb-3">{t("languages")}</h4>
+            <h2 className="font-semibold mb-3">{t("languages")}</h2>
             <ul className="space-y-2 text-sm">
               {languages.map((lang) => (
                 <li key={lang.value}>

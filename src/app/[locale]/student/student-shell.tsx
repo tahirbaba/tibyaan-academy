@@ -84,7 +84,7 @@ export function StudentShell({
       {/* Sidebar */}
       <aside
         className={`fixed lg:static inset-y-0 start-0 z-50 flex flex-col bg-sidebar border-e border-sidebar-border transition-all duration-300 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          sidebarOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full lg:translate-x-0 lg:rtl:translate-x-0"
         } ${collapsed ? "w-[68px]" : "w-64"}`}
       >
         {/* Logo */}

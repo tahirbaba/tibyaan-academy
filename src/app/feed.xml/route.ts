@@ -4,10 +4,12 @@ import { desc } from "drizzle-orm";
 
 import { SITE_URL } from "@/lib/site-config";
 import { publishedBlogPosts, publishedDars } from "@/lib/content/publication";
+import { withoutRepeats } from "@/lib/content/repeated-dars";
 import { sendFailureAlert } from "@/lib/alerts";
+import { articleIn, contentLocales, shownLocale } from "@/lib/content/languages";
 
 /**
- * Once an hour, like the sitemap. Without it the feed was generated at build
+ * Once an hour. Without it the feed was generated at build
  * time and never saw content published through the review flow afterwards.
  */
 export const revalidate = 3600;
@@ -41,14 +43,18 @@ export async function GET() {
     ]);
 
     const items: FeedItem[] = [
-      ...posts.map((p) => ({
-        title: p.titleEn || p.titleUr || "Untitled",
-        link: `${SITE_URL}/en/blog/${p.slug}`,
-        description: p.metaDescriptionEn || p.metaDescriptionUr || "",
-        date: p.publishedAt ?? p.createdAt,
-      })),
-      ...dars.map((d) => ({
-        title: d.titleEn || d.titleUr || "Daily Dars",
+      ...posts.map((p) => {
+        // An article can exist in one language that is not English.
+        const locale = shownLocale(contentLocales(p), "en");
+        return {
+          title: articleIn(p, locale).title,
+          link: `${SITE_URL}/${locale}/blog/${p.slug}`,
+          description: p.metaDescriptionEn || p.metaDescriptionUr || "",
+          date: p.publishedAt ?? p.createdAt,
+        };
+      }),
+      ...withoutRepeats(dars).map((d) => ({
+        title: d.titleEn || d.titleUr || "Dars",
         link: `${SITE_URL}/en/dars/${d.slug}`,
         description: d.sourceReference || "",
         date: d.publishedAt ?? d.createdAt,
@@ -108,7 +114,7 @@ function renderRss(items: FeedItem[]): string {
   <channel>
     <title>Tibyaan Academy</title>
     <link>${SITE_URL}/en/dars</link>
-    <description>Daily Dars and articles from Tibyaan Academy — Quran, Hadith, Fiqh, Seerah and Dua</description>
+    <description>Dars and articles from Tibyaan Academy — Quran, Hadith, Fiqh, Seerah and Dua</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>

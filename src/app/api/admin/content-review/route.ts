@@ -5,11 +5,30 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { blogPosts, dailyDars } from "@/lib/db/schema";
 import { requireDbAdmin } from "@/lib/db-role";
+import {
+  articleIn,
+  contentLocales,
+  contentLocalesSql,
+  shownLocale,
+  type SiteLocale,
+} from "@/lib/content/languages";
 import { REVIEW_QUEUE_STATUSES } from "@/lib/content/publication";
+import { shareTextFor } from "@/lib/growth/agent";
+import { announcePages } from "@/lib/seo/indexnow";
+import { absoluteUrl } from "@/lib/site-config";
 import { renderPostContent } from "@/lib/markdown";
 import { generateAndStorePoster, type PosterResult } from "@/lib/og/store-poster";
 
 type PostType = "dars" | "blog";
+
+const darsLocales = contentLocalesSql({
+  ur: dailyDars.contentUr, ar: dailyDars.contentAr, en: dailyDars.contentEn,
+  fr: dailyDars.contentFr, id: dailyDars.contentId,
+});
+const blogLocales = contentLocalesSql({
+  ur: blogPosts.contentUr, ar: blogPosts.contentAr, en: blogPosts.contentEn,
+  fr: blogPosts.contentFr, id: blogPosts.contentId,
+});
 
 /** Admin check against the role in the users table, not user_metadata. */
 async function requireAdmin() {
@@ -40,13 +59,18 @@ export async function GET(request: NextRequest) {
 
     if (!rows[0]) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    // Rendered server-side with the same pipeline the public page uses, so the
-    // reviewer sees exactly what will go live — not a preview approximation.
-    const item = rows[0] as { contentEn: string | null };
+    const item = rows[0];
+    const locales = contentLocales(item);
     return NextResponse.json({
       type,
-      item: rows[0],
-      renderedHtml: renderPostContent(item.contentEn),
+      item,
+      // Rendered server-side with the same pipeline the public page uses, so the
+      // reviewer sees exactly what will go live. Every language is included:
+      // approving publishes all of them, not only the English.
+      versions: (locales.length ? locales : [shownLocale(locales, "en")]).map((locale) => {
+        const { title, content, dir } = articleIn(item, locale);
+        return { locale, title, dir, html: renderPostContent(content) };
+      }),
     });
   }
 
@@ -54,7 +78,9 @@ export async function GET(request: NextRequest) {
     db
       .select({
         slug: dailyDars.slug,
-        title: dailyDars.titleEn,
+        titleUr: dailyDars.titleUr, titleAr: dailyDars.titleAr, titleEn: dailyDars.titleEn,
+        titleFr: dailyDars.titleFr, titleId: dailyDars.titleId,
+        locales: darsLocales,
         category: dailyDars.category,
         status: dailyDars.status,
         sourceReference: dailyDars.sourceReference,
@@ -67,7 +93,9 @@ export async function GET(request: NextRequest) {
     db
       .select({
         slug: blogPosts.slug,
-        title: blogPosts.titleEn,
+        titleUr: blogPosts.titleUr, titleAr: blogPosts.titleAr, titleEn: blogPosts.titleEn,
+        titleFr: blogPosts.titleFr, titleId: blogPosts.titleId,
+        locales: blogLocales,
         status: blogPosts.status,
         reviewNote: blogPosts.reviewNote,
         createdAt: blogPosts.createdAt,
@@ -77,9 +105,13 @@ export async function GET(request: NextRequest) {
       .orderBy(desc(blogPosts.createdAt)),
   ]);
 
+  const listed = <R extends { locales: SiteLocale[] }>({ locales, ...row }: R) => {
+    const locale = shownLocale(locales, "en");
+    return { ...row, locales, title: articleIn(row, locale).title };
+  };
   const items = [
-    ...darsRows.map((r) => ({ ...r, type: "dars" as const })),
-    ...blogRows.map((r) => ({ ...r, type: "blog" as const, category: null, sourceReference: null })),
+    ...darsRows.map((r) => ({ ...listed(r), type: "dars" as const })),
+    ...blogRows.map((r) => ({ ...listed(r), type: "blog" as const, category: null, sourceReference: null })),
   ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
   return NextResponse.json({ count: items.length, items });
@@ -137,12 +169,20 @@ export async function POST(request: NextRequest) {
           .update(dailyDars)
           .set(patch)
           .where(and(eq(dailyDars.slug, slug), inArray(dailyDars.status, REVIEW_QUEUE_STATUSES)))
-          .returning({ slug: dailyDars.slug, status: dailyDars.status })
+          .returning({
+            slug: dailyDars.slug, status: dailyDars.status, locales: darsLocales,
+            titleUr: dailyDars.titleUr, titleAr: dailyDars.titleAr, titleEn: dailyDars.titleEn,
+            titleFr: dailyDars.titleFr, titleId: dailyDars.titleId,
+          })
       : await db
           .update(blogPosts)
           .set(patch)
           .where(and(eq(blogPosts.slug, slug), inArray(blogPosts.status, REVIEW_QUEUE_STATUSES)))
-          .returning({ slug: blogPosts.slug, status: blogPosts.status });
+          .returning({
+            slug: blogPosts.slug, status: blogPosts.status, locales: blogLocales,
+            titleUr: blogPosts.titleUr, titleAr: blogPosts.titleAr, titleEn: blogPosts.titleEn,
+            titleFr: blogPosts.titleFr, titleId: blogPosts.titleId,
+          });
 
   if (!updated[0]) {
     return NextResponse.json(
@@ -176,15 +216,43 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Tell the search engines that listen. Only the languages that really exist.
+  const { locales, status } = updated[0];
+  const announced =
+    action === "approve"
+      ? await announcePages(locales.map((l) => absoluteUrl(l, `/${type}/${slug}`)))
+      : null;
+  if (announced?.status === "failed") {
+    await sendFailureAlert({
+      source: "content-review:indexnow",
+      summary: `"${slug}" is published, but Bing could not be told about it`,
+      error: new Error(announced.reason),
+      context: { consequence: "Search engines will still find it through the sitemap, only later." },
+    });
+  }
+
+  let share: { text: string; url: string } | undefined;
+  if (action === "approve") {
+    const locale = shownLocale(locales, "en");
+    share = {
+      text: (await shareTextFor(slug)) ?? articleIn(updated[0], locale).title,
+      url: absoluteUrl(locale, `/${type}/${slug}`),
+    };
+  }
+
   // Reported, never silent: a failed poster leaves the dars published with no
   // stored image, which the page handles by falling back to the on-demand
   // route — but the admin is told it happened rather than left to find out.
+  const warnings = [
+    poster && !poster.ok ? `the poster could not be generated: ${poster.reason}` : null,
+    announced?.status === "failed" ? `Bing could not be told: ${announced.reason}` : null,
+  ].filter(Boolean);
   return NextResponse.json({
     success: true,
-    ...updated[0],
+    slug,
+    status,
+    ...(share ? { share } : {}),
     ...(poster ? { poster } : {}),
-    ...(poster && !poster.ok
-      ? { warning: `Published, but the poster could not be generated: ${poster.reason}` }
-      : {}),
+    ...(warnings.length ? { warning: `Published, but ${warnings.join("; and ")}` } : {}),
   });
 }

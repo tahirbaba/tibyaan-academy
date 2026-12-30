@@ -657,7 +657,8 @@ function ReviewRow({
   );
 }
 
-export function TestimonialsSection() {
+/** The link opens the page of approved reviews, so it waits until there are some. */
+export function TestimonialsSection({ hasApprovedReviews }: { hasApprovedReviews: boolean }) {
   const t = useTranslations("testimonials");
 
   return (
@@ -669,18 +670,22 @@ export function TestimonialsSection() {
         />
       </div>
 
-      <div className="mt-12 space-y-5">
+      {/* 96 cards far below the first screen: the browser lays them out only when
+          they come near it. */}
+      <div className="mt-12 space-y-5 [contain-intrinsic-size:auto_460px] [content-visibility:auto]">
         <ReviewRow items={row1} direction="left" />
         <ReviewRow items={row2} direction="right" />
       </div>
 
-      <div className="mt-10 text-center">
-        <Link href="/reviews">
-          <Button variant="outline" size="lg" className="rounded-full border-primary/30 px-8">
-            {t("readAllReviews")}
-          </Button>
-        </Link>
-      </div>
+      {hasApprovedReviews && (
+        <div className="mt-10 text-center">
+          <Link href="/reviews">
+            <Button variant="outline" size="lg" className="rounded-full border-primary/30 px-8">
+              {t("readAllReviews")}
+            </Button>
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

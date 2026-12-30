@@ -12,8 +12,11 @@ import { ServiceWorkerRegistration } from "@/components/shared/sw-register";
 import { FloatingWhatsApp } from "@/components/shared/floating-whatsapp";
 import { ExitIntentPopup } from "@/components/shared/exit-intent-popup";
 import { WhatsAppClickTracker } from "@/components/shared/whatsapp-click-tracker";
+import { AttributionCapture } from "@/components/shared/attribution-capture";
+import { ConsentManager } from "@/components/shared/consent-manager";
+import { adPixelIds } from "@/lib/ad-pixel-ids";
 
-import { localeMetadataAlternates, absoluteUrl, openGraphBase, shareLocale } from "@/lib/site-config";
+import { absoluteUrl, openGraphBase, shareLocale } from "@/lib/site-config";
 import { getPricingOrNull } from "@/lib/pricing-server";
 import { feeSentence } from "@/lib/pricing";
 
@@ -89,7 +92,8 @@ export async function generateMetadata({
   return {
     title: meta.title,
     description: meta.description,
-    alternates: localeMetadataAlternates(locale),
+    // No canonical here. A page that forgot its own inherited the home page's,
+    // which told Google that every teacher profile was a copy of the home page.
     openGraph: {
       ...openGraphBase(locale),
       title: share.title,
@@ -130,10 +134,12 @@ export default async function LocaleLayout({
     >
       <NextIntlClientProvider messages={publicMessages}>
         {children}
+        <AttributionCapture />
         <WhatsAppClickTracker />
         <PWAInstallPrompt />
         <FloatingWhatsApp />
         <ExitIntentPopup />
+        <ConsentManager {...adPixelIds()} />
       </NextIntlClientProvider>
       <ServiceWorkerRegistration />
       <Analytics />

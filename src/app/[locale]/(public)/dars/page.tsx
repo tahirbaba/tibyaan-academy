@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { eq } from "drizzle-orm";
 import { listDars, type DarsRow } from "@/lib/db/dars-queries";
 import { sendFailureAlert } from "@/lib/alerts";
 import { Link } from "@/i18n/navigation";
 import { BookOpen, Calendar } from "lucide-react";
-import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
+import { localeMetadataAlternates, absoluteUrl, isSiteLocale, openGraphBase } from "@/lib/site-config";
+import { articlesIn, type ArticleLink } from "@/lib/content/articles";
 import { publishedDars } from "@/lib/content/publication";
+import { withoutRepeats } from "@/lib/content/repeated-dars";
+import { articleIn, contentLocales, languageName, shownLocale } from "@/lib/content/languages";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
 
 const darsMeta: Record<string, { title: string; description: string }> = {
-  ur: { title: "روزانہ درس — قرآن، حدیث، فقہ و سیرت", description: "تبیان اکیڈمی کا روزانہ درس — قرآن، حدیث، فقہ، سیرت اور دعا۔" },
-  ar: { title: "الدرس اليومي — القرآن والحديث والفقه والسيرة", description: "الدرس اليومي من أكاديمية تبيان — القرآن والحديث والفقه والسيرة والدعاء." },
-  en: { title: "Daily Dars — Quran, Hadith, Fiqh & Seerah", description: "Daily Islamic lessons from Tibyaan Academy — Quran, Hadith, Fiqh, Seerah and Dua." },
-  fr: { title: "Dars Quotidien — Coran, Hadith, Fiqh et Sîra", description: "Leçons islamiques quotidiennes de Tibyaan Academy — Coran, Hadith, Fiqh, Sîra et Dua." },
-  id: { title: "Dars Harian — Quran, Hadits, Fiqih & Sirah", description: "Pelajaran Islam harian dari Tibyaan Academy — Quran, Hadits, Fiqih, Sirah dan Doa." },
+  ur: { title: "ہفتہ وار درس — قرآن، حدیث، فقہ و سیرت", description: "مختصر اسلامی دروس حوالوں کے ساتھ: قرآن کی تفسیر، حدیث، فقہ کے روزمرہ مسائل، سیرت اور مسنون دعائیں۔ ہر ہفتے نئے درس۔" },
+  ar: { title: "الدرس الأسبوعي — القرآن والحديث والفقه والسيرة", description: "دروس إسلامية قصيرة موثقة بالمصادر: تفسير القرآن والحديث والفقه اليومي والسيرة والأدعية المسنونة. دروس جديدة كل أسبوع." },
+  en: { title: "Weekly Dars — Quran, Hadith, Fiqh & Seerah", description: "Short Islamic lessons with their sources: Quran tafseer, hadith, everyday fiqh, seerah and daily duas. New lessons every week from Tibyaan Academy." },
+  fr: { title: "Dars hebdomadaire — Coran, Hadith, Fiqh et Sîra", description: "Courtes leçons islamiques avec leurs sources : tafsir du Coran, hadith, fiqh du quotidien, sîra et invocations. De nouvelles leçons chaque semaine." },
+  id: { title: "Dars Mingguan — Quran, Hadits, Fiqih & Sirah", description: "Pelajaran Islam singkat beserta sumbernya: tafsir Quran, hadits, fikih sehari-hari, sirah, dan doa. Pelajaran baru setiap minggu." },
 };
 
 export async function generateMetadata({
@@ -72,37 +74,56 @@ export default async function DarsListPage({
    * listDars() already survives a missing recoverable column on its own, so
    * this throws only for real faults.
    */
-  let posts;
+  let posts: DarsRow[];
+  let articles: ArticleLink[];
   try {
-    posts = await listDars(publishedDars(), 50, "dars list page");
+    [posts, articles] = await Promise.all([
+      listDars(publishedDars(), 200, "dars list page"),
+      isSiteLocale(locale) ? articlesIn(locale, 60) : [],
+    ]);
   } catch (error) {
     // Alert, then rethrow. The catch exists to make the failure louder, never
     // to absorb it: the page still errors and the error boundary still shows.
     await sendFailureAlert({
       source: "/dars list page",
-      summary: "The dars list query failed — the page is erroring for every visitor.",
+      summary: "The dars or articles query failed — the page is erroring for every visitor.",
       error,
       context: { locale },
     });
     throw error;
   }
 
-  const titleKey = `title${locale.charAt(0).toUpperCase() + locale.slice(1)}` as keyof DarsRow;
+  // Lessons written in the reader's language come first; the others say which
+  // language they are in, instead of surprising the reader after the click.
+  const lessons = withoutRepeats(posts)
+    .map((post) => {
+      const language = shownLocale(contentLocales(post), locale);
+      return { post, language, title: articleIn(post, language).title };
+    })
+    .sort((a, b) => Number(b.language === locale) - Number(a.language === locale));
 
   const pageTitle: Record<string, string> = {
-    en: "Daily Dars",
-    ur: "یومیہ درس",
-    ar: "الدرس اليومي",
-    fr: "Dars Quotidien",
-    id: "Dars Harian",
+    en: "Weekly Dars",
+    ur: "ہفتہ وار درس",
+    ar: "الدرس الأسبوعي",
+    fr: "Dars hebdomadaire",
+    id: "Dars Mingguan",
   };
 
   const pageSubtitle: Record<string, string> = {
-    en: "Daily Islamic knowledge - Quran, Hadith, Fiqh, Seerah & Dua",
-    ur: "روزانہ اسلامی علم - قرآن، حدیث، فقہ، سیرت اور دعا",
-    ar: "المعرفة الإسلامية اليومية - القرآن والحديث والفقه والسيرة والدعاء",
-    fr: "Savoir islamique quotidien - Coran, Hadith, Fiqh, Sira et Doua",
-    id: "Pengetahuan Islam harian - Al-Quran, Hadits, Fikih, Sirah & Doa",
+    en: "New Islamic lessons every week: Quran, Hadith, Fiqh, Seerah & Dua",
+    ur: "ہر ہفتے نئے اسلامی دروس: قرآن، حدیث، فقہ، سیرت اور دعا",
+    ar: "دروس إسلامية جديدة كل أسبوع: القرآن والحديث والفقه والسيرة والدعاء",
+    fr: "De nouvelles leçons islamiques chaque semaine : Coran, Hadith, Fiqh, Sira et Doua",
+    id: "Pelajaran Islam baru setiap minggu: Al-Quran, Hadits, Fikih, Sirah & Doa",
+  };
+
+  const articlesTitle: Record<string, string> = {
+    en: "Guides for families",
+    ur: "خاندانوں کے لیے رہنما مضامین",
+    ar: "مقالات إرشادية للأسرة",
+    fr: "Guides pour les familles",
+    id: "Panduan untuk keluarga",
   };
 
   return (
@@ -127,8 +148,7 @@ export default async function DarsListPage({
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => {
-            const title = (post[titleKey] as string) || post.titleEn || "Untitled";
+          {lessons.map(({ post, language, title }, i) => {
             return (
               <Link key={post.id} href={`/dars/${post.slug}`} className="block h-full">
                 <div className="h-full rounded-xl border bg-card overflow-hidden hover:bg-muted/30 hover:border-emerald-600/40 transition-colors group">
@@ -140,7 +160,9 @@ export default async function DarsListPage({
                     <img
                       src={post.posterUrl ?? `/api/og/dars/${post.slug}`}
                       alt=""
-                      loading="lazy"
+                      // The first poster is the largest thing on a phone screen.
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "auto"}
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                   </div>
@@ -157,8 +179,13 @@ export default async function DarsListPage({
                             <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
                           </div>
                         )}
+                        {language !== locale && (
+                          <span className="px-2.5 py-0.5 rounded-full border text-xs text-muted-foreground">
+                            {languageName(language, locale)}
+                          </span>
+                        )}
                       </div>
-                      <h2 className="text-lg font-semibold text-foreground group-hover:text-emerald-600 transition-colors">
+                      <h2 lang={language} className="text-lg font-semibold text-foreground group-hover:text-emerald-600 transition-colors">
                         {title}
                       </h2>
                       {post.sourceReference && (
@@ -172,6 +199,27 @@ export default async function DarsListPage({
             );
           })}
         </div>
+      )}
+
+      {articles.length > 0 && (
+        <section id="articles" className="mt-16 scroll-mt-24">
+          <h2 className="text-2xl font-bold text-foreground mb-5">
+            {articlesTitle[locale] ?? articlesTitle.en}
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {articles.map((article) => (
+              <li key={article.slug}>
+                <Link
+                  href={`/blog/${article.slug}`}
+                  className="flex h-full items-start gap-3 rounded-xl border bg-card p-4 font-medium text-foreground hover:bg-muted/30 hover:border-emerald-600/40 hover:text-emerald-600 transition-colors"
+                >
+                  <BookOpen className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  {article.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       </main>
       <Footer />

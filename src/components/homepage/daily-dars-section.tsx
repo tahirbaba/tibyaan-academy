@@ -89,7 +89,7 @@ export function DailyDarsSection() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.45, delay: i * 0.1 }}
                 >
-                  <Link href={`/dars/${item.id}`} className="block group">
+                  <Link href={`/dars/${item.slug}`} className="block group">
                     <div
                       className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${poster.bg} p-6 h-[280px] flex flex-col justify-between text-white shadow-xl`}
                     >

@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import {
+  CLAUDE_MESSAGES_URL,
+  CLAUDE_MODEL,
+  THINKING_HEADROOM_TOKENS,
+  readClaudeText,
+  type ClaudeResponse,
+} from "@/lib/claude/model";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +28,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ spamScore: "0.50" });
     }
 
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch(CLAUDE_MESSAGES_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -29,8 +36,9 @@ export async function POST(request: NextRequest) {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-5-20250929",
-        max_tokens: 50,
+        model: CLAUDE_MODEL,
+        max_tokens: 50 + THINKING_HEADROOM_TOKENS,
+        output_config: { effort: "low" },
         messages: [
           {
             role: "user",
@@ -41,11 +49,11 @@ export async function POST(request: NextRequest) {
     });
 
     if (!response.ok) {
+      console.error("Spam check: Claude API error", response.status, await response.text());
       return NextResponse.json({ spamScore: "0.50" });
     }
 
-    const data = await response.json();
-    const responseText = data.content?.[0]?.text?.trim() ?? "0.50";
+    const responseText = readClaudeText((await response.json()) as ClaudeResponse).trim();
     const score = Math.min(1, Math.max(0, parseFloat(responseText) || 0.5));
 
     return NextResponse.json({ spamScore: score.toFixed(2) });

@@ -26,7 +26,7 @@ const navLinks = [
   { href: "/courses" as const, key: "courses" as const },
   { href: "/group-classes" as const, key: "groupClasses" as const },
   { href: "/about" as const, key: "about" as const },
-  { href: "/blog" as const, key: "blog" as const },
+  { href: "/dars" as const, key: "blog" as const },
   { href: "/pricing" as const, key: "pricing" as const },
   { href: "/contact" as const, key: "contact" as const },
 ];
@@ -173,7 +173,7 @@ export function Navbar() {
             <Link href="/signup">
               <Button
                 size="sm"
-                className="bg-accent hover:bg-accent/90 text-white font-semibold"
+                className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
               >
                 {t("startFreeTrial")}
               </Button>
@@ -245,7 +245,7 @@ export function Navbar() {
                 </Button>
               </Link>
               <Link href="/signup" className="flex-1" onClick={() => setMobileOpen(false)}>
-                <Button className="w-full bg-accent hover:bg-accent/90 text-white">
+                <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
                   {t("startFreeTrial")}
                 </Button>
               </Link>

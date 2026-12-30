@@ -9,7 +9,7 @@ import { BookOpen } from "lucide-react";
 import { STATIC_BLOG_POSTS } from "@/lib/data/blog-seed";
 
 import { SITE_URL as BASE_URL, localeMetadataAlternates, openGraphBase } from "@/lib/site-config";
-import { contentToPlainText, truncateText } from "@/lib/markdown";
+import { openingText } from "@/lib/markdown";
 import { publishedBlogPosts, publishedDars } from "@/lib/content/publication";
 
 type LocaleKey = "en" | "ur" | "ar" | "fr" | "id";
@@ -103,7 +103,7 @@ function getExcerpt(post: BlogPost, locale: string): string {
   };
   const content = map[locale as LocaleKey] || post.contentEn || "";
   // Handles both Markdown and HTML sources — list mixes blog posts and dars.
-  return truncateText(contentToPlainText(content), 150);
+  return openingText(content, 150);
 }
 
 export default async function BlogPage({
@@ -276,7 +276,7 @@ export default async function BlogPage({
             <Link href="/signup">
               <Button
                 size="lg"
-                className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-white font-semibold shadow-lg"
+                className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"
               >
                 {t("startTrialButton")}
               </Button>

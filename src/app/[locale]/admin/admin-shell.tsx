@@ -35,11 +35,13 @@ import {
   FileCheck,
   Mail,
   DollarSign,
+  TrendingUp,
 } from "lucide-react";
 import { NotificationBell } from "@/components/shared/notification-bell";
 
 const navItems = [
   { key: "sidebarDashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { key: "sidebarGrowth", href: "/admin/growth", icon: TrendingUp },
   { key: "sidebarUsers", href: "/admin/users", icon: Users },
   { key: "sidebarCourses", href: "/admin/courses", icon: BookOpen },
   { key: "sidebarVideos", href: "/admin/videos", icon: Video },
@@ -103,7 +105,7 @@ export function AdminShell({
         className={`fixed lg:static inset-y-0 start-0 z-50 flex flex-col bg-sidebar border-e border-sidebar-border transition-all duration-300 ${
           sidebarOpen
             ? "translate-x-0"
-            : "-translate-x-full lg:translate-x-0"
+            : "-translate-x-full rtl:translate-x-full lg:translate-x-0 lg:rtl:translate-x-0"
         } ${collapsed ? "w-[68px]" : "w-64"}`}
       >
         {/* Logo */}

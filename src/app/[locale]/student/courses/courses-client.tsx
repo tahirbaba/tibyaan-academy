@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
+import { ReviewForm } from "@/components/shared/review-form";
 import {
   BookOpen,
   Sparkles,
@@ -14,6 +15,7 @@ import {
   ChevronRight,
   Clock,
   Plus,
+  Star,
 } from "lucide-react";
 
 const courseIcons: Record<string, typeof BookOpen> = {
@@ -25,6 +27,7 @@ const courseIcons: Record<string, typeof BookOpen> = {
 
 interface Course {
   id: string;
+  courseId: string;
   name: string;
   courseType: string;
   status: string;
@@ -44,7 +47,9 @@ export function CoursesClient({
   locale: string;
 }) {
   const t = useTranslations("dashboard");
+  const tr = useTranslations("reviewsSection");
   const [now] = useState(() => Date.now());
+  const [reviewing, setReviewing] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
@@ -154,7 +159,21 @@ export function CoursesClient({
                       <ChevronRight className="w-4 h-4" />
                     </Button>
                   </Link>
+                  <Button
+                    variant="outline"
+                    className="gap-2"
+                    aria-expanded={reviewing === course.id}
+                    onClick={() => setReviewing(reviewing === course.id ? null : course.id)}
+                  >
+                    <Star className="w-4 h-4" />
+                    {tr("writeReview")}
+                  </Button>
                 </div>
+                {reviewing === course.id && (
+                  <div className="mt-4">
+                    <ReviewForm courseId={course.courseId} />
+                  </div>
+                )}
               </div>
             </motion.div>
           );

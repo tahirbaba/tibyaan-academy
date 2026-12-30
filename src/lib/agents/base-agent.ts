@@ -1,9 +1,15 @@
 import { getDb } from "@/lib/db";
 import { agentLogs } from "@/lib/db/schema";
 import { sendFailureAlert } from "@/lib/alerts";
+import {
+  CLAUDE_MESSAGES_URL,
+  CLAUDE_MODEL,
+  THINKING_HEADROOM_TOKENS,
+  readClaudeText,
+  type ClaudeEffort,
+  type ClaudeResponse,
+} from "@/lib/claude/model";
 import type { AgentName, AgentResult, AgentTask } from "./types";
-
-const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 
 /**
  * A durable Claude error — a bad or mis-scoped key, a 4xx that will keep
@@ -52,16 +58,19 @@ interface ClaudeMessage {
   content: string;
 }
 
-interface ClaudeResponse {
-  content: Array<{ type: string; text: string }>;
-  usage: { input_tokens: number; output_tokens: number };
+interface ClaudeCallOptions {
+  /** Room for the answer itself; room for thinking is added on top. */
+  maxTokens?: number;
+  effort?: ClaudeEffort;
+  /** A JSON Schema. When given, the reply is guaranteed to be JSON that fits it. */
+  schema?: Record<string, unknown>;
 }
 
 export abstract class BaseAgent {
   abstract name: AgentName;
   abstract systemPrompt: string;
 
-  protected model = "claude-sonnet-4-5-20250929";
+  protected model: string = CLAUDE_MODEL;
   protected maxTokens = 4096;
 
   async execute(task: AgentTask): Promise<AgentResult> {
@@ -118,12 +127,12 @@ export abstract class BaseAgent {
 
   protected async callClaude(
     messages: ClaudeMessage[],
-    options?: { maxTokens?: number; temperature?: number }
+    options?: ClaudeCallOptions
   ): Promise<{ text: string; tokensUsed: number }> {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) throw new Error("ANTHROPIC_API_KEY not set");
 
-    const response = await fetch(ANTHROPIC_API_URL, {
+    const response = await fetch(CLAUDE_MESSAGES_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -132,8 +141,14 @@ export abstract class BaseAgent {
       },
       body: JSON.stringify({
         model: this.model,
-        max_tokens: options?.maxTokens ?? this.maxTokens,
-        temperature: options?.temperature ?? 0.7,
+        max_tokens: (options?.maxTokens ?? this.maxTokens) + THINKING_HEADROOM_TOKENS,
+        // No temperature: this model rejects sampling parameters with a 400.
+        output_config: {
+          effort: options?.effort ?? "low",
+          ...(options?.schema
+            ? { format: { type: "json_schema", schema: options.schema } }
+            : {}),
+        },
         system: this.systemPrompt,
         messages,
       }),
@@ -145,7 +160,7 @@ export abstract class BaseAgent {
     }
 
     const data = (await response.json()) as ClaudeResponse;
-    const text = data.content[0]?.text ?? "";
+    const text = readClaudeText(data);
     const tokensUsed = data.usage.input_tokens + data.usage.output_tokens;
 
     return { text, tokensUsed };

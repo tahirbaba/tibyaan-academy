@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
+import { NothingYet } from "@/components/shared/nothing-yet";
+import { robotsForList } from "@/lib/content/live-sections";
 import { CohortCard } from "@/components/cohorts/cohort-card";
 import { listPublishedCohorts } from "@/lib/cohorts/queries";
 import { sendFailureAlert } from "@/lib/alerts";
@@ -27,12 +29,12 @@ const meta: Record<string, { title: string; description: string }> = {
   fr: {
     title: "Cours collectifs en direct — Arabe coranique et Islam",
     description:
-      "Rejoignez un petit cours collectif en direct sur Zoom avec un enseignant qualifié. Horaire hebdomadaire fixe affiché à votre heure locale, tarif mensuel, un cours d'essai gratuit.",
+      "Un petit cours collectif en direct sur Zoom avec un enseignant qualifié. Horaire fixe à votre heure locale, tarif mensuel, un cours d'essai gratuit.",
   },
   id: {
     title: "Kelas Grup Langsung — Bahasa Arab Al-Quran & Studi Islam",
     description:
-      "Ikuti kelas grup kecil secara langsung di Zoom bersama guru yang berkualifikasi. Jadwal mingguan tetap dalam waktu lokal Anda, biaya bulanan, satu kelas percobaan gratis.",
+      "Kelas grup kecil langsung di Zoom bersama guru yang berkualifikasi. Jadwal tetap dalam waktu lokal Anda, biaya bulanan, satu kelas percobaan gratis.",
   },
 };
 
@@ -46,6 +48,7 @@ export async function generateMetadata({
   return {
     title: m.title,
     description: m.description,
+    ...(await robotsForList("/group-classes")),
     alternates: localeMetadataAlternates(locale, "/group-classes"),
     openGraph: {
       ...openGraphBase(locale),
@@ -116,9 +119,7 @@ export default async function GroupClassesPage({
 
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           {cohorts.length === 0 ? (
-            <p className="mx-auto max-w-xl rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">
-              {t("noneYet")}
-            </p>
+            <NothingYet message={t("noneYet")} />
           ) : (
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
               {cohorts.map((cohort) => (

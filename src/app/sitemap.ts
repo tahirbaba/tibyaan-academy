@@ -2,17 +2,21 @@ import type { MetadataRoute } from "next";
 
 import { SITE_URL as BASE_URL, SITE_LOCALES } from "@/lib/site-config";
 import { publishedBlogPosts, publishedDars } from "@/lib/content/publication";
+import { withoutRepeats } from "@/lib/content/repeated-dars";
+import { LIST_PAGES, hasContent } from "@/lib/content/live-sections";
+import { contentLocalesSql } from "@/lib/content/languages";
+import { sendFailureAlert } from "@/lib/alerts";
 
 /**
- * Regenerate at most once an hour.
+ * Made fresh for every request, never at build time.
  *
- * Without this the sitemap is generated once at build time, so a dars approved
- * after a deploy stayed absent from the sitemap until someone happened to
- * redeploy — invisible to Google in the meantime. An hour is the floor worth
- * having: Google does not recrawl faster than that, and it keeps this off the
- * database on every crawler hit.
+ * `revalidate = 3600` stood here and did nothing in production: Vercel shipped
+ * the copy made by the build as a static file, so an article approved after a
+ * deploy stayed out of the sitemap until the next deploy (seen 30 Dec 2026, the
+ * file was nine hours old). A few small queries per crawler visit cost less
+ * than an article Google is never told about.
  */
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const locales = [...SITE_LOCALES];
 
@@ -23,13 +27,10 @@ const locales = [...SITE_LOCALES];
 const staticPages = [
   "",
   "/courses",
-  "/group-classes",
   "/pricing",
   "/dars",
   "/about",
   "/teachers",
-  "/reviews",
-  "/dars-circles",
   "/faq",
   "/contact",
 ];
@@ -44,12 +45,13 @@ const courseSlugs = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
 
-  // Static pages per locale
+  // Static pages per locale. No lastModified here or on the other fixed pages:
+  // they used to claim "changed just now" every hour, and Google ignores the
+  // field altogether on a site where it is not true.
   for (const page of staticPages) {
     for (const locale of locales) {
       entries.push({
         url: `${BASE_URL}/${locale}${page}`,
-        lastModified: new Date(),
         changeFrequency: page === "" ? "weekly" : "monthly",
         priority: page === "" ? 1.0 : 0.8,
       });
@@ -61,54 +63,79 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of locales) {
       entries.push({
         url: `${BASE_URL}/${locale}/courses/${slug}`,
-        lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
       });
     }
   }
 
-  // Dynamic DB content (try/catch in case DB is unavailable at build)
+  // Articles: only the languages each one is really written in. Listing the
+  // English text at five addresses is what Google reported as duplicates.
   try {
     const { getDb } = await import("@/lib/db");
     const { blogPosts, dailyDars } = await import("@/lib/db/schema");
-    const { eq } = await import("drizzle-orm");
-
     const db = getDb();
 
-    const posts = await db
-      .select({ slug: blogPosts.slug, publishedAt: blogPosts.publishedAt })
-      .from(blogPosts)
-      .where(publishedBlogPosts());
+    const [posts, dars] = await Promise.all([
+      db
+        .select({
+          slug: blogPosts.slug,
+          publishedAt: blogPosts.publishedAt,
+          locales: contentLocalesSql({
+            ur: blogPosts.contentUr,
+            ar: blogPosts.contentAr,
+            en: blogPosts.contentEn,
+            fr: blogPosts.contentFr,
+            id: blogPosts.contentId,
+          }),
+        })
+        .from(blogPosts)
+        .where(publishedBlogPosts()),
+      db
+        .select({
+          slug: dailyDars.slug,
+          publishedAt: dailyDars.publishedAt,
+          locales: contentLocalesSql({
+            ur: dailyDars.contentUr,
+            ar: dailyDars.contentAr,
+            en: dailyDars.contentEn,
+            fr: dailyDars.contentFr,
+            id: dailyDars.contentId,
+          }),
+        })
+        .from(dailyDars)
+        .where(publishedDars()),
+    ]);
 
-    for (const post of posts) {
-      for (const locale of locales) {
-        entries.push({
-          url: `${BASE_URL}/${locale}/blog/${post.slug}`,
-          lastModified: post.publishedAt ?? new Date(),
-          changeFrequency: "monthly",
-          priority: 0.6,
-        });
+    for (const [section, rows] of [["blog", posts], ["dars", withoutRepeats(dars)]] as const) {
+      for (const row of rows) {
+        for (const locale of row.locales) {
+          entries.push({
+            url: `${BASE_URL}/${locale}/${section}/${row.slug}`,
+            ...(row.publishedAt ? { lastModified: row.publishedAt } : {}),
+            changeFrequency: "monthly",
+            priority: 0.6,
+          });
+        }
       }
     }
 
-    const darsPosts = await db
-      .select({ slug: dailyDars.slug, publishedAt: dailyDars.publishedAt })
-      .from(dailyDars)
-      .where(publishedDars());
-
-    for (const post of darsPosts) {
+    // Pages that are only a list, while there is something on it.
+    for (const page of LIST_PAGES) {
+      if (!(await hasContent(page))) continue;
       for (const locale of locales) {
-        entries.push({
-          url: `${BASE_URL}/${locale}/dars/${post.slug}`,
-          lastModified: post.publishedAt ?? new Date(),
-          changeFrequency: "weekly",
-          priority: 0.6,
-        });
+        entries.push({ url: `${BASE_URL}/${locale}${page}`, changeFrequency: "weekly", priority: 0.7 });
       }
     }
-  } catch {
-    // DB not available during build — skip dynamic content
+  } catch (error) {
+    // Rethrown on purpose: on an error Google keeps the addresses it knows and
+    // comes back. A short sitemap would tell it that the articles are gone.
+    await sendFailureAlert({
+      source: "/sitemap.xml",
+      summary: "The sitemap could not be made — Google got an error instead and will try again.",
+      error,
+    });
+    throw error;
   }
 
   // Group class (cohort) detail pages. Separate from the block above so a
@@ -145,7 +172,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of pagLocales) {
       entries.push({
         url: `${BASE_URL}/${locale}/${path}`,
-        lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
       });

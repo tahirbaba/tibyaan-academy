@@ -21,7 +21,9 @@ export async function GET(request: NextRequest) {
         condition = and(eq(reviews.isApproved, true), eq(reviews.isFeatured, false));
         break;
       case "rejected":
-        condition = eq(reviews.isApproved, false);
+        // aiModerated is set when an admin decides, so without it the review is
+        // still waiting, not rejected.
+        condition = and(eq(reviews.isApproved, false), eq(reviews.aiModerated, true));
         break;
       case "featured":
         condition = eq(reviews.isFeatured, true);
@@ -47,7 +49,7 @@ export async function GET(request: NextRequest) {
       .from(reviews)
       .leftJoin(users, eq(reviews.studentId, users.id))
       .leftJoin(courses, eq(reviews.courseId, courses.id))
-      .where(filter === "pending" ? undefined : condition)
+      .where(condition)
       .orderBy(sql`${reviews.createdAt} DESC`)
       .limit(50);
 

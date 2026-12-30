@@ -30,7 +30,6 @@
     "emailPlaceholder": "your@email.com",
     "password": "Password",
     "passwordPlaceholder": "Your password",
-    "newPasswordPlaceholder": "Minimum 8 characters",
     "confirmPassword": "Confirm Password",
     "fullName": "Full Name",
     "fullNamePlaceholder": "Your full name",
@@ -51,7 +50,8 @@
     "parentWhatsapp": "Parent WhatsApp Number",
     "parentWhatsappPlaceholder": "+92-300-1234567",
     "addPhoto": "Add Profile Photo",
-    "rememberMe": "Remember me"
+    "rememberMe": "Remember me",
+    "newPasswordPlaceholder": "Minimum 8 characters"
   },
   "onboarding": {
     "title": "Let's Get Started!",
@@ -475,7 +475,11 @@
     "languages": "Languages",
     "madeWith": "Made with Islamic values",
     "rights": "All rights reserved",
-    "refundPolicy": "Refund Policy"
+    "refundPolicy": "Refund Policy",
+    "teachers": "Our Teachers",
+    "pricing": "Prices",
+    "faq": "FAQ",
+    "countries": "Countries"
   },
   "coursesPage": {
     "title": "Our Courses",
@@ -660,14 +664,8 @@
     "aalimSyllabusDesc4": "Muwatta Imam Malik, Tahawi, Hidaya, Specialization & Ijazah",
     "showAllParas": "Show All 30 Paras",
     "showLess": "Show Less",
-    "faq1Q": "How do the live classes work?",
-    "faq1A": "You get 1-on-1 video classes with a qualified teacher via Google Meet. Classes are 30 minutes each.",
     "faq2Q": "Can I switch between plans?",
-    "faq2A": "Yes, you can upgrade or downgrade your plan at any time from your dashboard.",
-    "faq3Q": "Is the AI Ustaz available all day?",
-    "faq3A": "Yes! The AI Ustaz is available 24/7 in all 5 languages to answer your questions.",
-    "faq4Q": "What happens after the free trial?",
-    "faq4A": "After 5 days, you can choose to subscribe to a plan. No automatic charges — you decide."
+    "faq2A": "Yes, you can upgrade or downgrade your plan at any time from your dashboard."
   },
   "pricingPage": {
     "title": "Simple, Transparent Pricing",
@@ -1119,7 +1117,8 @@
     "shareArticle": "Share Article",
     "startTrial": "Start Your Free Trial Today",
     "startTrialDesc": "Begin your Quran learning journey with Tibyaan Academy — 5 days free.",
-    "startTrialButton": "Start Free Trial"
+    "startTrialButton": "Start Free Trial",
+    "onlyInLanguage": "This page is available in {language} only for now."
   },
   "admin": {
     "title": "Admin Panel",
@@ -1210,7 +1209,8 @@
     "sidebarContentReview": "Content Review",
     "sidebarEmailDelivery": "Email Delivery",
     "sidebarCohorts": "Group Classes",
-    "sidebarPricing": "Pricing"
+    "sidebarPricing": "Pricing",
+    "sidebarGrowth": "Growth"
   },
   "notifications": {
     "title": "Notifications",
@@ -1237,12 +1237,18 @@
     "yourRating": "Your Rating",
     "reviewPlaceholder": "Share your experience with this course...",
     "submitReview": "Submit Review",
-    "reviewSubmitted": "Review submitted! It will appear after moderation.",
+    "reviewSubmitted": "Thank you! Your review will appear once we approve it.",
     "averageRating": "Average Rating",
     "totalReviews": "Total Reviews",
     "noReviews": "No reviews yet. Be the first!",
     "verifiedStudent": "Verified Student",
-    "featuredReview": "Featured"
+    "featuredReview": "Featured",
+    "student": "Student",
+    "fromStudents": "Reviews from our students",
+    "howWeCollect": "Only students enrolled in a course can write a review. We read each one before publishing it and never change the words.",
+    "seeAll": "See all reviews",
+    "publishNote": "After we approve it, your review appears on our website with your first name.",
+    "reviewFailed": "Your review was not sent. Please try again."
   },
   "referral": {
     "title": "Refer a Friend",
@@ -1346,7 +1352,7 @@
   },
   "privacyPage": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: March 2026",
+    "lastUpdated": "Last updated: December 2026",
     "section1Title": "Information We Collect",
     "section1Content": "We collect personal information you provide when creating an account, including your name, email address, and payment information. We also collect usage data such as lesson progress, quiz scores, and learning analytics to improve your experience.",
     "section2Title": "How We Use Your Information",
@@ -1356,7 +1362,9 @@
     "section4Title": "Children's Privacy",
     "section4Content": "We take children's privacy seriously. For students under 13, we require parental consent before account creation. Parents can review, modify, or delete their child's information at any time by contacting us.",
     "section5Title": "Contact Us",
-    "section5Content": "If you have questions about this privacy policy or your personal data, please contact us at academytibyaan@gmail.com. We will respond to your inquiry within 30 days."
+    "section5Content": "If you have questions about this privacy policy or your personal data, please contact us at academytibyaan@gmail.com. We will respond to your inquiry within 30 days.",
+    "section6Title": "Cookies and Advertising",
+    "section6Content": "We use Google Analytics to understand how our website is used. If you accept cookies, we may also use measurement tools from Google, Meta (Facebook and Instagram) and TikTok to learn which of our adverts brought you here. These tools receive the address of the pages you visit on our public website and the fact that you sent an enquiry or signed up. We do not send them your name, email address, phone number or the course you chose, they do not run inside student, teacher or admin accounts, and we do not build advertising audiences from your visit. If you accept, we remember for up to 90 days which advert or website brought you. When you send us an enquiry, we keep your contact details together with that source so that we can answer you. You can change your choice at any time under “Cookie settings” at the bottom of the page."
   },
   "termsPage": {
     "title": "Terms & Conditions",
@@ -1565,8 +1573,8 @@
     "comingSoon": "Coming soon — Teacher videos"
   },
   "dailyDarsSection": {
-    "title": "Daily Dars",
-    "subtitle": "Benefit from our daily Islamic lessons and reminders",
+    "title": "Weekly Dars",
+    "subtitle": "New Islamic lessons and reminders every week",
     "readMore": "Read More",
     "viewAll": "View All Dars"
   },
@@ -1854,6 +1862,37 @@
     "doneTitle": "Password changed",
     "doneBody": "Taking you to your dashboard…"
   },
+  "consent": {
+    "title": "Cookies",
+    "body": "May we use cookies to see which adverts and pages help families find us?",
+    "promise": "Nothing is stored for advertising unless you accept.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "reject": "No, thank you",
+    "settings": "Cookie settings"
+  },
+  "freeTrialPage": {
+    "metaTitle": "Try 5 Days Free: Live Online Quran Classes",
+    "metaDescription": "One-to-one Quran lessons on Zoom with a live teacher. Try 5 days free, no credit card. Tell us your country and course and we will arrange a time.",
+    "titleNazra": "Learn to read the Quran, one to one with a live teacher",
+    "titleHifz": "Memorise the Quran, one to one with a live teacher",
+    "titleArabic": "Learn Arabic, one to one with a live teacher",
+    "titleAalim": "Study the Aalim course online with a live teacher",
+    "subtitle": "Lessons on Zoom, at home, at a time that suits your family. Try 5 days free.",
+    "point1": "One student, one teacher",
+    "point2": "You choose the days and the time",
+    "point3": "No credit card for the trial",
+    "point4": "Nothing is charged automatically when it ends",
+    "formTitle": "Ask for your free trial",
+    "formSubtitle": "It takes a minute. We reply on WhatsApp within 24 hours.",
+    "stepsTitle": "What happens next",
+    "step1": "You send the form.",
+    "step2": "We message you on WhatsApp and agree a day and time.",
+    "step3": "You meet the teacher on Zoom. All you need is a phone, tablet or computer.",
+    "priceTitle": "What it costs after the trial",
+    "priceLink": "See all prices",
+    "whatsapp": "Ask on WhatsApp"
+  },
   "passwordStrength": {
     "label": "Password strength",
     "weak": "Weak",
@@ -1861,5 +1900,21 @@
     "good": "Good",
     "strong": "Strong",
     "hint": "Use 12+ characters with numbers and a symbol."
+  },
+  "teacherProfile": {
+    "metaTitle": "{name}, online Quran teacher",
+    "metaDescription": "{name} teaches online at Tibyaan Academy. Try 5 days free.",
+    "rating": "Rating {rating}",
+    "students": "{count, plural, one {# student} other {# students}}",
+    "years": "{count, plural, one {# year of experience} other {# years of experience}}",
+    "certifications": "Certificates",
+    "videos": "Videos"
+  },
+  "guides": {
+    "questions": "Questions and answers",
+    "allPrices": "All prices",
+    "allQuestions": "All questions",
+    "readMore": "Read more",
+    "lesson": "How a lesson goes"
   }
 }

@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 27 Dec 2026, evening — audit work CLOSED)
+# HANDOFF — read this first (last updated 30 Dec 2026 — the growth system is LIVE (`7473be3`) and merged into `main` (PR #7); AI Ustaz answers again; next: Google access, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -15,9 +15,10 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | `297454e` — PR #6 merged 27 Dec 2026 (on the owner's go-ahead). Same code as production; only HANDOFF text differs. |
-| **Production** (tibyaanacademy.com) | runs commit **`de9a26c`** (branch `claude/adoring-allen-8m52d3`, everything in PR #6), deployed 25 Dec 2026 on the owner's say-so. *Ahead* of `main`. |
-| Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (draft, open). Latest preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
+| `main` | holds everything production runs: PR #7 (growth system) merged 30 Dec 2026 on the owner's word. |
+| **Production** (tibyaanacademy.com) | runs commit **`7473be3`** (branch `claude/adoring-planck-qa38dk`, PR #7), deployed 30 Dec 2026 about 07:23 UTC on the owner's say-so: `tibyaan-academy-5myoyzpsb-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-1jc5gf0ry-hire-ai-1.vercel.app` (`2e0d80c`, new key, old sitemap). |
+| Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
+| Branch `claude/adoring-planck-qa38dk` | the growth system (sections 10 and 11), PR **#7**, merged 30 Dec. New work starts again from `main` under the same name. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -227,7 +228,9 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    app name, logo, home `https://tibyaanacademy.com/en`, privacy `/en/privacy`,
    terms `/en/terms`, authorized domains `tibyaanacademy.com` and `supabase.co`;
    publish; submit verification.
-4. **GA4** → Admin → Events → mark `enrollment_submit` as key event.
+4. ~~GA4 key event~~ — `enrollment_submit` marked (27 Dec). It is the only
+   enquiry event, on production and on the growth branch, and the one to import
+   into Google Ads.
 5. **Revoke old tokens**: Supabase token `claude-code-audit` and any token ever pasted in chat.
    The Supabase token Claude used is already invalid; a **new write token** is
    needed (secure form) for the bot deletion and the post-deploy email templates.
@@ -239,7 +242,8 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    table (checked). Back up `auth.users` rows before deleting — **the project
    has no backups**.
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
-8. Test the preview, then say **"production deploy karo"**.
+8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
+9. Google access for the weekly report (section 11, `docs/growth/access-guide.md`).
 
 ## 7. Known, deliberately not done yet
 
@@ -255,9 +259,172 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 - Schema changes ship with their migration (`docs/schema-and-migrations.md`).
 - Report your own mistakes plainly.
 
+## 11. Claude runs the growth system on a schedule (29 Dec 2026) — running since 30 Dec 2026
+
+The owner's words: Claude is to run the system itself, on its own schedule, tell
+them by email or WhatsApp whenever an approval is needed, and prefer free ways.
+
+- Owner's guide: `docs/growth/claude-schedule.md`. Rules: CLAUDE.md → "Growth".
+- **Switched on 30 Dec.** The owner made the key on Admin → Growth and saved it in
+  the settings of the cloud environment `tibyaan-growth` (Network secrets: host
+  `tibyaanacademy.com`, header `Authorization`, prefix `Bearer`). A new key ends
+  the old one, so it must then be saved there again.
+- **First real run, 30 Dec 06:17 UTC:** one article for Ramadan saved as
+  `pending_review`, approval email accepted (`emailed: true`). No lesson: 12 old
+  ones were waiting, and the queue stops at four. Ten of those twelve repeat a
+  subject that is already live; one (the old woman, 2026-10-25) may rest on a story
+  without a source.
+- **Same day, by the owner:** the article approved (live), the twelve old lessons
+  rejected, so new lessons can be written again.
+- **Claude key of the site.** Until 30 Dec Anthropic answered 401 "invalid
+  x-api-key" to production's `ANTHROPIC_API_KEY` (last changed 13 Oct), so AI
+  Ustaz, the teacher assistant, tajweed check and the site's own writer were
+  down. The owner replaced it and production was built again. **Works:** AI Ustaz
+  answered the owner on 30 Dec (screenshot). `/api/health` cannot tell, it only
+  looks whether the variable exists. The scheduled Claude does not use this key.
+- **Sitemap fix `7473be3`, live since 30 Dec.** Vercel served the build's copy as a
+  static file, so an approved article reached the sitemap only with the next
+  deploy. Now it is made on every request (checked live: age 0, not cached).
+- The owner's word for a production deploy has to be typed in the deploy session
+  itself, "Tibyaan: PRODUCTION DEPLOY"; a word relayed from here is refused there.
+- **Approved by the owner on 30 Dec, live, and in the sitemap without a deploy:** the
+  Urdu article on finishing the Quran in Ramadan and the English lesson on Rabbana
+  atina. The approval emails reach the inbox, not Spam (owner).
+- **Google turns new service accounts away.** Search Console and Analytics answer
+  "email not found" when a service account made after about 23 April 2026 is added
+  as a user. Google knows, no fix was announced, and a report of 8 December still
+  has it (found by search; Google's own pages could not be opened from here). So
+  the way in the access guide until 30 Dec would have failed. The owner already
+  has a Google project "In production" for the login; signing in with it is the
+  way being built next.
+- **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
+  in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
+  sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is
+  checked in search extracts of that site and the draft says so; the reviewer opens
+  the link once. sunnah.com has an official API with a key, if the owner wants one.
+- The scheduled tasks exist since 29 Dec, in the owner's Claude account:
+  "Tibyaan: dars aur mazameen likhna" (Mon, Wed, Fri 10:37 Pakistan) and
+  "Tibyaan: hafta-war growth jaiza" (Saturday 10:38). They run in a cloud
+  environment of their own, `tibyaan-growth`, which can reach
+  only tibyaanacademy.com and those three, and holds no Vercel or database access. Their prompts are
+  complete in themselves and are changed there, not in this repository.
+- **Tested** on a local production build with a local database and mocked email:
+  who may use the key, refused drafts, saved drafts, rewrites, approval, share
+  text, message limit, reminders, and the paid writer standing back and taking
+  over.
+- **Checked live after the deploy (29 Dec), reading only:** all 151 sitemap
+  addresses answer 200, each names itself as canonical and has its own title and
+  a description; the new routes refuse without the key (401); Admin sends to the
+  login and keeps the address; eight pages at phone and laptop size show no
+  script error and no sideways scroll. **Not tested live:** sign-in, an enquiry,
+  what the approval email looks like in the inbox, AI Ustaz.
+- `docs/migration-enquiry-attribution.sql` was run on production by the owner on
+  30 Dec (screenshot: "Statement executed successfully"). Works: an enquiry of the
+  same day shows "Came from: Direct" in the admin list.
+- WhatsApp to the owner was left out: Meta bills business messages and wants
+  approved templates. Email and the Claude app's own notification are free.
+
 ## 9. Where the history is
 
 - `docs/audit-2026-12.md` — the December audit (Roman Urdu), findings 1–16 and fix status.
 - `docs/AUDIT-2026-09.md`, `docs/phase-*` — earlier phases.
 - `docs/silent-failure-sites.md` — the silent-failure register.
-- PR #5 (merged) and PR #6 (open) descriptions on GitHub.
+- PR #5, #6, #7 and #8 (all merged) descriptions on GitHub.
+
+## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 to 28 Dec 2026) — LIVE since 29 Dec 2026
+
+Owner's guides in Roman Urdu: `docs/growth/README.md`, `access-guide.md`,
+`ads-plan.md`. Technical rules: CLAUDE.md → "Growth".
+
+- **Urgent part: the AI.** Anthropic's documentation says the model production
+  names (`claude-sonnet-4-5-20250929`) was retired on 30 Nov 2026. If so, AI
+  Ustaz, dars, quizzes and spam checks have answered errors since then. Read in
+  the documentation, **not confirmed on production**. This branch moves every
+  call to one constant, `src/lib/claude/model.ts`.
+- Article engine (Mon/Wed/Fri), weekly growth report (Friday), Admin → Growth,
+  IndexNow, enquiry emails with the ad source, cookie consent and pixels,
+  `/free-trial`, Google Ads files for five countries.
+- **Tested** on a local database with Claude, Google and Meta **mocked**. Never
+  run against the real services. No CSV has been imported into Google Ads.
+- **Deploy order:** back up → `docs/migration-enquiry-attribution.sql` (one
+  nullable column) → deploy. If the deploy lands first nothing breaks:
+  enquiries are saved without their source and an alert says so.
+- **After the deploy:** ask AI Ustaz one question; send one test enquiry and see
+  the email arrive; open `/api/blog/generate` once with the cron secret and
+  look at the article in Content Review.
+- **Added 27 Dec, on the owner's go-ahead** ("pehle duplicate adjust karo, phir
+  plan start karo, ehtiyat ke sath"):
+  - *Duplicates.* Nothing was deleted and every old address still opens. 165
+    article addresses hold 77 real texts; the other 88 now name their original
+    in the canonical, `og:url` and JSON-LD, and only the 77 are in the sitemap.
+    Checked against a copy of the 33 live articles. Old `/dars/<id>` links
+    redirect. Teacher profiles no longer claim to be the home page; one with a
+    bio under 150 characters is `noindex` (5 of 6 today). No screen
+    lets anyone edit a bio yet.
+  - *Country and course pages* answer real questions in five languages, with
+    fees from the pricing config (`src/lib/data/questions.ts`,
+    `country-questions.ts`, `course-guides.ts`).
+  - *Ramadan* topics are written first while `isRamadanSeason()` is true. To be
+    useful in 2027 they must be approved by about 15 January.
+  - *Weekly report* also reads GA4 when `GA4_PROPERTY_ID` is set.
+  - `docs/growth/outreach-kit.md`: messages for the owner to send.
+- **Added 28 Dec** (the owner asked for a full review, dars twice a week, and
+  reviews mentioned where needed):
+  - *Dars* are written on Tuesday and Thursday into the review queue
+    (`src/lib/content/dars-queue.ts`). The writer is given the titles we already
+    have, and the job stops while four lessons wait.
+  - *Repeated lessons.* 14 of the 33 live lessons repeat another one. Nothing
+    was deleted: `src/lib/content/repeated-dars.ts` points Google to the kept
+    lesson and leaves the repeat out of the lists. Removing a line undoes it.
+    The sitemap now holds 51 lesson addresses, 151 in all.
+  - *Reviews.* What the site already showed was left as it was, on the owner's
+    word. New: an enrolled student writes one from My Courses, an admin approves
+    it, and only then does it appear on the home, course, country, free-trial and
+    `/reviews` pages. It used to approve itself when the AI score was low, and
+    the AI check had always failed for want of a cookie.
+  - *Empty lists* (`/reviews`, `/group-classes`, `/dars-circles`) stay out of
+    Google until they have something (`src/lib/content/live-sections.ts`).
+  - *Phones.* Lighthouse, local production build, before → after: home 70 → 94,
+    Hifz course 74 → 98, pricing 69 → 93. Page headers no longer wait for the
+    scripts. `/ur` stays near 71: its opening text is shorter than the cookie
+    question, so Chrome times the page by that.
+  - *Lessons and places.* The lesson writer had to put one country page link in
+    every lesson, which is where "online Quran classes in Germany" inside a
+    hadith came from. It now links to one course and names no place. Google
+    descriptions no longer run the heading into the first sentence.
+  - *Reading.* `@tailwindcss/typography` was never installed, so every `prose`
+    class did nothing and links in lessons looked like plain words. Now it is.
+  - `docs/growth/articles-and-links.md`: what an article is and is not, where
+    real links come from, who does what. There are **no articles on the site
+    yet**; the 33 published pieces are all lessons.
+- **LIVE since 29 Dec 2026: the 22 lessons of 28 Sep to 20 Oct are clean.** They
+  were padded with city lists and phrases in other languages. The owner ran
+  `docs/clean-dars-place-names.sql` in Neon's SQL Editor on **production**, on
+  their own word, before any deploy: 22 cleaned, 22 old copies kept in the table
+  `daily_dars_before_cleaning` (undo is in the file's header, drop the table only
+  when the owner says so). All 110 live pages checked, addresses unchanged. The
+  file also ran on a backup branch first. The owner chose not to give a Neon API
+  key: database work goes through them, as files that can be pasted.
+- **Decisions the owner still has to make:**
+  - Three of the cleaned lessons (`2026-09-28`, `2026-10-13`, `2026-10-18`) quote
+    "Seek knowledge from the cradle to the grave" as a hadith.
+    Scholars say it is not one. Left as it was: a ruling for the owner's ustaz.
+  - The three lessons on wiping over socks disagree on when the 24 hours start.
+    A scholar has to say which is right. Left for now, on the owner's word.
+- **Open with the owner:** the record behind the reviews and figures shown on the
+  site. Settle it before any paid advert. Left as they were for now.
+- Owner must read section 6 of `/privacy` before the deploy: it now describes
+  the advertising cookies.
+- Figures the site states without a record behind them are listed in
+  `access-guide.md`. Settle them before paying for adverts.
+
+**Live site read on 25 Dec 2026 (nothing changed there):**
+
+- `/api/health` answers 503: `STRIPE_SECRET_KEY` is missing. Nobody can pay on
+  the site. Settle this before paying for adverts. Left for now, on the owner's
+  word (28 Dec).
+- The newest lesson online is dated 20 Oct. Lessons wait for approval, and the
+  audit found the admin review screens broken until December, so a backlog is
+  likely in `/admin/content-review`. Not checked in the database.
+- `/fr/dars/…` shows English text under a French address. 33 lessons and
+  articles make 170 sitemap addresses; this branch lists only real languages.

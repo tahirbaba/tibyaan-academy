@@ -30,7 +30,6 @@
     "emailPlaceholder": "email@anda.com",
     "password": "Kata Sandi",
     "passwordPlaceholder": "Kata sandi Anda",
-    "newPasswordPlaceholder": "Minimal 8 karakter",
     "confirmPassword": "Konfirmasi Kata Sandi",
     "fullName": "Nama Lengkap",
     "fullNamePlaceholder": "Nama lengkap Anda",
@@ -51,7 +50,8 @@
     "parentWhatsapp": "Nomor WhatsApp Orang Tua",
     "parentWhatsappPlaceholder": "+62-812-3456789",
     "addPhoto": "Tambah Foto Profil",
-    "rememberMe": "Ingat saya"
+    "rememberMe": "Ingat saya",
+    "newPasswordPlaceholder": "Minimal 8 karakter"
   },
   "onboarding": {
     "title": "Ayo Mulai!",
@@ -475,7 +475,11 @@
     "languages": "Bahasa",
     "madeWith": "Dibuat dengan nilai-nilai Islam",
     "rights": "Hak cipta dilindungi",
-    "refundPolicy": "Kebijakan Pengembalian Dana"
+    "refundPolicy": "Kebijakan Pengembalian Dana",
+    "teachers": "Guru Kami",
+    "pricing": "Biaya",
+    "faq": "Tanya Jawab",
+    "countries": "Negara"
   },
   "coursesPage": {
     "title": "Kursus Kami",
@@ -660,14 +664,8 @@
     "aalimSyllabusDesc4": "Muwaththa Imam Malik, Thahawi, Hidayah, Spesialisasi & Ijazah",
     "showAllParas": "Tampilkan 30 Juz",
     "showLess": "Tampilkan Lebih Sedikit",
-    "faq1Q": "Bagaimana kelas langsung bekerja?",
-    "faq1A": "Anda mendapat kelas video 1-on-1 dengan guru berkualifikasi melalui Google Meet. Setiap kelas 30 menit.",
     "faq2Q": "Bisakah saya beralih antar paket?",
-    "faq2A": "Ya, Anda bisa upgrade atau downgrade paket kapan saja dari dashboard Anda.",
-    "faq3Q": "Apakah Ustaz AI tersedia sepanjang hari?",
-    "faq3A": "Ya! Ustaz AI tersedia 24/7 dalam semua 5 bahasa untuk menjawab pertanyaan Anda.",
-    "faq4Q": "Apa yang terjadi setelah uji coba gratis?",
-    "faq4A": "Setelah 5 hari, Anda bisa memilih untuk berlangganan paket. Tidak ada biaya otomatis — Anda yang memutuskan."
+    "faq2A": "Ya, Anda bisa upgrade atau downgrade paket kapan saja dari dashboard Anda."
   },
   "pricingPage": {
     "title": "Harga Sederhana dan Transparan",
@@ -1128,7 +1126,8 @@
     "shareArticle": "Bagikan Artikel",
     "startTrial": "Mulai Uji Coba Gratis Hari Ini",
     "startTrialDesc": "Mulai perjalanan belajar Quran Anda dengan Tibyaan Academy — 5 hari gratis.",
-    "startTrialButton": "Uji Coba Gratis"
+    "startTrialButton": "Uji Coba Gratis",
+    "onlyInLanguage": "Halaman ini untuk saat ini hanya tersedia dalam bahasa {language}."
   },
   "admin": {
     "title": "Panel Admin",
@@ -1221,7 +1220,8 @@
     "sidebarContentReview": "Tinjauan Konten",
     "sidebarEmailDelivery": "Pengiriman Email",
     "sidebarCohorts": "Kelas Grup",
-    "sidebarPricing": "Harga"
+    "sidebarPricing": "Harga",
+    "sidebarGrowth": "Pertumbuhan"
   },
   "notifications": {
     "title": "Notifikasi",
@@ -1248,12 +1248,18 @@
     "yourRating": "Penilaian Anda",
     "reviewPlaceholder": "Bagikan pengalaman Anda dengan kursus ini...",
     "submitReview": "Kirim Ulasan",
-    "reviewSubmitted": "Ulasan terkirim! Akan muncul setelah moderasi.",
+    "reviewSubmitted": "Terima kasih! Ulasan Anda akan tampil setelah kami setujui.",
     "averageRating": "Rating Rata-rata",
     "totalReviews": "Total Ulasan",
     "noReviews": "Belum ada ulasan. Jadilah yang pertama!",
     "verifiedStudent": "Siswa Terverifikasi",
-    "featuredReview": "Ditampilkan"
+    "featuredReview": "Ditampilkan",
+    "student": "Siswa",
+    "fromStudents": "Ulasan dari siswa kami",
+    "howWeCollect": "Hanya siswa yang terdaftar di kursus yang dapat menulis ulasan. Kami membaca setiap ulasan sebelum diterbitkan dan tidak pernah mengubah kata-katanya.",
+    "seeAll": "Lihat semua ulasan",
+    "publishNote": "Setelah kami setujui, ulasan Anda tampil di situs kami dengan nama depan Anda.",
+    "reviewFailed": "Ulasan Anda tidak terkirim. Silakan coba lagi."
   },
   "referral": {
     "title": "Referensikan Teman",
@@ -1357,7 +1363,7 @@
   },
   "privacyPage": {
     "title": "Kebijakan Privasi",
-    "lastUpdated": "Terakhir diperbarui: Maret 2026",
+    "lastUpdated": "Terakhir diperbarui: Desember 2026",
     "section1Title": "Informasi yang Kami Kumpulkan",
     "section1Content": "Kami mengumpulkan informasi pribadi yang Anda berikan saat membuat akun, termasuk nama, alamat email, dan informasi pembayaran Anda. Kami juga mengumpulkan data penggunaan seperti kemajuan pelajaran, nilai kuis, dan analitik pembelajaran untuk meningkatkan pengalaman Anda.",
     "section2Title": "Bagaimana Kami Menggunakan Informasi Anda",
@@ -1367,7 +1373,9 @@
     "section4Title": "Privasi Anak-Anak",
     "section4Content": "Kami menangani privasi anak-anak dengan serius. Untuk siswa di bawah 13 tahun, kami memerlukan persetujuan orang tua sebelum pembuatan akun. Orang tua dapat meninjau, mengubah, atau menghapus informasi anak mereka kapan saja dengan menghubungi kami.",
     "section5Title": "Hubungi Kami",
-    "section5Content": "Jika Anda memiliki pertanyaan tentang kebijakan privasi ini atau data pribadi Anda, silakan hubungi kami di academytibyaan@gmail.com. Kami akan merespons pertanyaan Anda dalam 30 hari."
+    "section5Content": "Jika Anda memiliki pertanyaan tentang kebijakan privasi ini atau data pribadi Anda, silakan hubungi kami di academytibyaan@gmail.com. Kami akan merespons pertanyaan Anda dalam 30 hari.",
+    "section6Title": "Cookie dan Iklan",
+    "section6Content": "Kami menggunakan Google Analytics untuk memahami bagaimana situs kami digunakan. Jika Anda menyetujui cookie, kami juga dapat menggunakan alat pengukuran dari Google, Meta (Facebook dan Instagram), dan TikTok untuk mengetahui iklan mana yang membawa Anda ke sini. Alat ini menerima alamat halaman yang Anda kunjungi di situs publik kami dan informasi bahwa Anda mengirim pertanyaan atau mendaftar. Kami tidak mengirimkan nama, email, nomor telepon, atau kursus yang Anda pilih; alat ini tidak berjalan di dalam akun siswa, guru, atau admin; dan kami tidak membuat daftar audiens iklan dari kunjungan Anda. Jika Anda setuju, kami mengingat hingga 90 hari iklan atau situs mana yang membawa Anda. Saat Anda mengirim pertanyaan, kami menyimpan data kontak Anda bersama sumber tersebut agar dapat menjawab Anda. Anda dapat mengubah pilihan kapan saja melalui “Pengaturan cookie” di bagian bawah halaman."
   },
   "termsPage": {
     "title": "Syarat & Ketentuan",
@@ -1576,8 +1584,8 @@
     "comingSoon": "Segera hadir — Video para guru"
   },
   "dailyDarsSection": {
-    "title": "Dars Harian",
-    "subtitle": "Manfaatkan pelajaran Islam harian dan pengingat kami",
+    "title": "Dars Mingguan",
+    "subtitle": "Pelajaran dan pengingat Islam baru setiap minggu",
     "readMore": "Baca Selengkapnya",
     "viewAll": "Lihat Semua Dars"
   },
@@ -1865,6 +1873,37 @@
     "doneTitle": "Kata sandi diubah",
     "doneBody": "Mengarahkan ke dasbor Anda…"
   },
+  "consent": {
+    "title": "Cookie",
+    "body": "Bolehkah kami memakai cookie untuk mengetahui iklan dan halaman mana yang membantu keluarga menemukan kami?",
+    "promise": "Tidak ada yang disimpan untuk iklan tanpa persetujuan Anda.",
+    "policy": "Kebijakan privasi",
+    "accept": "Setuju",
+    "reject": "Tidak, terima kasih",
+    "settings": "Pengaturan cookie"
+  },
+  "freeTrialPage": {
+    "metaTitle": "Coba 5 Hari Gratis: Kelas Quran Online Langsung",
+    "metaDescription": "Belajar Quran privat lewat Zoom dengan guru langsung. Coba 5 hari gratis tanpa kartu kredit. Beri tahu negara dan kursus Anda, kami atur jadwalnya.",
+    "titleNazra": "Belajar membaca Al-Quran, privat dengan guru langsung",
+    "titleHifz": "Menghafal Al-Quran, privat dengan guru langsung",
+    "titleArabic": "Belajar bahasa Arab, privat dengan guru langsung",
+    "titleAalim": "Belajar kursus Aalim online dengan guru langsung",
+    "subtitle": "Kelas lewat Zoom dari rumah, pada waktu yang cocok untuk keluarga Anda. Coba 5 hari gratis.",
+    "point1": "Satu murid, satu guru",
+    "point2": "Anda memilih hari dan jamnya",
+    "point3": "Tanpa kartu kredit untuk masa coba",
+    "point4": "Tidak ada tagihan otomatis setelah selesai",
+    "formTitle": "Minta masa coba gratis",
+    "formSubtitle": "Hanya satu menit. Kami membalas lewat WhatsApp dalam 24 jam.",
+    "stepsTitle": "Langkah berikutnya",
+    "step1": "Anda mengirim formulir.",
+    "step2": "Kami menghubungi Anda lewat WhatsApp untuk menentukan hari dan jam.",
+    "step3": "Anda bertemu guru di Zoom. Cukup dengan ponsel, tablet, atau komputer.",
+    "priceTitle": "Biaya setelah masa coba",
+    "priceLink": "Lihat semua harga",
+    "whatsapp": "Tanya lewat WhatsApp"
+  },
   "passwordStrength": {
     "label": "Kekuatan kata sandi",
     "weak": "Lemah",
@@ -1872,5 +1911,21 @@
     "good": "Baik",
     "strong": "Kuat",
     "hint": "Gunakan 12 karakter atau lebih dengan angka dan simbol."
+  },
+  "teacherProfile": {
+    "metaTitle": "{name}, guru Al-Quran online",
+    "metaDescription": "Belajar online bersama {name} di Tibyaan Academy. Coba 5 hari gratis.",
+    "rating": "Nilai {rating}",
+    "students": "{count} siswa",
+    "years": "Pengalaman {count} tahun",
+    "certifications": "Sertifikat",
+    "videos": "Video"
+  },
+  "guides": {
+    "questions": "Tanya jawab",
+    "allPrices": "Semua harga",
+    "allQuestions": "Semua pertanyaan",
+    "readMore": "Baca juga",
+    "lesson": "Jalannya satu pelajaran"
   }
 }

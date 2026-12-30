@@ -295,7 +295,7 @@ export default async function VideoPage({ params }: Props) {
           </p>
           <Link
             href="/signup"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition-colors"
           >
             Start Free Trial
           </Link>

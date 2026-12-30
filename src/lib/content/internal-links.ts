@@ -1,19 +1,3 @@
-import { desc, eq } from "drizzle-orm";
-import { getDb } from "@/lib/db";
-import { postCountryLinks } from "@/lib/db/schema";
-
-/** The eight country landing pages, with the locale each one is written for. */
-export const COUNTRY_PAGES = [
-  { country: "UK", path: "/en/uk", label: "online Quran classes in the UK" },
-  { country: "USA", path: "/en/usa", label: "online Quran classes in the USA" },
-  { country: "UAE", path: "/en/uae", label: "online Quran classes in the UAE" },
-  { country: "Canada", path: "/en/canada", label: "online Quran classes in Canada" },
-  { country: "Australia", path: "/en/australia", label: "online Quran classes in Australia" },
-  { country: "Germany", path: "/en/germany", label: "online Quran classes in Germany" },
-  { country: "Indonesia", path: "/id/indonesia", label: "kelas Quran online di Indonesia" },
-  { country: "Saudi Arabia", path: "/ar/saudi", label: "تعلم القرآن أونلاين في السعودية" },
-] as const;
-
 export const COURSE_PAGES = [
   { key: "nazra", path: "/en/courses/nazra-quran", label: "Nazra Quran course" },
   { key: "hifz", path: "/en/courses/hifz-quran", label: "Hifz Quran course" },
@@ -29,11 +13,6 @@ const CATEGORY_TO_COURSE: Record<string, (typeof COURSE_PAGES)[number]["key"]> =
   fiqh: "aalim",
   seerah: "aalim",
 };
-
-export interface InternalLinkPlan {
-  course: (typeof COURSE_PAGES)[number];
-  country: (typeof COUNTRY_PAGES)[number];
-}
 
 export function pickCourseLink(categoryOrTopic: string): (typeof COURSE_PAGES)[number] {
   const direct = CATEGORY_TO_COURSE[categoryOrTopic.toLowerCase()];
@@ -51,70 +30,16 @@ export function pickCourseLink(categoryOrTopic: string): (typeof COURSE_PAGES)[n
 }
 
 /**
- * The country page that has gone longest without a link from a post — a country
- * that has never been linked wins outright. This is what stops every post from
- * pointing at all eight.
+ * Prompt fragment for the one link a lesson may contain.
+ *
+ * It used to demand a country page link as well, which is how sentences about
+ * "online Quran classes in Germany" ended up inside hadith lessons. A lesson is
+ * read everywhere; the country pages are linked from the footer of every page.
+ * The call to action under the lesson is the page template's own.
  */
-export async function pickCountryLink(): Promise<(typeof COUNTRY_PAGES)[number]> {
-  try {
-    const db = getDb();
-    const lastLinkedAt = new Map<string, number>();
-
-    for (const entry of COUNTRY_PAGES) {
-      const rows = await db
-        .select({ createdAt: postCountryLinks.createdAt })
-        .from(postCountryLinks)
-        .where(eq(postCountryLinks.country, entry.country))
-        .orderBy(desc(postCountryLinks.createdAt))
-        .limit(1);
-
-      if (rows.length === 0) return entry; // never linked — take it now
-      lastLinkedAt.set(entry.country, rows[0].createdAt.getTime());
-    }
-
-    return [...COUNTRY_PAGES].sort(
-      (a, b) => lastLinkedAt.get(a.country)! - lastLinkedAt.get(b.country)!
-    )[0];
-  } catch {
-    // DB unreachable — rotate deterministically by day so it still varies.
-    const day = Math.floor(Date.now() / 86_400_000);
-    return COUNTRY_PAGES[day % COUNTRY_PAGES.length];
-  }
-}
-
-export async function planInternalLinks(
-  categoryOrTopic: string
-): Promise<InternalLinkPlan> {
-  return {
-    course: pickCourseLink(categoryOrTopic),
-    country: await pickCountryLink(),
-  };
-}
-
-/** Record the country link so the next post picks a different one. */
-export async function recordCountryLink(
-  country: string,
-  postType: "dars" | "blog",
-  postSlug: string
-): Promise<void> {
-  try {
-    const db = getDb();
-    await db.insert(postCountryLinks).values({ country, postType, postSlug });
-  } catch (err) {
-    console.error("[internal-links] failed to record country link:", err);
-  }
-}
-
-/**
- * Prompt fragment describing the exact links a post may contain. Deliberately
- * caps at two contextual links — the CTA block rendered by the page template is
- * separate and is not counted here.
- */
-export function internalLinkInstructions(plan: InternalLinkPlan): string {
-  return `Internal linking rules — follow exactly:
-- Include AT MOST 3 and AT LEAST 2 contextual links in the body, woven into sentences where they genuinely help the reader.
-- Exactly one link to this course page: ${plan.course.path} (anchor text describing the ${plan.course.label}).
-- Exactly one link to this country page: ${plan.country.path} (anchor text about ${plan.country.label}).
-- Do NOT link to any other country page. Do NOT list or mention all eight countries.
+export function internalLinkInstructions(course: (typeof COURSE_PAGES)[number]): string {
+  return `Internal linking rules, follow exactly:
+- Exactly one link in the body, to ${course.path}, in a sentence where a reader who wants to study this subject further would use it (anchor text describing the ${course.label}).
+- No other link.
 - Do NOT add a closing call-to-action block; the page template renders its own.`;
 }

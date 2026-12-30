@@ -53,7 +53,7 @@ export async function generateAndStorePoster(slug: string): Promise<PosterResult
     if (!row) return { ok: false, reason: "Dars not found" };
 
     const response = await renderPoster({
-      title: row.titleEn || "Daily Dars",
+      title: row.titleEn || "Dars",
       category: CATEGORY_LABELS[row.category] ?? row.category,
       categoryKey: row.category,
       citation: row.sourceReference,

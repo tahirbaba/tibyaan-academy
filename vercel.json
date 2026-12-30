@@ -8,11 +8,11 @@
   "crons": [
     {
       "path": "/api/blog/generate",
-      "schedule": "0 6 * * *"
+      "schedule": "0 6 * * 1,3,5"
     },
     {
       "path": "/api/dars/generate",
-      "schedule": "0 5 * * *"
+      "schedule": "0 5 * * 2,4"
     },
     {
       "path": "/api/recordings/cleanup",
@@ -25,6 +25,14 @@
     {
       "path": "/api/dars-circles/reminders",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/seo/weekly",
+      "schedule": "0 4 * * 5"
+    },
+    {
+      "path": "/api/growth/reminder",
+      "schedule": "20 3 * * *"
     },
     {
       "path": "/api/alerts/canary",

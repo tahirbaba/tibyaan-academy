@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { completeOnboarding, completeTeacherOnboarding } from "./actions";
 import { createClient } from "@/lib/supabase/client";
+import { trackSignUp } from "@/lib/analytics";
 
 const courseOptions = [
   {
@@ -133,6 +134,7 @@ export default function OnboardingPage() {
           setSaving(false);
           return;
         }
+        trackSignUp();
       } catch {
         setError("Something went wrong. Please try again.");
         setSaving(false);
@@ -388,7 +390,7 @@ export default function OnboardingPage() {
                       <span className="font-bold text-lg">
                         {t("plan1Title")}
                       </span>
-                      <Badge className="bg-accent text-white">Popular</Badge>
+                      <Badge className="bg-accent text-accent-foreground">Popular</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
                       {t("plan1Desc")}

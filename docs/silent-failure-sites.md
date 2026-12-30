@@ -372,3 +372,27 @@ and acted on everywhere it should be) or do not offer it. Enforcing is_banned â€
 block login, exclude from every email and scheduled job, keep visible in admin â€”
 is Phase 2 work, because "disable" must mean disabled before an account is
 disabled on the strength of it.
+
+## Found while building the growth system (25 December 2026)
+
+Each reported success, or nothing at all, while producing nothing useful.
+
+| Site | What it looked like | What was true | Now |
+|---|---|---|---|
+| Every Claude call | An agent log row with status "error" | Anthropic retired the model on 30 November, after which calls answer 404 (read in their documentation, not seen on production) | One model constant; a durable API error alerts on its first occurrence |
+| Weekly SEO report (Inngest) | "Status: Active" by email every week | It counted posts and measured nothing | `/api/seo/weekly`; a part that cannot be read is named in the report and the run fails |
+| Blog queue (Inngest) | An article in five languages | The same English text in all five columns | Removed; one article, one language |
+| New enquiry | A row in a table | Nobody was told | Emailed at once; a failed email alerts |
+| Admin enquiries and content review | An empty list | The request had failed | The screen says it could not load |
+| Sitemap | A valid file | A database error silently dropped every article | Alerts and errors; Google keeps its last good copy |
+| Old article pages | "Article not found" | The database was unreachable | A 500, so that Google does not drop the page |
+
+`pickCountryLink()` and `recordCountryLink()` in `internal-links.ts`, which
+swallowed database errors, are gone: lessons no longer carry a country link.
+
+## Found after the growth system went live (30 December 2026)
+
+| Site | What it looked like | What was true | Now |
+|---|---|---|---|
+| Sitemap refresh | `revalidate = 3600` in the code, a valid file, status 200 | Vercel served the build's copy as a static file and never made a new one, so an approved article was missing until the next deploy | Made on every request (`dynamic = "force-dynamic"`) |
+| `ANTHROPIC_API_KEY` in `/api/health` | "set" | Anthropic rejected the key (401); health only looks whether the variable exists | Owner replaced the key; the cron's own alert is what reports it |

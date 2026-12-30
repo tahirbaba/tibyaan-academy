@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { dailyDars } from "@/lib/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { and, desc, notInArray } from "drizzle-orm";
 import { publishedDars } from "@/lib/content/publication";
+import { REPEATED_DARS } from "@/lib/content/repeated-dars";
+import { openingText } from "@/lib/markdown";
+
+function excerpt(content: string | null): string | null {
+  return content ? openingText(content, 110) : null;
+}
 
 /**
  * GET /api/dars/recent
@@ -29,7 +35,7 @@ export async function GET() {
         createdAt: dailyDars.createdAt,
       })
       .from(dailyDars)
-      .where(publishedDars())
+      .where(and(publishedDars(), notInArray(dailyDars.slug, REPEATED_DARS)))
       .orderBy(desc(dailyDars.createdAt))
       .limit(3);
 
@@ -41,9 +47,8 @@ export async function GET() {
       titleAr: r.titleAr,
       titleFr: r.titleFr,
       titleId: r.titleId,
-      // Provide a short excerpt from English content
-      excerptEn: r.contentEn ? r.contentEn.substring(0, 100) : null,
-      excerptUr: r.contentUr ? r.contentUr.substring(0, 100) : null,
+      excerptEn: excerpt(r.contentEn),
+      excerptUr: excerpt(r.contentUr),
       category: r.category,
       publishedAt: r.publishedAt?.toISOString() ?? r.createdAt.toISOString(),
       createdAt: r.createdAt.toISOString(),

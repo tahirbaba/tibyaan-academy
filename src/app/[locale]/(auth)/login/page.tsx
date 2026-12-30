@@ -37,6 +37,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     formData.append("locale", locale);
+    formData.append("next", searchParams.get("redirect") ?? "");
     const result = await loginWithEmail(formData);
     if (result?.error) {
       setError(result.error);
@@ -184,7 +185,7 @@ export default function LoginPage() {
           <Link href="/signup" className="block">
             <Button
               variant="outline"
-              className="w-full h-12 border-accent text-accent hover:bg-accent hover:text-white font-semibold"
+              className="w-full h-12 border-accent text-foreground hover:bg-accent hover:text-accent-foreground font-semibold"
             >
               {t("startTrial")}
             </Button>

@@ -1,78 +1,47 @@
-import { getDb } from "@/lib/db";
-import { dailyDars, blogPosts } from "@/lib/db/schema";
 import { BaseAgent } from "./base-agent";
 import type { AgentName, AgentTask } from "./types";
+import type { SiteLocale } from "@/lib/content/languages";
 import {
-  internalLinkInstructions,
-  planInternalLinks,
-  recordCountryLink,
-} from "@/lib/content/internal-links";
-
-const DARS_CATEGORIES = ["quran", "hadith", "fiqh", "seerah", "dua"] as const;
-
-const COUNTRY_SEO = [
-  {
-    country: "UK",
-    mention: "Muslims in the United Kingdom — London, Birmingham, Manchester, Bradford",
-    keywords: ["online Quran classes UK", "Islamic education United Kingdom", "Quran tutor London", "learn Arabic UK", "Muslim school online UK"],
-  },
-  {
-    country: "USA",
-    mention: "Muslims across the United States — New York, Chicago, Houston, Los Angeles, Dearborn",
-    keywords: ["online Quran classes USA", "Islamic school America", "Quran tutor New York", "learn Quran online United States", "Muslim education USA"],
-  },
-  {
-    country: "UAE",
-    mention: "Muslims in the UAE — Dubai, Abu Dhabi, Sharjah",
-    keywords: ["online Quran classes UAE", "Islamic education Dubai", "Quran tutor Abu Dhabi", "learn Arabic UAE", "Muslim school Dubai"],
-  },
-  {
-    country: "Canada",
-    mention: "Muslims in Canada — Toronto, Vancouver, Calgary, Montreal",
-    keywords: ["online Quran classes Canada", "Islamic education Canada", "Quran tutor Toronto", "learn Arabic Canada", "Muslim school online Canada"],
-  },
-  {
-    country: "Australia",
-    mention: "Muslims in Australia — Sydney, Melbourne, Brisbane, Perth",
-    keywords: ["online Quran classes Australia", "Islamic school Australia", "Quran tutor Sydney", "learn Arabic Australia", "Muslim education Melbourne"],
-  },
-  {
-    country: "Indonesia",
-    mention: "umat Muslim di Indonesia — Jakarta, Surabaya, Bandung, Medan",
-    keywords: ["kelas Quran online Indonesia", "madrasah online Indonesia", "belajar Quran online", "pendidikan Islam online Indonesia", "guru Quran online"],
-  },
-  {
-    country: "Germany",
-    mention: "Muslime in Deutschland — Berlin, Hamburg, Köln, München, Frankfurt",
-    keywords: ["Quran Unterricht online Deutschland", "islamische Bildung online", "Arabisch lernen online Deutschland", "Quran lernen Deutschland", "muslimische Schule online"],
-  },
-  {
-    country: "Saudi Arabia",
-    mention: "المسلمين في المملكة العربية السعودية — الرياض، جدة، مكة المكرمة",
-    keywords: ["تعلم القرآن أونلاين", "التعليم الإسلامي عبر الإنترنت", "معلم قرآن أونلاين", "تحفيظ القرآن", "تعليم اللغة العربية"],
-  },
-] as const;
+  articleInstructions,
+  articleToRevise,
+  saveNewArticle,
+  saveRevisedArticle,
+} from "@/lib/content/article-draft";
+import { darsInstructions, saveNewDars } from "@/lib/content/dars-draft";
+import type { DarsCategory } from "@/lib/content/dars-queue";
+import type { CourseKey } from "@/lib/pricing";
+import type { ArticleTopic } from "@/lib/seo/article-plan";
+import { checkArticle, type WrittenArticle } from "@/lib/seo/article-check";
 
 interface DarsContent {
   slug: string;
   titleEn: string;
-  metaTitle: string;
-  metaDescription: string;
-  primaryKeyword: string;
-  secondaryKeywords: string[];
-  targetCountries: string[];
-  targetAudience: string;
   contentEn: string;
   sourceReference: string;
 }
 
-interface BlogContent {
-  slug: string;
-  title: string;
-  content: string;
-  metaDescription: string;
-  keywords: string[];
-}
+const text = { type: "string" };
+const ARTICLE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "metaDescription", "content", "keywords", "citations", "englishSummary"],
+  properties: {
+    title: text,
+    metaDescription: text,
+    content: text,
+    keywords: { type: "array", items: text },
+    citations: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["reference", "usedFor"],
+        properties: { reference: text, usedFor: text },
+      },
+    },
+    englishSummary: text,
+  },
+};
 
 export class ContentAgent extends BaseAgent {
   name: AgentName = "content-agent";
@@ -80,7 +49,7 @@ export class ContentAgent extends BaseAgent {
 You create authentic, well-referenced Islamic educational content.
 
 Rules:
-- All Quran verses must include Arabic text and Surah:Ayah reference
+- Every Quran verse needs its Surah:Ayah reference
 - All Hadith must include source book (Bukhari, Muslim, etc.) and narrator
 - Content must follow Sunni mainstream scholarly consensus
 - Language must be simple, educational, and accessible
@@ -93,6 +62,8 @@ Rules:
         return this.generateDailyDars(task);
       case "generate_blog":
         return this.generateBlog(task);
+      case "revise_blog":
+        return this.reviseBlog(task);
       case "translate_content":
         return this.translateContent(task);
       default:
@@ -101,55 +72,23 @@ Rules:
   }
 
   private async generateDailyDars(task: AgentTask) {
-    const category =
-      (task.input.category as string) ??
-      DARS_CATEGORIES[Math.floor(Math.random() * DARS_CATEGORIES.length)];
-
-    // Rotate target country daily for geo-targeted SEO
-    const dayOfYear = Math.floor(
-      (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
-    );
-    const countrySeo = COUNTRY_SEO[dayOfYear % COUNTRY_SEO.length];
-
-    const categoryPrompts: Record<string, string> = {
-      quran: "Generate a short Quran Tafseer post. Pick a meaningful verse, provide Arabic text, translation, and brief tafseer (explanation). Include Surah name and verse number.",
-      hadith: "Generate a Hadith of the Day post. Pick an authentic hadith, provide Arabic text, translation, narrator chain, and brief explanation of its lesson. Include source book.",
-      fiqh: "Generate a short Fiqh Q&A. Pick a common daily practice question and answer it with scholarly evidence. Keep it practical.",
-      seerah: "Generate a short Seerah episode. Pick an incident from Prophet Muhammad (PBUH) life with a lesson. Include historical context.",
-      dua: "Generate a Daily Dua post. Pick a Sunnah dua, provide Arabic text, transliteration, translation, and when to recite it. Include source.",
+    const { category, writtenTitles } = task.input as {
+      category: DarsCategory;
+      writtenTitles: string[];
     };
-
-    const linkPlan = await planInternalLinks(category);
 
     const { text: englishJson, tokensUsed: genTokens } = await this.callClaude(
       [
         {
           role: "user",
-          content: `${categoryPrompts[category]}
-
-SEO Requirements:
-- Article must be minimum 600 words
-- Include primary keyword naturally in first 100 words
-- PRIMARY TARGET COUNTRY TODAY: ${countrySeo.country}
-  - Mention specifically: "${countrySeo.mention}"
-  - Naturally weave in these keywords: ${countrySeo.keywords.join(", ")}
-- Use proper HTML heading hierarchy: start at <h2> (the page renders the title as the only <h1>), with 2-3 <h3>s as needed
-- Write content in proper HTML (not Markdown)
-
-${internalLinkInstructions(linkPlan)}
+          content: `${darsInstructions(category, writtenTitles)}
 
 Respond in JSON format (valid JSON only, no extra text):
 \`\`\`json
 {
   "slug": "kebab-case-unique-slug",
-  "titleEn": "Title in English — max 60 characters, include primary keyword",
-  "metaTitle": "SEO title — max 60 characters",
-  "metaDescription": "SEO description — max 160 characters, include primary keyword and call to action",
-  "primaryKeyword": "${countrySeo.keywords[0]}",
-  "secondaryKeywords": ${JSON.stringify(countrySeo.keywords.slice(1))},
-  "targetCountries": ["${countrySeo.country}"],
-  "targetAudience": "Muslim parents, adult learners, children in ${countrySeo.country}",
-  "contentEn": "Full article content in proper HTML starting at H2, minimum 600 words, containing exactly the two internal links specified above.",
+  "titleEn": "Title in English — max 60 characters, says what the lesson teaches",
+  "contentEn": "Full article content in proper HTML starting at H2, minimum 600 words, containing exactly the one internal link specified above.",
   "sourceReference": "Source reference (e.g., Sahih Bukhari #123)"
 }
 \`\`\``,
@@ -162,21 +101,14 @@ Respond in JSON format (valid JSON only, no extra text):
     const today = new Date().toISOString().split("T")[0];
     const slug = `${today}-${parsed.slug}`;
 
-    // English only. Existing translated dars are left untouched; new dars are
-    // written in English and the other locales fall back to the English field.
-    const db = getDb();
-    await db.insert(dailyDars).values({
+    await saveNewDars({
       slug,
-      titleEn: parsed.titleEn,
-      contentEn: parsed.contentEn,
-      category: category as typeof DARS_CATEGORIES[number],
+      category,
+      title: parsed.titleEn,
+      content: parsed.contentEn,
       sourceReference: parsed.sourceReference,
       generatedBy: this.name,
-      status: "pending_review",
-      isPublished: false,
     });
-
-    await recordCountryLink(linkPlan.country.country, "dars", slug);
 
     return {
       output: {
@@ -184,102 +116,80 @@ Respond in JSON format (valid JSON only, no extra text):
         category,
         titleEn: parsed.titleEn,
         status: "pending_review",
-        countryLinked: linkPlan.country.country,
       },
       tokensUsed: genTokens,
     };
   }
 
+  /** Write one planned article, in its own language, for the review queue. */
   private async generateBlog(task: AgentTask) {
-    const topic = task.input.topic as string;
+    const topic = task.input.topic as ArticleTopic;
+    const { article, tokensUsed } = await this.writeArticle(topic.locale, topic.course, topic.country, [
+      `Write an article for someone who searches for: "${topic.keyword}"`,
+      `What it must give them: ${topic.angle}`,
+    ]);
 
-    const linkPlan = await planInternalLinks(topic);
-
-    const { text: englishJson, tokensUsed: genTokens } = await this.callClaude(
-      [
-        {
-          role: "user",
-          content: `Write a comprehensive SEO-optimized blog article about: "${topic}"
-Target audience: Muslim parents and students interested in Islamic education online.
-
-Headings start at "##" — the page renders the title as the only H1.
-
-${internalLinkInstructions(linkPlan)}
-
-Respond in JSON:
-\`\`\`json
-{
-  "slug": "kebab-case-slug",
-  "title": "Article Title",
-  "content": "Full article in Markdown (1000-1500 words)",
-  "metaDescription": "150-160 char SEO description",
-  "keywords": ["keyword1", "keyword2", "keyword3"]
-}
-\`\`\``,
-        },
-      ],
-      { maxTokens: 4096 }
-    );
-
-    const parsed = this.parseJSON<BlogContent>(englishJson);
-    const translations: Record<string, { title: string; content: string }> = {};
-    let totalTokens = genTokens;
-
-    for (const lang of ["ur", "ar", "fr", "id"] as const) {
-      const langName =
-        lang === "ur" ? "Urdu" : lang === "ar" ? "Arabic" : lang === "fr" ? "French" : "Indonesian";
-      const { text, tokensUsed } = await this.callClaude(
-        [
-          {
-            role: "user",
-            content: `Translate this article to ${langName}. Keep proper nouns and Islamic terms.
-
-Title: ${parsed.title}
-Content: ${parsed.content}
-
-Respond in JSON:
-\`\`\`json
-{ "title": "Translated title", "content": "Translated content" }
-\`\`\``,
-          },
-        ],
-        { maxTokens: 4096 }
-      );
-      translations[lang] = this.parseJSON<{ title: string; content: string }>(text);
-      totalTokens += tokensUsed;
-    }
-
-    const db = getDb();
-    await db.insert(blogPosts).values({
-      slug: parsed.slug,
-      titleEn: parsed.title,
-      titleUr: translations.ur.title,
-      titleAr: translations.ar.title,
-      titleFr: translations.fr.title,
-      titleId: translations.id.title,
-      contentEn: parsed.content,
-      contentUr: translations.ur.content,
-      contentAr: translations.ar.content,
-      contentFr: translations.fr.content,
-      contentId: translations.id.content,
-      metaDescriptionEn: parsed.metaDescription,
-      keywords: parsed.keywords,
-      status: "pending_review",
-      isPublished: false,
-      aiGenerated: true,
-    });
-
-    await recordCountryLink(linkPlan.country.country, "blog", parsed.slug);
+    await saveNewArticle(topic, article);
 
     return {
-      output: {
-        slug: parsed.slug,
-        titleEn: parsed.title,
-        status: "pending_review",
-        countryLinked: linkPlan.country.country,
-      },
-      tokensUsed: totalTokens,
+      output: { slug: topic.slug, locale: topic.locale, title: article.title, status: "pending_review" },
+      tokensUsed,
     };
+  }
+
+  /** Rewrite an article the reviewer sent back, following their note. */
+  private async reviseBlog(task: AgentTask) {
+    const slug = task.input.slug as string;
+    const post = await articleToRevise(slug);
+    const { locale, current } = post;
+    const { article, tokensUsed } = await this.writeArticle(locale, post.course, undefined, [
+      "Rewrite the article below. A human reviewer sent it back with this note, which matters more than anything else here:",
+      `<reviewer_note>${post.note}</reviewer_note>`,
+      `<article title="${current.title}">\n${current.content}\n</article>`,
+    ]);
+
+    await saveRevisedArticle(post, article);
+
+    return { output: { slug, locale, title: article.title, revised: true, status: "pending_review" }, tokensUsed };
+  }
+
+  /**
+   * One article that has passed the automatic checks. A failed check goes back
+   * to the writer once, with the reasons. A second failure throws, so the cron
+   * alerts and nothing half-right reaches the reviewer.
+   */
+  private async writeArticle(
+    locale: SiteLocale,
+    course: CourseKey,
+    country: string | undefined,
+    brief: string[]
+  ): Promise<{ article: WrittenArticle; tokensUsed: number }> {
+    const { instructions, links, allowedPrices } = await articleInstructions(locale, course, country);
+    const prompt = `${brief.join("\n\n")}\n\n${instructions}`;
+
+    const messages: { role: "user" | "assistant"; content: string }[] = [
+      { role: "user", content: prompt },
+    ];
+    let tokensUsed = 0;
+    let problems: string[] = [];
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const reply = await this.callClaude(messages, {
+        maxTokens: 9000,
+        effort: "medium",
+        schema: ARTICLE_SCHEMA,
+      });
+      tokensUsed += reply.tokensUsed;
+      const article = JSON.parse(reply.text) as WrittenArticle;
+      problems = checkArticle(article, locale, links, allowedPrices);
+      if (problems.length === 0) return { article, tokensUsed };
+
+      messages.push(
+        { role: "assistant", content: reply.text },
+        { role: "user", content: `Send the whole article again with these problems fixed:\n- ${problems.join("\n- ")}` }
+      );
+    }
+    throw new Error(`The article failed its checks twice: ${problems.join(" | ")}`);
   }
 
   private async translateContent(task: AgentTask) {

@@ -6,7 +6,7 @@ import { SAUDI_PAGE } from "@/lib/data/country-pages";
 import { localeMetadataAlternates, absoluteUrl, openGraphBase } from "@/lib/site-config";
 
 const metaByLocale: Record<string, { title: string; description: string }> = {
-  en: { title: "تعلم القرآن أونلاين — المملكة العربية السعودية | Tibyaan Academy", description: "Join Muslim families across Saudi Arabia learning Quran online." },
+  en: { title: "Online Quran Classes in Saudi Arabia | Tibyaan Academy", description: "One-to-one Quran, tajweed and Hifz lessons on Zoom for families in Saudi Arabia. 5-day free trial." },
   ar: { title: "تعلم القرآن أونلاين — المملكة العربية السعودية | أكاديمية تبيان", description: "انضم للعائلات المسلمة في المملكة العربية السعودية لتعلم القرآن عبر الإنترنت." },
   ur: { title: "سعودی عرب میں آن لائن قرآن | تبیان اکیڈمی", description: "سعودی عرب میں مسلم خاندانوں کے ساتھ قرآن سیکھیں۔" },
   fr: { title: "Cours de Coran en ligne en Arabie Saoudite | Tibyaan Academy", description: "Apprenez le Coran en Arabie Saoudite." },
@@ -30,5 +30,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SaudiLandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const pricing = await getPricing();
-  return <CountryPageTemplate locale={locale} data={SAUDI_PAGE} pricing={pricing} />;
+  return <CountryPageTemplate locale={locale} country="saudi" data={SAUDI_PAGE} pricing={pricing} />;
 }
