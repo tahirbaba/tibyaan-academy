@@ -17,7 +17,7 @@ accounts hi chalenge. Unhein sirf site se jorna hai:
 | Search Console + Analytics | **Jur gaye (30 Dec 2026)** | - |
 | Google Ads | Analytics se link (hissa 2). Koi key nahi | 5 minute |
 | Meta (Facebook, Instagram) | **Pixel laga hua hai (30 Dec 2026)** | - |
-| Bing | **Jur gaya (31 Dec 2026)**, sitemap dena baqi (hissa 5) | 1 minute |
+| Bing | **Jur gaya, sitemap bhi de diya (30 Dec 2026)** | - |
 | TikTok | Account muft videos ke liye. Pixel sirf tab jab ads ki ijazat mile (hissa 4) | - |
 
 ---
@@ -100,9 +100,18 @@ Site ka hissa pehle se tayyar hai. **Koi code copy nahi karna, sirf number.**
      Meta ko deta hai. Hamari privacy policy mein likha hai ke hum yeh nahi dete.
    - **Automatic events**: site khud batati hai ke enquiry aayi.
 6. Vercel (Production): `NEXT_PUBLIC_META_PIXEL_ID` = woh number. Phir **deploy**.
-7. Jaanch: Admin → Growth par "Meta Pixel: set up". Phir site kholein, cookies
-   **Accept** karein, aur Events Manager → **Test events** mein "PageView" aana
-   chahiye. Enquiry bhejne par "Lead" aata hai.
+7. Jaanch: Admin → Growth par "Meta Pixel: set up". Phir:
+   1. Events Manager → dataset → **Test events** kholein, website ke khane mein
+      `https://tibyaanacademy.com/en` likh kar **Open website** dabayein.
+   2. Site ke neeche footer mein **Cookie settings** → **Accept**. Pehle kabhi mana
+      kiya ho to pixel band rehta hai, chahe site kitni bhi dafa kholein.
+   3. Safha dobara load karein. "PageView" chand second mein Test events mein aata hai.
+      Woh tab khula rakhein. Jaanch "Overview" se na karein, woh live nahi hota
+      ([tafseel](https://pixelpro.world/posts/meta-pixel-test-events-tool/)).
+
+   Kuch na aaye to ad blocker ya Brave ya Safari ki rok dekhein. Admin, teacher aur
+   student ke safhon par pixel jaan boojh kar band hai. Enquiry bhejne par "Lead" aata hai.
+   Dataset ke saath laal nishan ho to **Diagnostics** tab mein us ki wajah likhi hoti hai.
 
 Domain pehle hi **Verified** hai. Pixel sirf un logon par chalta hai jo cookie
 banner par "Accept" karein. Is liye Meta ki ginti hamesha asal se kam hogi. Sahi

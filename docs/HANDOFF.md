@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 30 Dec 2026 — growth system, phone number fix and Meta pixel LIVE (`c915919`); first report with Google's numbers due Fri 1 Jan 2027, see section 11)
+# HANDOFF — read this first (last updated 31 Dec 2026 — growth system, phone number fix and Meta pixel LIVE (`c915919`); PR #11 with form checks and cleaner Analytics is ready, not live; first report with Google's numbers due Fri 1 Jan 2027, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -18,7 +18,7 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | `main` | PRs #7 (growth system), #9 (Connect Google) and #10 (WhatsApp numbers) merged 30 Dec 2026 on the owner's word. Same code as production. |
 | **Production** (tibyaanacademy.com) | runs commit **`c915919`** (PR #10), deployed 30 Dec 2026 about 12:22 UTC on the owner's say-so: `tibyaan-academy-enqtc5fp3-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app` (`1e42428`, old form, no pixel). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR #10. Only documents so far. |
+| Branch `claude/adoring-planck-qa38dk` | PR **#11**, open, **not live**: email and number checks, homepage button, Analytics without our own pages, pixel per page (section 11, "Waiting for the next deploy"). No migration, no new setting. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -243,8 +243,8 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    has no backups**.
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
-9. ~~Google access for the weekly report~~ — connected 30 Dec. Free and still open:
-   submit the sitemap in Bing Webmaster Tools. Before adverts: Google Ads linked to Analytics.
+9. ~~Google access for the weekly report~~ — connected 30 Dec. ~~Sitemap in Bing~~ — submitted
+   30 Dec. Before adverts: Google Ads linked to Analytics.
 
 ## 7. Known, deliberately not done yet
 
@@ -311,24 +311,43 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   country comes first, its code stands in front of the number, and
   `src/lib/enquiries/phone.ts` (server only) saves the full number or asks again. The
   admin list reads old enquiries the same way; the database is not changed.
-  **Still open, not asked for:** the signup page puts "+92" in front of whatever is
-  typed, so "0304…" becomes "+920304…", and teachers type freely. It matters once
-  parent reports go out by WhatsApp.
+  Signup gets the same check with PR #11.
 - **Pixels.** Meta's is on since 30 Dec. Checked on the live site: nothing before
-  consent, the right number after it. On 31 Dec Meta's Events Manager lists
-  "Meta pixel" for the dataset (before: "No integrations"), but still counts 0 events. TikTok's waits for its id (`docs/growth/access-guide.md`,
+  consent, the right number after it. Meta's Events Manager shows one PageView from
+  30 Dec, so the connection works. Later tests of the owner did not show up. Run with
+  Meta's real script on the live site (its reports caught, not sent): one event each
+  time a page is loaded after "Accept", none after "No, thank you", none when a page is
+  opened by a click. The last one was our mistake and is fixed in PR #11. A test also
+  shows nothing with an ad blocker, or after an earlier "No, thank you": footer →
+  Cookie settings. The dataset had a red triangle on 31 Dec: its Diagnostics tab is
+  still to be read. TikTok's waits for its id (`docs/growth/access-guide.md`,
   section 4). Automatic Advanced Matching has to
   stay off in both, because the privacy page says no email or phone number is sent.
   TikTok's policy does not allow paid ads with religious content, so its pixel is of
   no use until TikTok says yes in writing.
-- **Bing:** site imported (owner's screenshot, 31 Dec). Its sitemap is still to be
-  submitted there.
+- **Bing:** site imported and sitemap submitted 30 Dec, status "Processing", no errors
+  (owner's screenshots). Nothing more to do there.
 - **Google Analytics, 3 to 30 Dec** (Google's own email to the owner): 138 active
   users, 90 the month before; 26 seconds average. Small numbers, so percentages mean
-  little. Two things found while reading it, **not fixed, offered to the owner:**
-  Analytics also counts the admin, teacher and student pages, so our own work is in
-  the figures and in the weekly report; and login and signup have no title of their
+  little. Our own work in the admin, teacher and student pages is in them; it stops
+  with PR #11. **Offered, not asked for:** login and signup have no title of their
   own ("… | Tibyaan Academy" twice).
+- **Waiting for the next deploy (PR #11).** All tested on a local copy:
+  - Signup and the enquiry form refuse an email whose domain takes no mail and a number
+    that cannot be a mobile in the chosen country, and say so under the field
+    (`src/lib/enquiries/contact.ts`). It cannot tell whether a mailbox or a WhatsApp
+    account exists. The mail lookup has not run on Vercel yet: after the deploy, send
+    the enquiry form with an address at `gmial.com` (refused, nothing is saved), and look
+    in the log for "[email check] could not look up".
+  - The box at the end of the homepage asked for name and email and **sent them nowhere**.
+    It is now a button to signup.
+  - Analytics no longer counts `/student`, `/teacher`, `/admin` (`src/lib/private-areas.ts`);
+    the weekly report lists the pages most people opened. The figures will drop at the
+    deploy: that is our own work leaving them, not visitors.
+- **Open question for the owner:** the WhatsApp number given at signup is kept only in
+  the login system. Nothing copies it to the student's profile, so the admin does not
+  see it and the family discount, which knows siblings by the parent's number, never
+  applies. Saving it switches that discount on, so it waits for the owner's word.
 - **TikTok account "from the USA":** advised against. TikTok sets the region from the
   SIM and IP at sign-up and calls hiding the real location deceptive. Ways that are
   fine: an ordinary account with English videos, or one run by a person who lives

@@ -113,7 +113,7 @@ src/
 │   ├── audio/transcribe.ts           # OpenAI Whisper Arabic transcription
 │   ├── claude/                       # Model and reply reader (model.ts), system prompts (ustaz.ts, teacher-assistant.ts)
 │   ├── content/                      # Which languages an article exists in, publication rules, internal links
-│   ├── enquiries/                    # Save, list and email enquiries, with the ad they came from; WhatsApp number check (phone.ts, server only)
+│   ├── enquiries/                    # Save, list and email enquiries, with the ad they came from; email and WhatsApp number check for every public form (contact.ts, server only)
 │   ├── growth/                       # Claude's key and history, approval emails, what waits and what went live
 │   ├── seo/                          # Growth engine: article plan, checks, queue, Search Console, weekly report, IndexNow
 │   ├── data/course-syllabus.ts       # Static syllabus data (Nazra, Hifz 30 juz, Arabic, Aalim)
@@ -124,6 +124,7 @@ src/
 │   ��   ├── teacher-queries.ts        # Teacher dashboard queries
 │   │   ├── gamification-queries.ts   # Points, streaks, badges, leaderboard
 │   │   └── dars-circle-queries.ts    # Study group CRUD
+│   ├── private-areas.ts              # Student, teacher, admin: never counted, never seen by ad tools
 │   ├── r2/client.ts                  # Cloudflare R2 (S3) presigned URLs, upload, delete
 │   ├── scheduling/availability.ts    # Teacher/student schedule conflict detection
 │   ├── stripe/index.ts               # Stripe checkout, subscriptions, pricing table
