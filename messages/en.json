@@ -48,7 +48,7 @@
     "termsLink": "Terms & Conditions",
     "startTrial": "Start 5-Day Free Trial",
     "parentWhatsapp": "Parent WhatsApp Number",
-    "parentWhatsappPlaceholder": "+92-300-1234567",
+    "teacherWhatsapp": "Your WhatsApp Number",
     "addPhoto": "Add Profile Photo",
     "rememberMe": "Remember me",
     "newPasswordPlaceholder": "Minimum 8 characters"
@@ -1603,6 +1603,8 @@
     "whatsapp": "WhatsApp Number",
     "whatsappWithCode": "Start with + and your country code.",
     "whatsappInvalid": "Please check this number. Start with + and your country code, for example {example}.",
+    "emailInvalid": "This email address cannot receive mail. Please check it.",
+    "emailSuggestion": "Did you mean {email}?",
     "country": "Country",
     "selectCountry": "Select country",
     "course": "Course",

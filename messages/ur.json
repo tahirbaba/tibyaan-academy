@@ -48,7 +48,7 @@
     "termsLink": "شرائط و ضوابط",
     "startTrial": "5 دن مفت شروع کریں",
     "parentWhatsapp": "والدین کا واٹس ایپ نمبر",
-    "parentWhatsappPlaceholder": "+92-300-1234567",
+    "teacherWhatsapp": "آپ کا واٹس ایپ نمبر",
     "addPhoto": "پروفائل فوٹو شامل کریں",
     "rememberMe": "مجھے یاد رکھیں",
     "newPasswordPlaceholder": "کم از کم 8 حروف"
@@ -1603,6 +1603,8 @@
     "whatsapp": "واٹس ایپ نمبر",
     "whatsappWithCode": "نمبر + اور اپنے ملک کے کوڈ سے شروع کریں۔",
     "whatsappInvalid": "براہ کرم یہ نمبر دوبارہ دیکھیں۔ اسے + اور اپنے ملک کے کوڈ سے شروع کریں، مثلاً {example}۔",
+    "emailInvalid": "اس ای میل پتے پر میل نہیں پہنچ سکتی۔ براہ کرم اسے دوبارہ دیکھیں۔",
+    "emailSuggestion": "کیا آپ کا مطلب {email} ہے؟",
     "country": "ملک",
     "selectCountry": "ملک منتخب کریں",
     "course": "کورس",

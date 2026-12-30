@@ -5,7 +5,8 @@ import { cleanAttribution } from "@/lib/attribution";
 import { isSiteLocale } from "@/lib/site-config";
 import { listEnquiries, saveEnquiry, type Enquiry } from "@/lib/enquiries/store";
 import { notifyEnquiry } from "@/lib/enquiries/notify";
-import { BAD_WHATSAPP_NUMBER } from "@/lib/enquiries/countries";
+import { checkContact } from "@/lib/enquiries/contact";
+import { ENQUIRY_COUNTRIES } from "@/lib/enquiries/countries";
 import { internationalNumber } from "@/lib/enquiries/phone";
 
 /** Longest value the database column accepts, per required field. */
@@ -27,14 +28,15 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: `${key} is too long` }, { status: 400 });
       }
     }
-    const whatsapp = internationalNumber(field("whatsapp"), field("country"));
-    if (!whatsapp) {
-      return NextResponse.json({ error: BAD_WHATSAPP_NUMBER }, { status: 400 });
-    }
+    const contact = await checkContact({
+      email: field("email"),
+      whatsapp: field("whatsapp"),
+      country: ENQUIRY_COUNTRIES.get(field("country"))?.iso,
+    });
+    if ("problems" in contact) return NextResponse.json(contact, { status: 400 });
     enquiry = {
       name: field("name"),
-      email: field("email"),
-      whatsapp,
+      ...contact,
       country: field("country"),
       course: field("course"),
       plan: field("plan"),
@@ -74,7 +76,7 @@ export async function GET() {
       // Older ones were saved as typed, many without a calling code.
       requests: enquiries.map((e) => ({
         ...e,
-        whatsapp_international: internationalNumber(e.whatsapp, e.country),
+        whatsapp_international: internationalNumber(e.whatsapp, ENQUIRY_COUNTRIES.get(e.country)?.iso),
       })),
     });
   } catch (error) {

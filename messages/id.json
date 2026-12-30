@@ -48,7 +48,7 @@
     "termsLink": "Syarat & Ketentuan",
     "startTrial": "Mulai Uji Coba Gratis 5 Hari",
     "parentWhatsapp": "Nomor WhatsApp Orang Tua",
-    "parentWhatsappPlaceholder": "+62-812-3456789",
+    "teacherWhatsapp": "Nomor WhatsApp Anda",
     "addPhoto": "Tambah Foto Profil",
     "rememberMe": "Ingat saya",
     "newPasswordPlaceholder": "Minimal 8 karakter"
@@ -1614,6 +1614,8 @@
     "whatsapp": "Nomor WhatsApp",
     "whatsappWithCode": "Awali dengan + dan kode negara Anda.",
     "whatsappInvalid": "Mohon periksa nomor ini. Awali dengan + dan kode negara Anda, misalnya {example}.",
+    "emailInvalid": "Alamat email ini tidak dapat menerima email. Mohon periksa kembali.",
+    "emailSuggestion": "Maksud Anda {email}?",
     "country": "Negara",
     "selectCountry": "Pilih negara",
     "course": "Kursus",

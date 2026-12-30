@@ -48,7 +48,7 @@
     "termsLink": "Conditions générales",
     "startTrial": "Commencer l'essai gratuit de 5 jours",
     "parentWhatsapp": "Numéro WhatsApp des parents",
-    "parentWhatsappPlaceholder": "+33-6-12345678",
+    "teacherWhatsapp": "Votre numéro WhatsApp",
     "addPhoto": "Ajouter une photo de profil",
     "rememberMe": "Se souvenir de moi",
     "newPasswordPlaceholder": "Minimum 8 caractères"
@@ -1614,6 +1614,8 @@
     "whatsapp": "Numéro WhatsApp",
     "whatsappWithCode": "Commencez par + et l'indicatif de votre pays.",
     "whatsappInvalid": "Veuillez vérifier ce numéro. Commencez par + et l'indicatif de votre pays, par exemple {example}.",
+    "emailInvalid": "Cette adresse email ne peut pas recevoir de messages. Veuillez la vérifier.",
+    "emailSuggestion": "Vouliez-vous dire {email} ?",
     "country": "Pays",
     "selectCountry": "Sélectionnez le pays",
     "course": "Cours",

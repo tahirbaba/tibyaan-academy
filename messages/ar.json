@@ -48,7 +48,7 @@
     "termsLink": "الشروط والأحكام",
     "startTrial": "ابدأ التجربة المجانية 5 أيام",
     "parentWhatsapp": "رقم واتساب ولي الأمر",
-    "parentWhatsappPlaceholder": "+966-50-1234567",
+    "teacherWhatsapp": "رقم واتساب الخاص بك",
     "addPhoto": "أضف صورة الملف الشخصي",
     "rememberMe": "تذكرني",
     "newPasswordPlaceholder": "8 أحرف على الأقل"
@@ -1614,6 +1614,8 @@
     "whatsapp": "رقم واتساب",
     "whatsappWithCode": "ابدأ الرقم بعلامة + ثم رمز بلدك.",
     "whatsappInvalid": "يرجى التحقق من هذا الرقم. ابدأه بعلامة + ثم رمز بلدك، مثل {example}.",
+    "emailInvalid": "لا يمكن لهذا البريد الإلكتروني استقبال الرسائل. يرجى التحقق منه.",
+    "emailSuggestion": "هل تقصد {email}؟",
     "country": "الدولة",
     "selectCountry": "اختر الدولة",
     "course": "الدورة",

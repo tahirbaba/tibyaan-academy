@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { notifyAdminNewSignup } from "@/lib/utils/notify-admin";
 import { selfServiceRole } from "@/lib/auth/signup-role";
 import { captchaTokenFrom } from "@/lib/auth/captcha-token";
+import { checkContact } from "@/lib/enquiries/contact";
+import { SIGNUP_COUNTRIES } from "./countries";
 
 async function uploadAvatar(userId: string, file: File): Promise<string | null> {
   try {
@@ -32,16 +34,25 @@ async function uploadAvatar(userId: string, file: File): Promise<string | null> 
 }
 
 export async function signupWithEmail(formData: FormData) {
+  // Before the account is made: a confirmation sent to a misspelt address never
+  // arrives, and the family is left with an account that cannot be opened.
+  const contact = await checkContact({
+    email: String(formData.get("email") ?? ""),
+    whatsapp: String(formData.get("whatsapp") ?? "").trim(),
+    country: SIGNUP_COUNTRIES.find((c) => c.name === formData.get("whatsappCountry"))?.iso,
+  });
+  if ("problems" in contact) return contact;
+
   const supabase = await createClient();
 
-  const email = formData.get("email") as string;
+  const { email } = contact;
   const password = formData.get("password") as string;
   const fullName = formData.get("fullName") as string;
   // Never "admin", whatever the form says — see selfServiceRole.
   const role = selfServiceRole(formData.get("role"));
   const language = formData.get("language") as string;
   const locale = formData.get("locale") as string;
-  const parentWhatsapp = (formData.get("parentWhatsapp") as string) || null;
+  const parentWhatsapp = contact.whatsapp || null;
   const avatarFile = formData.get("avatar") as File | null;
 
   const { error, data } = await supabase.auth.signUp({
@@ -54,7 +65,7 @@ export async function signupWithEmail(formData: FormData) {
         role,
         preferred_language: language || "ur",
         needs_onboarding: true,
-        parent_whatsapp: parentWhatsapp || null,
+        parent_whatsapp: parentWhatsapp,
       },
     },
   });
@@ -78,7 +89,7 @@ export async function signupWithEmail(formData: FormData) {
           role,
           preferred_language: language || "ur",
           needs_onboarding: true,
-          parent_whatsapp: parentWhatsapp || null,
+          parent_whatsapp: parentWhatsapp,
           avatar_url: avatarUrl,
         },
       }).catch(() => {});
