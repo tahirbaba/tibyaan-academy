@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 30 Dec 2026 — the growth system is LIVE (`7473be3`) and merged into `main` (PR #7); AI Ustaz answers again; next: Google access, see section 11)
+# HANDOFF — read this first (last updated 30 Dec 2026 — growth system LIVE (`1e42428`), "Connect Google" button live, waits for the owner to press it, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -15,10 +15,10 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | holds everything production runs: PR #7 (growth system) merged 30 Dec 2026 on the owner's word. |
-| **Production** (tibyaanacademy.com) | runs commit **`7473be3`** (branch `claude/adoring-planck-qa38dk`, PR #7), deployed 30 Dec 2026 about 07:23 UTC on the owner's say-so: `tibyaan-academy-5myoyzpsb-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-1jc5gf0ry-hire-ai-1.vercel.app` (`2e0d80c`, new key, old sitemap). |
+| `main` | PR #7 (growth system) merged 30 Dec 2026 on the owner's word. **Behind production by PR #9** until that is merged. |
+| **Production** (tibyaanacademy.com) | runs commit **`1e42428`** (branch `claude/adoring-planck-qa38dk`, PR #9), deployed 30 Dec 2026 about 10:45 UTC on the owner's say-so: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-5myoyzpsb-hire-ai-1.vercel.app` (`7473be3`, no Google button). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR **#7** was merged. Holds PR **#9** (draft, open): the "Connect Google" button (section 11). **Not live**; wait for the owner's two values and their word. |
+| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR **#7**. Holds PR **#9** (draft, open): the "Connect Google" button (section 11), **live**. Commits after `1e42428` are documents only. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -298,11 +298,11 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   Growth (`src/lib/seo/google-auth.ts`), which uses the Google project the login
   already has. It finds the Search Console entry and the Analytics property
   itself, and the two may belong to different Google accounts.
-- **Waits for the owner, in this order:** three APIs and one OAuth client in Google
-  Cloud, its two values (and the Meta pixel number) in Vercel, a deploy, then the
-  button. Steps: `docs/growth/access-guide.md`. Tested with a local database and
-  a fake Google, and the addresses compared with Google's published API
-  descriptions; **not tested against the real Google**.
+- **Live since 30 Dec.** The owner switched on the three APIs, made the client
+  `tibyaan-growth` and saved both values in Vercel. Still to do by the owner: press
+  the button on Admin → Growth. **Not yet proven against the real Google.** The Meta
+  pixel number is not in Vercel yet. A new client secret means connecting again.
+  Steps: `docs/growth/access-guide.md`.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
   sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is
