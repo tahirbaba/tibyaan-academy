@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 30 Dec 2026 — the growth system is LIVE (`2e0d80c`), first article approved and live, Claude key replaced. **Waiting for the owner's word to deploy: the sitemap fix `7473be3`**)
+# HANDOFF — read this first (last updated 30 Dec 2026 — the growth system is LIVE (`7473be3`), first article approved and live, Claude key replaced but not proven yet, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -16,9 +16,9 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | Thing | State |
 |---|---|
 | `main` | `a166fcb` — PR #6 and #8 (documents only) merged 27 Dec 2026. **Behind production**: it does not hold the growth system (PR #7, open). Do not deploy from `main` until PR #7 is merged: it would take the live system off. |
-| **Production** (tibyaanacademy.com) | runs commit **`2e0d80c`** (branch `claude/adoring-planck-qa38dk`, PR #7), first deployed 29 Dec 2026, built again 30 Dec 07:10 UTC for the new Claude key, both on the owner's say-so: `tibyaan-academy-1jc5gf0ry-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-1v78ztuig-hire-ai-1.vercel.app` (same code, old key). |
+| **Production** (tibyaanacademy.com) | runs commit **`7473be3`** (branch `claude/adoring-planck-qa38dk`, PR #7), deployed 30 Dec 2026 about 07:23 UTC on the owner's say-so: `tibyaan-academy-5myoyzpsb-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-1jc5gf0ry-hire-ai-1.vercel.app` (`2e0d80c`, new key, old sitemap). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | the growth system (sections 10 and 11). PR **#7** (draft, open). Production runs it; after `2e0d80c` there is one code change, `7473be3` (sitemap), not live yet; the rest are documents. |
+| Branch `claude/adoring-planck-qa38dk` | the growth system (sections 10 and 11). PR **#7** (draft, open). Production runs it; commits after `7473be3` are documents only. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -243,7 +243,7 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    has no backups**.
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
-9. The word for the sitemap deploy (section 11). Ask AI Ustaz one question,
+9. Ask AI Ustaz one question (section 11),
    give Search Console and Analytics access (`docs/growth/access-guide.md`).
 
 ## 7. Known, deliberately not done yet
@@ -283,11 +283,11 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   down. The owner replaced it and production was built again. **Not proven yet:**
   nobody has asked AI Ustaz a question since. `/api/health` cannot tell, it only
   looks whether the variable exists. The scheduled Claude does not use this key.
-- **Sitemap fix `7473be3`, waits for a deploy.** The live sitemap is the build's
-  copy and never refreshes, so an approved article reaches it only with the next
-  deploy. Tested locally as Vercel packages it, and a preview built from it
-  lists `/sitemap.xml` as a function (before: a static file). The owner's word has
-  to be typed in the deploy session itself, "Tibyaan: PRODUCTION DEPLOY".
+- **Sitemap fix `7473be3`, live since 30 Dec.** Vercel served the build's copy as a
+  static file, so an approved article reached the sitemap only with the next
+  deploy. Now it is made on every request (checked live: age 0, not cached).
+- The owner's word for a production deploy has to be typed in the deploy session
+  itself, "Tibyaan: PRODUCTION DEPLOY"; a word relayed from here is refused there.
 - **Waiting for review since 30 Dec:** an Urdu article (khatm in Ramadan) and an
   English lesson (Rabbana atina). Both texts were read once more; the figures add
   up and the references agree with search extracts of sunnah.com.
