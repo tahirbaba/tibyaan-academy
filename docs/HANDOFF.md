@@ -18,7 +18,7 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | `main` | PRs #7 (growth system), #9 (Connect Google) and #10 (WhatsApp numbers) merged 30 Dec 2026 on the owner's word. Same code as production. |
 | **Production** (tibyaanacademy.com) | runs commit **`c915919`** (PR #10), deployed 30 Dec 2026 about 12:22 UTC on the owner's say-so: `tibyaan-academy-enqtc5fp3-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app` (`1e42428`, old form, no pixel). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | PR **#11**, open, **not live**: email and number checks, homepage button, Analytics without our own pages, pixel per page (section 11, "Waiting for the next deploy"). No migration, no new setting. |
+| Branch `claude/adoring-planck-qa38dk` | PR **#11**, open, **not live**: email and number checks, signup number saved in the profile, homepage button, Analytics without our own pages, pixel per page (section 11, "Waiting for the next deploy"). No migration, no new setting. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -345,10 +345,23 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   - Analytics no longer counts `/student`, `/teacher`, `/admin` (`src/lib/private-areas.ts`);
     the weekly report lists the pages most people opened. The figures will drop at the
     deploy: that is our own work leaving them, not visitors.
-- **Open question for the owner:** the WhatsApp number given at signup is kept only in
-  the login system. Nothing copies it to the student's profile, so the admin does not
-  see it and the family discount, which knows siblings by the parent's number, never
-  applies. Saving it switches that discount on, so it waits for the owner's word.
+  - The WhatsApp number given at signup is saved in the student's profile (owner's word,
+    31 Dec; `src/lib/enquiries/parent-number.ts`): new students when they choose a course,
+    older accounts at their next sign-in with a password. The admin list shows it, and the
+    family discount starts to work. Parent reports stay off (`PARENT_REPORTS_ENABLED`).
+    Accounts made with Google give no number, and a teacher's number is still not saved
+    anywhere: `teacher_profiles` has no column for it, so that needs a migration.
+- **Two things found on 31 Dec, not changed, waiting for the owner:**
+  1. **The family discount counts a sibling on a free trial,** and a trial never ends by
+     itself (`status` stays `trial`; nothing looks at `trial_end_date`). A second account
+     that never pays is enough for 15% off for good. No money is lost while online payment
+     is off. Advice: count only a sibling who pays (`active`), in `familyChildIndex` in
+     `src/app/api/payments/checkout/route.ts`, before online payment is switched on.
+  2. **A student who leaves before choosing a course is lost.** They confirm the email,
+     close the page, come back with their password: sign-in marks onboarding as done and
+     opens an empty dashboard. They have no row in `users`, so no admin page shows them.
+     Reproduced on a local copy. Advice: send them back to onboarding from
+     `login/actions.ts` when there is no `users` row (and the lookup did not fail).
 - **TikTok account "from the USA":** advised against. TikTok sets the region from the
   SIM and IP at sign-up and calls hiding the real location deceptive. Ways that are
   fine: an ordinary account with English videos, or one run by a person who lives
