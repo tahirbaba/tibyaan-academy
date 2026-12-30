@@ -337,8 +337,9 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
     that cannot be a mobile in the chosen country, and say so under the field
     (`src/lib/enquiries/contact.ts`). It cannot tell whether a mailbox or a WhatsApp
     account exists. The mail lookup has not run on Vercel yet: after the deploy, send
-    the enquiry form with an address at `gmial.com` (refused, nothing is saved), and look
-    in the log for "[email check] could not look up".
+    the enquiry form with an address at a domain that does not exist and a number that is
+    too short, so nothing can be saved. The email must be refused too (`gmial.com` proves
+    nothing, it is on our own list). Look in the log for "[email check] could not look up".
   - The box at the end of the homepage asked for name and email and **sent them nowhere**.
     It is now a button to signup.
   - Analytics no longer counts `/student`, `/teacher`, `/admin` (`src/lib/private-areas.ts`);
