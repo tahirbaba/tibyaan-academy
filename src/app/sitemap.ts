@@ -8,15 +8,15 @@ import { contentLocalesSql } from "@/lib/content/languages";
 import { sendFailureAlert } from "@/lib/alerts";
 
 /**
- * Regenerate at most once an hour.
+ * Made fresh for every request, never at build time.
  *
- * Without this the sitemap is generated once at build time, so a dars approved
- * after a deploy stayed absent from the sitemap until someone happened to
- * redeploy — invisible to Google in the meantime. An hour is the floor worth
- * having: Google does not recrawl faster than that, and it keeps this off the
- * database on every crawler hit.
+ * `revalidate = 3600` stood here and did nothing in production: Vercel shipped
+ * the copy made by the build as a static file, so an article approved after a
+ * deploy stayed out of the sitemap until the next deploy (seen 30 Dec 2026, the
+ * file was nine hours old). A few small queries per crawler visit cost less
+ * than an article Google is never told about.
  */
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const locales = [...SITE_LOCALES];
 
@@ -128,19 +128,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
   } catch (error) {
-    // `next build` can run without a database; the hourly refresh fills it in.
-    if (process.env.NEXT_PHASE === "phase-production-build") {
-      console.error("[sitemap] built without articles — query failed:", error);
-    } else {
-      // Rethrown on purpose: a failed refresh keeps serving the last good
-      // sitemap. Returning a short one would tell Google the articles are gone.
-      await sendFailureAlert({
-        source: "/sitemap.xml",
-        summary: "The sitemap could not be refreshed — Google still sees the previous one.",
-        error,
-      });
-      throw error;
-    }
+    // Rethrown on purpose: on an error Google keeps the addresses it knows and
+    // comes back. A short sitemap would tell it that the articles are gone.
+    await sendFailureAlert({
+      source: "/sitemap.xml",
+      summary: "The sitemap could not be made — Google got an error instead and will try again.",
+      error,
+    });
+    throw error;
   }
 
   // Group class (cohort) detail pages. Separate from the block above so a

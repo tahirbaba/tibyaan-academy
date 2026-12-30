@@ -9,7 +9,7 @@ import { sendFailureAlert } from "@/lib/alerts";
 import { articleIn, contentLocales, shownLocale } from "@/lib/content/languages";
 
 /**
- * Once an hour, like the sitemap. Without it the feed was generated at build
+ * Once an hour. Without it the feed was generated at build
  * time and never saw content published through the review flow afterwards.
  */
 export const revalidate = 3600;

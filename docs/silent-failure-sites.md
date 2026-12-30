@@ -389,3 +389,10 @@ Each reported success, or nothing at all, while producing nothing useful.
 
 `pickCountryLink()` and `recordCountryLink()` in `internal-links.ts`, which
 swallowed database errors, are gone: lessons no longer carry a country link.
+
+## Found after the growth system went live (30 December 2026)
+
+| Site | What it looked like | What was true | Now |
+|---|---|---|---|
+| Sitemap refresh | `revalidate = 3600` in the code, a valid file, status 200 | Vercel served the build's copy as a static file and never made a new one, so an approved article was missing until the next deploy | Made on every request (`dynamic = "force-dynamic"`) |
+| `ANTHROPIC_API_KEY` in `/api/health` | "set" | Anthropic rejected the key (401); health only looks whether the variable exists | Owner replaced the key; the cron's own alert is what reports it |
