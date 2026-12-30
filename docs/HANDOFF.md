@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 30 Dec 2026 — growth system LIVE (`1e42428`), "Connect Google" button live, waits for the owner to press it, see section 11)
+# HANDOFF — read this first (last updated 30 Dec 2026 — growth system LIVE (`1e42428`), Search Console and Analytics connected; first report with their numbers due Fri 1 Jan 2027, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -243,7 +243,9 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    has no backups**.
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
-9. Google access for the weekly report (section 11, `docs/growth/access-guide.md`).
+9. ~~Google access for the weekly report~~ — connected 30 Dec. Free and still open:
+   import the site into Bing Webmaster Tools. Before adverts: the Meta pixel number
+   in Vercel, and Google Ads linked to Analytics.
 
 ## 7. Known, deliberately not done yet
 
@@ -298,10 +300,13 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   Growth (`src/lib/seo/google-auth.ts`), which uses the Google project the login
   already has. It finds the Search Console entry and the Analytics property
   itself, and the two may belong to different Google accounts.
-- **Live since 30 Dec.** The owner switched on the three APIs (screenshots) and
-  saved both values in Vercel; the client itself was not seen. Still to do by the owner: press
-  the button on Admin → Growth. **Not yet proven against the real Google.** The Meta
-  pixel number is not in Vercel yet. A new client secret means connecting again.
+- **Live and connected since 30 Dec.** The owner signed in with Google on Admin →
+  Growth; the page shows the Search Console domain entry and the Analytics
+  property, one account for both, no problems. **Reading the numbers is not proven
+  yet:** the first report that uses them is made on Friday 1 January 2027, after
+  04:00 UTC, and the Saturday review reads it, failures included. A new client
+  secret in Google means connecting again. The Meta pixel number is not in Vercel;
+  it is only needed for Facebook and Instagram adverts.
   Steps: `docs/growth/access-guide.md`.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
