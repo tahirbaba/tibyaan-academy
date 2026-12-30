@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { BookOpen, CheckCircle2, Clock, StickyNote, Inbox } from "lucide-react";
 
@@ -79,11 +78,6 @@ export function LessonsClient({ lessons }: { lessons: Lesson[] }) {
                       {completed ? <CheckCircle2 className="w-3 h-3 me-1" /> : <Clock className="w-3 h-3 me-1" />}
                       {completed ? t("completed") : t("inProgress")}
                     </Badge>
-                    {!completed && (
-                      <Button size="sm" variant="outline" className="text-xs h-7 border-emerald-300 text-emerald-700 hover:bg-emerald-50">
-                        {t("markLessonComplete")}
-                      </Button>
-                    )}
                   </div>
                 </div>
               </div>

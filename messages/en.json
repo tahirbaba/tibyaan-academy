@@ -966,7 +966,6 @@
     "cancelled": "Cancelled",
     "missed": "Missed",
     "lessonManagement": "Lesson Management",
-    "markLessonComplete": "Mark Complete",
     "teacherNotes": "Teacher Notes",
     "addSabaq": "Add Sabaq",
     "selectSurah": "Select Surah",
@@ -1077,12 +1076,7 @@
     "invoice": "Invoice",
     "download": "Download",
     "familyDiscount": "Family Discount",
-    "familyCode": "Family Code",
-    "familyCodePlaceholder": "Enter family code...",
-    "applyCode": "Apply Code",
-    "familyCodeApplied": "Family discount applied!",
-    "familyCodeInvalid": "Invalid family code",
-    "familyInfo": "Share your code with family members for discounts",
+    "familyInfo": "We recognise brothers and sisters by the parent's WhatsApp number. Give the same number when each child signs up.",
     "family2nd": "2nd child: {percent}% off",
     "family3rd": "3rd child onward: {percent}% off",
     "yourCode": "Your Family Code",
@@ -1099,7 +1093,8 @@
     "subscribe": "Subscribe Now",
     "managePayments": "Manage Payments",
     "viewInvoice": "View Invoice",
-    "pricesUnavailable": "Prices could not be loaded. Please refresh the page."
+    "pricesUnavailable": "Prices could not be loaded. Please refresh the page.",
+    "cancelFailed": "The subscription was NOT cancelled. Please try again or write to us:"
   },
   "blog": {
     "title": "Blog",

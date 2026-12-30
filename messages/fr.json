@@ -975,7 +975,6 @@
     "cancelled": "Annulé",
     "missed": "Absent",
     "lessonManagement": "Gestion des Leçons",
-    "markLessonComplete": "Marquer Terminé",
     "teacherNotes": "Notes de l'Enseignant",
     "addSabaq": "Ajouter un Sabaq",
     "selectSurah": "Sélectionner la Sourate",
@@ -1086,12 +1085,7 @@
     "invoice": "Facture",
     "download": "Télécharger",
     "familyDiscount": "Réduction Familiale",
-    "familyCode": "Code Famille",
-    "familyCodePlaceholder": "Entrez le code famille...",
-    "applyCode": "Appliquer le Code",
-    "familyCodeApplied": "Réduction familiale appliquée !",
-    "familyCodeInvalid": "Code famille invalide",
-    "familyInfo": "Partagez votre code avec les membres de la famille pour des réductions",
+    "familyInfo": "Nous reconnaissons les frères et sœurs grâce au numéro WhatsApp des parents. Donnez le même numéro à l'inscription de chaque enfant.",
     "family2nd": "2e enfant : {percent} % de réduction",
     "family3rd": "À partir du 3e enfant : {percent} % de réduction",
     "yourCode": "Votre Code Famille",
@@ -1108,7 +1102,8 @@
     "subscribe": "S'abonner Maintenant",
     "managePayments": "Gérer les Paiements",
     "viewInvoice": "Voir la Facture",
-    "pricesUnavailable": "Les tarifs n'ont pas pu être chargés. Veuillez actualiser la page."
+    "pricesUnavailable": "Les tarifs n'ont pas pu être chargés. Veuillez actualiser la page.",
+    "cancelFailed": "L'abonnement n'a PAS été annulé. Veuillez réessayer ou nous écrire :"
   },
   "blog": {
     "title": "Blog",

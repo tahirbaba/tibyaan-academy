@@ -975,7 +975,6 @@
     "cancelled": "Dibatalkan",
     "missed": "Absen",
     "lessonManagement": "Manajemen Pelajaran",
-    "markLessonComplete": "Tandai Selesai",
     "teacherNotes": "Catatan Guru",
     "addSabaq": "Tambah Sabaq",
     "selectSurah": "Pilih Surah",
@@ -1086,12 +1085,7 @@
     "invoice": "Faktur",
     "download": "Unduh",
     "familyDiscount": "Diskon Keluarga",
-    "familyCode": "Kode Keluarga",
-    "familyCodePlaceholder": "Masukkan kode keluarga...",
-    "applyCode": "Terapkan Kode",
-    "familyCodeApplied": "Diskon keluarga diterapkan!",
-    "familyCodeInvalid": "Kode keluarga tidak valid",
-    "familyInfo": "Bagikan kode Anda dengan anggota keluarga untuk diskon",
+    "familyInfo": "Kami mengenali saudara kandung dari nomor WhatsApp orang tua. Gunakan nomor yang sama saat mendaftarkan setiap anak.",
     "family2nd": "Anak ke-2: diskon {percent}%",
     "family3rd": "Anak ke-3 dan seterusnya: diskon {percent}%",
     "yourCode": "Kode Keluarga Anda",
@@ -1108,7 +1102,8 @@
     "subscribe": "Berlangganan Sekarang",
     "managePayments": "Kelola Pembayaran",
     "viewInvoice": "Lihat Faktur",
-    "pricesUnavailable": "Harga tidak dapat dimuat. Silakan muat ulang halaman."
+    "pricesUnavailable": "Harga tidak dapat dimuat. Silakan muat ulang halaman.",
+    "cancelFailed": "Langganan TIDAK dibatalkan. Silakan coba lagi atau hubungi kami:"
   },
   "blog": {
     "title": "Blog",

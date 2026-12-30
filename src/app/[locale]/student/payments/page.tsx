@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import {
-  CreditCard, Calendar, DollarSign, Users, Copy, Check,
-  AlertTriangle, CheckCircle2, Clock, ArrowUpRight, Receipt, Loader2,
+  CreditCard, Calendar, DollarSign, Users,
+  CheckCircle2, Clock, ArrowUpRight, Receipt, Loader2,
 } from "lucide-react";
 import {
   COURSE_KEYS,
@@ -17,6 +17,8 @@ import {
   yearlyPrice,
   type PricingConfig,
 } from "@/lib/pricing";
+import { SOCIAL_LINKS } from "@/lib/social-links";
+import { cn } from "@/lib/utils";
 
 type Subscription = {
   id: string;
@@ -24,6 +26,7 @@ type Subscription = {
   planType: string;
   course: string;
   courseName: string;
+  stripeSubscriptionId: string | null;
   amount: number;
   amountUsd: number;
   interval: string;
@@ -39,14 +42,31 @@ const statusConfig: Record<string, { color: string; bg: string; label: string }>
   cancelled:{ color: "text-muted-foreground", bg: "bg-muted",                      label: "cancelled" },
 };
 
+/**
+ * A plan with a teacher is agreed with the academy on WhatsApp. No page sends a
+ * student to /api/payments/checkout yet, and these three buttons did nothing.
+ */
+function AskOnWhatsApp({ about, className, children }: { about: string; className?: string; children: ReactNode }) {
+  return (
+    <a
+      href={`${SOCIAL_LINKS.whatsapp}?text=${encodeURIComponent(`Tibyaan Academy: ${about}`)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(buttonVariants({ variant: "outline" }), "gap-2", className)}
+    >
+      {children}
+    </a>
+  );
+}
+
 export default function PaymentsPage() {
   const t = useTranslations("payments");
+  const tg = useTranslations("cohorts");
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
   const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");
-  const [codeCopied, setCodeCopied] = useState(false);
-  const [familyInput, setFamilyInput] = useState("");
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [cancelling, setCancelling] = useState<"busy" | "done" | "failed" | null>(null);
   // Prices come from the one pricing config (Admin → Pricing). A failed load is
   // shown as a failure — this table must never fall back to typed-in numbers.
   const [pricing, setPricing] = useState<PricingConfig | null>(null);
@@ -80,10 +100,21 @@ export default function PaymentsPage() {
     return sum + amount;
   }, 0);
 
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
-    setCodeCopied(true);
-    setTimeout(() => setCodeCopied(false), 2000);
+  // Says "cancelled" only once Stripe has said so. This button used to close the
+  // question and send nothing, so a family would have gone on paying.
+  const cancel = async (subscriptionId: string | null) => {
+    setCancelling("busy");
+    try {
+      const res = await fetch("/api/payments/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscriptionId }),
+      });
+      setCancelling(res.ok ? "done" : "failed");
+      if (res.ok) setShowCancelConfirm(false);
+    } catch {
+      setCancelling("failed");
+    }
   };
 
   if (loading) {
@@ -125,7 +156,9 @@ export default function PaymentsPage() {
                 </p>
               )}
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">{t("subscribe")}</Button>
+            <AskOnWhatsApp about={t("subscribe")} className="border-transparent bg-blue-600 text-white hover:bg-blue-700 hover:text-white">
+              {t("subscribe")}
+            </AskOnWhatsApp>
           </div>
         </motion.div>
       )}
@@ -177,29 +210,39 @@ export default function PaymentsPage() {
                   </div>
                 </div>
 
-                <div className="flex gap-2 pt-2">
-                  <Button variant="outline" className="gap-2">
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <AskOnWhatsApp about={t("upgradePlan")}>
                     <ArrowUpRight className="w-4 h-4" />{t("upgradePlan")}
-                  </Button>
-                  {!showCancelConfirm ? (
+                  </AskOnWhatsApp>
+                  {cancelling === "done" ? (
+                    <p role="status" className="self-center text-sm text-foreground">{t("cancelSuccess")}</p>
+                  ) : !showCancelConfirm ? (
                     <Button variant="outline" className="gap-2 border-red-300 text-red-700 hover:bg-red-50"
                       onClick={() => setShowCancelConfirm(true)}>
                       {t("cancelSubscription")}
                     </Button>
                   ) : (
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <p className="text-xs text-muted-foreground max-w-[200px]">{t("cancelConfirm")}</p>
-                      <Button size="sm" variant="destructive" onClick={() => setShowCancelConfirm(false)}>Confirm</Button>
-                      <Button size="sm" variant="outline" onClick={() => setShowCancelConfirm(false)}>No</Button>
+                      <Button size="sm" variant="destructive" disabled={cancelling === "busy"} onClick={() => cancel(primarySub.stripeSubscriptionId)}>{tg("cancelYes")}</Button>
+                      <Button size="sm" variant="outline" disabled={cancelling === "busy"} onClick={() => setShowCancelConfirm(false)}>{tg("cancelNo")}</Button>
                     </div>
                   )}
                 </div>
+                {cancelling === "failed" && (
+                  <p role="alert" className="text-sm font-medium text-red-600">
+                    {t("cancelFailed")}{" "}
+                    <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="underline">WhatsApp</a>
+                  </p>
+                )}
               </div>
             ) : (
               <div className="text-center py-8">
                 <CreditCard className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">{t("noPlan")}</p>
-                <Button className="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white">{t("choosePlan")}</Button>
+                <AskOnWhatsApp about={t("choosePlan")} className="mt-4 border-transparent bg-emerald-600 text-white hover:bg-emerald-700 hover:text-white">
+                  {t("choosePlan")}
+                </AskOnWhatsApp>
               </div>
             )}
           </motion.div>
@@ -359,7 +402,7 @@ export default function PaymentsPage() {
               <h3 className="text-lg font-semibold text-foreground">{t("familyDiscount")}</h3>
             </div>
             <p className="text-sm text-muted-foreground mb-3">{t("familyInfo")}</p>
-            <div className="space-y-2 mb-4">
+            <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                 <span className="text-muted-foreground">{pricing ? t("family2nd", { percent: pricing.familyDiscount.secondChildPercent }) : "…"}</span>
@@ -367,18 +410,6 @@ export default function PaymentsPage() {
               <div className="flex items-center gap-2 text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                 <span className="text-muted-foreground">{pricing ? t("family3rd", { percent: pricing.familyDiscount.thirdChildOnwardPercent }) : "…"}</span>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-foreground">{t("familyCode")}</p>
-              <div className="flex gap-2">
-                <input type="text" value={familyInput} onChange={(e) => setFamilyInput(e.target.value)}
-                  placeholder={t("familyCodePlaceholder")}
-                  className="flex-1 px-3 py-2 rounded-lg border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                  {t("applyCode")}
-                </Button>
               </div>
             </div>
           </motion.div>

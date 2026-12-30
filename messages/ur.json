@@ -966,7 +966,6 @@
     "cancelled": "منسوخ",
     "missed": "غیر حاضر",
     "lessonManagement": "اسباق کا انتظام",
-    "markLessonComplete": "مکمل نشان زد",
     "teacherNotes": "استاذ نوٹس",
     "addSabaq": "سبق شامل کریں",
     "selectSurah": "سورۃ منتخب کریں",
@@ -1077,12 +1076,7 @@
     "invoice": "رسید",
     "download": "ڈاؤنلوڈ",
     "familyDiscount": "خاندانی رعایت",
-    "familyCode": "خاندانی کوڈ",
-    "familyCodePlaceholder": "خاندانی کوڈ درج کریں...",
-    "applyCode": "کوڈ لگائیں",
-    "familyCodeApplied": "خاندانی رعایت لگ گئی!",
-    "familyCodeInvalid": "غلط خاندانی کوڈ",
-    "familyInfo": "رعایت کے لیے اپنا کوڈ خاندان میں شیئر کریں",
+    "familyInfo": "بہن بھائیوں کو ہم والدین کے واٹس ایپ نمبر سے پہچانتے ہیں۔ ہر بچے کے سائن اپ پر ایک ہی نمبر دیں۔",
     "family2nd": "دوسرا بچہ: {percent}% رعایت",
     "family3rd": "تیسرا بچہ اور اس کے بعد: {percent}% رعایت",
     "yourCode": "آپ کا خاندانی کوڈ",
@@ -1099,7 +1093,8 @@
     "subscribe": "ابھی سبسکرائب کریں",
     "managePayments": "ادائیگی کا انتظام",
     "viewInvoice": "رسید دیکھیں",
-    "pricesUnavailable": "قیمتیں لوڈ نہیں ہو سکیں۔ براہ کرم صفحہ دوبارہ کھولیں۔"
+    "pricesUnavailable": "قیمتیں لوڈ نہیں ہو سکیں۔ براہ کرم صفحہ دوبارہ کھولیں۔",
+    "cancelFailed": "سبسکرپشن منسوخ نہیں ہوئی۔ براہ کرم دوبارہ کوشش کریں یا ہمیں لکھیں:"
   },
   "blog": {
     "title": "بلاگ",

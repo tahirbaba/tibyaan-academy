@@ -975,7 +975,6 @@
     "cancelled": "ملغي",
     "missed": "غائب",
     "lessonManagement": "إدارة الدروس",
-    "markLessonComplete": "تحديد مكتمل",
     "teacherNotes": "ملاحظات المعلم",
     "addSabaq": "إضافة سبق",
     "selectSurah": "اختر السورة",
@@ -1086,12 +1085,7 @@
     "invoice": "الفاتورة",
     "download": "تحميل",
     "familyDiscount": "خصم العائلة",
-    "familyCode": "رمز العائلة",
-    "familyCodePlaceholder": "أدخل رمز العائلة...",
-    "applyCode": "تطبيق الرمز",
-    "familyCodeApplied": "تم تطبيق خصم العائلة!",
-    "familyCodeInvalid": "رمز عائلة غير صالح",
-    "familyInfo": "شارك رمزك مع أفراد العائلة للحصول على خصومات",
+    "familyInfo": "نتعرف على الإخوة من خلال رقم واتساب الوالدين. استخدم الرقم نفسه عند تسجيل كل طفل.",
     "family2nd": "الطفل الثاني: خصم {percent}%",
     "family3rd": "الطفل الثالث وما بعده: خصم {percent}%",
     "yourCode": "رمز عائلتك",
@@ -1108,7 +1102,8 @@
     "subscribe": "اشترك الآن",
     "managePayments": "إدارة المدفوعات",
     "viewInvoice": "عرض الفاتورة",
-    "pricesUnavailable": "تعذّر تحميل الأسعار. يرجى تحديث الصفحة."
+    "pricesUnavailable": "تعذّر تحميل الأسعار. يرجى تحديث الصفحة.",
+    "cancelFailed": "لم يتم إلغاء الاشتراك. يرجى المحاولة مرة أخرى أو مراسلتنا:"
   },
   "blog": {
     "title": "المدونة",
