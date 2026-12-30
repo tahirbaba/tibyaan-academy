@@ -285,8 +285,12 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   looks whether the variable exists. The scheduled Claude does not use this key.
 - **Sitemap fix `7473be3`, waits for a deploy.** The live sitemap is the build's
   copy and never refreshes, so an approved article reaches it only with the next
-  deploy. Tested locally as Vercel packages it. After the deploy check that Vercel
-  lists a function for `/sitemap.xml`.
+  deploy. Tested locally as Vercel packages it, and a preview built from it
+  lists `/sitemap.xml` as a function (before: a static file). The owner's word has
+  to be typed in the deploy session itself, "Tibyaan: PRODUCTION DEPLOY".
+- **Waiting for review since 30 Dec:** an Urdu article (khatm in Ramadan) and an
+  English lesson (Rabbana atina). Both texts were read once more; the figures add
+  up and the references agree with search extracts of sunnah.com.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
   sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is
