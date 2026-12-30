@@ -4,7 +4,7 @@ import { startTransition, useState, useRef } from "react";
 import { PasswordStrength } from "@/components/auth/password-strength";
 import { Captcha } from "@/components/auth/captcha";
 import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
+import { unstable_rethrow, useParams } from "next/navigation";
 import { Camera } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -83,7 +83,15 @@ export default function SignupPage() {
     setLoading(true);
     setError(null);
     startTransition(async () => {
-      const result = await signupWithEmail(formData);
+      let result: Awaited<ReturnType<typeof signupWithEmail>>;
+      try {
+        result = await signupWithEmail(formData);
+      } catch (failure) {
+        // A redirect arrives as an error too, and that one is the good ending.
+        unstable_rethrow(failure);
+        console.error("[signup] could not be sent", failure);
+        result = { error: te("submitFailed") };
+      }
       if (!result) return;
       if ("problems" in result) {
         setProblems(result.problems);
