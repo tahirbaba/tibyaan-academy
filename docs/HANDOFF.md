@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 30 Dec 2026 — the growth system is LIVE (`2e0d80c`) and the scheduled Claude handed in its first article. **Broken: production's `ANTHROPIC_API_KEY` is rejected by Anthropic (401), see section 11**)
+# HANDOFF — read this first (last updated 30 Dec 2026 — the growth system is LIVE (`2e0d80c`), first article approved and live, Claude key replaced. **Waiting for the owner's word to deploy: the sitemap fix `7473be3`**)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -16,9 +16,9 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | Thing | State |
 |---|---|
 | `main` | `a166fcb` — PR #6 and #8 (documents only) merged 27 Dec 2026. **Behind production**: it does not hold the growth system (PR #7, open). Do not deploy from `main` until PR #7 is merged: it would take the live system off. |
-| **Production** (tibyaanacademy.com) | runs commit **`2e0d80c`** (branch `claude/adoring-planck-qa38dk`, PR #7), deployed 29 Dec 2026 on the owner's say-so: `tibyaan-academy-1v78ztuig-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-gkwrjncox-hire-ai-1.vercel.app` (what ran before). |
+| **Production** (tibyaanacademy.com) | runs commit **`2e0d80c`** (branch `claude/adoring-planck-qa38dk`, PR #7), first deployed 29 Dec 2026, built again 30 Dec 07:10 UTC for the new Claude key, both on the owner's say-so: `tibyaan-academy-1jc5gf0ry-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-1v78ztuig-hire-ai-1.vercel.app` (same code, old key). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | the growth system (sections 10 and 11). PR **#7** (draft, open). Production runs it; commits after `2e0d80c` are documents only. |
+| Branch `claude/adoring-planck-qa38dk` | the growth system (sections 10 and 11). PR **#7** (draft, open). Production runs it; after `2e0d80c` there is one code change, `7473be3` (sitemap), not live yet; the rest are documents. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -243,8 +243,7 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    has no backups**.
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
-9. A new `ANTHROPIC_API_KEY` on Vercel (section 11). Run
-   `docs/migration-enquiry-attribution.sql` in Neon,
+9. The word for the sitemap deploy (section 11). Ask AI Ustaz one question,
    give Search Console and Analytics access (`docs/growth/access-guide.md`).
 
 ## 7. Known, deliberately not done yet
@@ -276,13 +275,18 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   ones were waiting, and the queue stops at four. Ten of those twelve repeat a
   subject that is already live; one (the old woman, 2026-10-25) may rest on a story
   without a source.
-- **BROKEN, needs the owner:** Anthropic answers 401 "invalid x-api-key" to
-  production's `ANTHROPIC_API_KEY` (cron `/api/blog/generate`, 30 Dec 06:04 UTC,
-  from the logs). The variable is there, last changed 13 Oct 2026. AI Ustaz, the
-  teacher assistant, tajweed check, quizzes and the site's own writer read the
-  same key. Fix: a new key from the Claude Console, saved on Vercel, then a new
-  production deploy (the owner's word). `/api/health` does not notice this: it only
-  checks that the variable exists. The scheduled Claude does not use this key.
+- **Same day, by the owner:** the article approved (live), the twelve old lessons
+  rejected, so new lessons can be written again.
+- **Claude key of the site.** Until 30 Dec Anthropic answered 401 "invalid
+  x-api-key" to production's `ANTHROPIC_API_KEY` (last changed 13 Oct), so AI
+  Ustaz, the teacher assistant, tajweed check and the site's own writer were
+  down. The owner replaced it and production was built again. **Not proven yet:**
+  nobody has asked AI Ustaz a question since. `/api/health` cannot tell, it only
+  looks whether the variable exists. The scheduled Claude does not use this key.
+- **Sitemap fix `7473be3`, waits for a deploy.** The live sitemap is the build's
+  copy and never refreshes, so an approved article reaches it only with the next
+  deploy. Tested locally as Vercel packages it. After the deploy check that Vercel
+  lists a function for `/sitemap.xml`.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
   sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is
@@ -304,8 +308,9 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   login and keeps the address; eight pages at phone and laptop size show no
   script error and no sideways scroll. **Not tested live:** sign-in, an enquiry,
   what the approval email looks like in the inbox, AI Ustaz.
-- `docs/migration-enquiry-attribution.sql` is still for the owner to run in Neon.
-  Until then an enquiry is saved without its source.
+- `docs/migration-enquiry-attribution.sql` was run on production by the owner on
+  30 Dec (screenshot: "Statement executed successfully"). An enquiry is now saved
+  with its source; no real enquiry has shown it yet.
 - WhatsApp to the owner was left out: Meta bills business messages and wants
   approved templates. Email and the Claude app's own notification are free.
 

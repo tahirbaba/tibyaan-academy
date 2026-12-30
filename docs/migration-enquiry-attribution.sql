@@ -1,9 +1,8 @@
 -- =============================================================================
--- enrollment_requests: where the enquiry came from             (NOT YET RUN)
+-- enrollment_requests: where the enquiry came from             (RUN 30 DEC 2026)
 --
 -- Tested on a local PostgreSQL 16 built from schema.ts, run twice: the second
--- pass changed nothing. NOT yet verified on a Neon branch cloned from
--- production, and NOT run on production.
+-- pass changed nothing. Run on production by the owner on 30 December 2026.
 -- =============================================================================
 -- Adds one nullable column. Nothing is dropped and no existing row is touched.
 --
