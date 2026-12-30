@@ -5,6 +5,8 @@ import { cleanAttribution } from "@/lib/attribution";
 import { isSiteLocale } from "@/lib/site-config";
 import { listEnquiries, saveEnquiry, type Enquiry } from "@/lib/enquiries/store";
 import { notifyEnquiry } from "@/lib/enquiries/notify";
+import { BAD_WHATSAPP_NUMBER } from "@/lib/enquiries/countries";
+import { internationalNumber } from "@/lib/enquiries/phone";
 
 /** Longest value the database column accepts, per required field. */
 const REQUIRED = { name: 255, email: 255, whatsapp: 50, country: 100, course: 100, plan: 50 } as const;
@@ -25,10 +27,14 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: `${key} is too long` }, { status: 400 });
       }
     }
+    const whatsapp = internationalNumber(field("whatsapp"), field("country"));
+    if (!whatsapp) {
+      return NextResponse.json({ error: BAD_WHATSAPP_NUMBER }, { status: 400 });
+    }
     enquiry = {
       name: field("name"),
       email: field("email"),
-      whatsapp: field("whatsapp"),
+      whatsapp,
       country: field("country"),
       course: field("course"),
       plan: field("plan"),
@@ -63,7 +69,14 @@ export async function GET() {
   if (!auth.ok) return auth.response;
 
   try {
-    return NextResponse.json({ requests: await listEnquiries(200) });
+    const enquiries = await listEnquiries(200);
+    return NextResponse.json({
+      // Older ones were saved as typed, many without a calling code.
+      requests: enquiries.map((e) => ({
+        ...e,
+        whatsapp_international: internationalNumber(e.whatsapp, e.country),
+      })),
+    });
   } catch (error) {
     // Not an empty list: "no enquiries yet" would be believed.
     console.error("Enrollment requests fetch error:", error);

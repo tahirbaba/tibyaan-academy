@@ -1614,6 +1614,8 @@
     "name": "Nom",
     "namePlaceholder": "Votre nom complet",
     "whatsapp": "Numéro WhatsApp",
+    "whatsappWithCode": "Commencez par + et l'indicatif de votre pays.",
+    "whatsappInvalid": "Veuillez vérifier ce numéro. Commencez par + et l'indicatif de votre pays, par exemple {example}.",
     "country": "Pays",
     "selectCountry": "Sélectionnez le pays",
     "course": "Cours",

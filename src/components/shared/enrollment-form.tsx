@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { trackEnrollmentSubmit } from "@/lib/analytics";
 import { currentAttribution } from "@/lib/attribution-client";
-
-const COUNTRIES = [
-  "Pakistan", "UK", "USA", "UAE", "Canada",
-  "Australia", "Saudi Arabia", "Germany", "France", "Indonesia", "Other",
-];
+import {
+  BAD_WHATSAPP_NUMBER,
+  ENQUIRY_COUNTRIES,
+  hasCallingCode,
+  westernDigits,
+} from "@/lib/enquiries/countries";
+import { cn } from "@/lib/utils";
 
 const COURSES = ["Nazra Quran", "Hifz Quran", "Arabic Language", "Aalim Course"];
 
@@ -45,7 +47,8 @@ export function EnrollmentForm({
   const t = useTranslations("enrollmentForm");
   const locale = useLocale();
   const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"number" | "send" | null>(null);
+  const whatsappRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -58,16 +61,34 @@ export function EnrollmentForm({
   const set = (field: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm({ ...form, [field]: e.target.value });
 
+  const chosenCountry = ENQUIRY_COUNTRIES.get(form.country);
+  // Shown in front of the number, unless the visitor typed a code of their own.
+  const callingCode = hasCallingCode(form.whatsapp) ? undefined : chosenCountry?.callingCode;
+  const whatsappNote =
+    failed === "number"
+      ? // Isolated, or the digits change places inside an Urdu or Arabic sentence.
+        t("whatsappInvalid", {
+          example: `\u2066${chosenCountry?.callingCode ?? ""} ${chosenCountry?.example ?? ""}\u2069`.replace("\u2066 ", "\u2066"),
+        })
+      : chosenCountry && !chosenCountry.callingCode
+        ? t("whatsappWithCode")
+        : null;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const res = await fetch("/api/enrollment-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, locale, attribution: currentAttribution() }),
       });
+      if (res.status === 400 && (await res.json()).error === BAD_WHATSAPP_NUMBER) {
+        setFailed("number");
+        whatsappRef.current?.focus();
+        return;
+      }
       if (!res.ok) throw new Error(`enrollment request ${res.status}`);
       trackEnrollmentSubmit(form.country, form.course);
       onSent();
@@ -76,7 +97,7 @@ export function EnrollmentForm({
       // a family who filled in the form believed they had enquired and the
       // academy never received it. A failed enquiry now says so, and the form
       // keeps what was typed so it can be sent again.
-      setFailed(true);
+      setFailed("send");
     } finally {
       setLoading(false);
     }
@@ -108,25 +129,11 @@ export function EnrollmentForm({
         />
       </Field>
 
-      <Field label={t("whatsapp")} required>
-        <input
-          type="tel"
-          required
-          autoComplete="tel"
-          value={form.whatsapp}
-          onChange={(e) =>
-            setForm({ ...form, whatsapp: e.target.value.replace(/[^0-9+\-\s]/g, "") })
-          }
-          className={INPUT}
-          placeholder="+92 312 0000000"
-        />
-      </Field>
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field label={t("country")} required>
           <select required value={form.country} onChange={set("country")} className={INPUT}>
             <option value="">{t("selectCountry")}</option>
-            {COUNTRIES.map((c) => (
+            {[...ENQUIRY_COUNTRIES.keys()].map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
@@ -139,6 +146,43 @@ export function EnrollmentForm({
             ))}
           </select>
         </Field>
+      </div>
+
+      {/* After the country, which decides the code shown in front of it. */}
+      <div>
+        <Field label={t("whatsapp")} required>
+          <span dir="ltr" className="flex">
+            {callingCode && (
+              <span className="flex items-center rounded-s-lg border border-e-0 border-border bg-muted px-3 text-base sm:text-sm text-foreground">
+                {callingCode}
+              </span>
+            )}
+            <input
+              ref={whatsappRef}
+              type="tel"
+              required
+              autoComplete="tel"
+              value={form.whatsapp}
+              onChange={(e) => {
+                setForm({ ...form, whatsapp: westernDigits(e.target.value).replace(/[^0-9+\-\s]/g, "") });
+                if (failed === "number") setFailed(null);
+              }}
+              aria-invalid={failed === "number"}
+              aria-describedby={whatsappNote ? "whatsapp-note" : undefined}
+              className={cn(INPUT, "min-w-0", callingCode && "rounded-s-none")}
+              placeholder={chosenCountry?.example ?? "+92 301 2345678"}
+            />
+          </span>
+        </Field>
+        {whatsappNote && (
+          <p
+            id="whatsapp-note"
+            role={failed === "number" ? "alert" : undefined}
+            className={cn("mt-1 text-sm", failed === "number" ? "font-medium text-red-600" : "text-muted-foreground")}
+          >
+            {whatsappNote}
+          </p>
+        )}
       </div>
 
       {!short && (
@@ -170,7 +214,7 @@ export function EnrollmentForm({
       >
         {loading ? "..." : t("submit")}
       </Button>
-      {failed && (
+      {failed === "send" && (
         <p role="alert" className="text-center text-sm font-medium text-red-600">
           {t("submitFailed")}
         </p>

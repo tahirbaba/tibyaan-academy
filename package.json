@@ -34,6 +34,7 @@
     "framer-motion": "^12.38.0",
     "harfbuzzjs": "^1.6.2",
     "inngest": "^4.5.0",
+    "libphonenumber-js": "^1.13.19",
     "lucide-react": "^0.577.0",
     "marked": "^18.0.12",
     "next": "16.2.1",

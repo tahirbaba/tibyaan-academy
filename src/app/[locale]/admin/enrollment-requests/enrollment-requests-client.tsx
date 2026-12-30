@@ -12,6 +12,8 @@ interface Request {
   name: string;
   email: string;
   whatsapp: string;
+  /** Null when the country cannot be told from what was typed. */
+  whatsapp_international: string | null;
   country: string;
   course: string;
   plan: string;
@@ -111,7 +113,15 @@ export default function EnrollmentRequestsClient() {
                 <div className="text-sm text-muted-foreground">
                   <a href={`mailto:${req.email}`} className="hover:underline text-primary">{req.email}</a>
                   {" · "}
-                  <a href={`https://wa.me/${req.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="hover:underline text-accent">{req.whatsapp}</a>
+                  {req.whatsapp_international ? (
+                    <a href={`https://wa.me/${req.whatsapp_international.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="hover:underline text-accent">
+                      <bdi dir="ltr">{req.whatsapp_international}</bdi>
+                    </a>
+                  ) : (
+                    <>
+                      <bdi dir="ltr">{req.whatsapp}</bdi> (not a full number, answer by email)
+                    </>
+                  )}
                 </div>
                 <div className="text-sm text-foreground">
                   <span className="font-medium">{req.course}</span>

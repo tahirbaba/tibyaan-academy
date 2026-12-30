@@ -1603,6 +1603,8 @@
     "name": "نام",
     "namePlaceholder": "آپ کا پورا نام",
     "whatsapp": "واٹس ایپ نمبر",
+    "whatsappWithCode": "نمبر + اور اپنے ملک کے کوڈ سے شروع کریں۔",
+    "whatsappInvalid": "براہ کرم یہ نمبر دوبارہ دیکھیں۔ اسے + اور اپنے ملک کے کوڈ سے شروع کریں، مثلاً {example}۔",
     "country": "ملک",
     "selectCountry": "ملک منتخب کریں",
     "course": "کورس",
