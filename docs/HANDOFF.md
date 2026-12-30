@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 31 Dec 2026 — growth system, phone number fix and Meta pixel LIVE (`c915919`); PR #11 with form checks and cleaner Analytics is ready, not live; first report with Google's numbers due Fri 1 Jan 2027, see section 11)
+# HANDOFF — read this first (last updated 31 Dec 2026 — LIVE is `ed26817`: growth system, form checks, cleaner Analytics, Meta pixel per page; the signup number in the profile is ready on PR #11, not live; first report with Google's numbers due Fri 1 Jan 2027, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -16,9 +16,9 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | Thing | State |
 |---|---|
 | `main` | PRs #7 (growth system), #9 (Connect Google) and #10 (WhatsApp numbers) merged 30 Dec 2026 on the owner's word. Same code as production. |
-| **Production** (tibyaanacademy.com) | runs commit **`c915919`** (PR #10), deployed 30 Dec 2026 about 12:22 UTC on the owner's say-so: `tibyaan-academy-enqtc5fp3-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app` (`1e42428`, old form, no pixel). |
+| **Production** (tibyaanacademy.com) | runs commit **`ed26817`** (PR #11 up to there), deployed 30 Dec 2026 about 21:56 UTC on the owner's say-so: `tibyaan-academy-nnymj6uiz-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-enqtc5fp3-hire-ai-1.vercel.app` (`c915919`). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | PR **#11**, open, **not live**: email and number checks, signup number saved in the profile, homepage button, Analytics without our own pages, pixel per page (section 11, "Waiting for the next deploy"). No migration, no new setting. |
+| Branch `claude/adoring-planck-qa38dk` | PR **#11**, open. Live up to `ed26817`. **Not live:** the signup number saved in the profile, and a message when signup loses its connection (section 11, "Waiting for the next deploy"). No migration, no new setting. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -311,13 +311,14 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   country comes first, its code stands in front of the number, and
   `src/lib/enquiries/phone.ts` (server only) saves the full number or asks again. The
   admin list reads old enquiries the same way; the database is not changed.
-  Signup gets the same check with PR #11.
+  Signup has the same check since the deploy of `ed26817`.
 - **Pixels.** Meta's is on since 30 Dec. Checked on the live site: nothing before
   consent, the right number after it. Meta's Events Manager shows one PageView from
   30 Dec, so the connection works. Later tests of the owner did not show up. Run with
   Meta's real script on the live site (its reports caught, not sent): one event each
   time a page is loaded after "Accept", none after "No, thank you", none when a page is
-  opened by a click. The last one was our mistake and is fixed in PR #11. A test also
+  opened by a click. The last one was our mistake, live since `ed26817`: run again on the live
+  site, a click now reports its page too. A test also
   shows nothing with an ad blocker, or after an earlier "No, thank you": footer →
   Cookie settings. The dataset had a red triangle on 31 Dec: its Diagnostics tab is
   still to be read. TikTok's waits for its id (`docs/growth/access-guide.md`,
@@ -329,22 +330,27 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   (owner's screenshots). Nothing more to do there.
 - **Google Analytics, 3 to 30 Dec** (Google's own email to the owner): 138 active
   users, 90 the month before; 26 seconds average. Small numbers, so percentages mean
-  little. Our own work in the admin, teacher and student pages is in them; it stops
-  with PR #11. **Offered, not asked for:** login and signup have no title of their
+  little. Our own work in the admin, teacher and student pages is in them; since
+  30 Dec 21:56 UTC it is no longer counted. **Offered, not asked for:** login and signup have no title of their
   own ("… | Tibyaan Academy" twice).
-- **Waiting for the next deploy (PR #11).** All tested on a local copy:
+- **Live since 30 Dec, 21:56 UTC (`ed26817`), checked on the live site:**
   - Signup and the enquiry form refuse an email whose domain takes no mail and a number
     that cannot be a mobile in the chosen country, and say so under the field
-    (`src/lib/enquiries/contact.ts`). It cannot tell whether a mailbox or a WhatsApp
-    account exists. The mail lookup has not run on Vercel yet: after the deploy, send
-    the enquiry form with an address at a domain that does not exist and a number that is
-    too short, so nothing can be saved. The email must be refused too (`gmial.com` proves
-    nothing, it is on our own list). Look in the log for "[email check] could not look up".
+    (`src/lib/enquiries/contact.ts`). The mail lookup works on Vercel. It cannot tell
+    whether a mailbox or a WhatsApp account exists.
   - The box at the end of the homepage asked for name and email and **sent them nowhere**.
     It is now a button to signup.
   - Analytics no longer counts `/student`, `/teacher`, `/admin` (`src/lib/private-areas.ts`);
-    the weekly report lists the pages most people opened. The figures will drop at the
-    deploy: that is our own work leaving them, not visitors.
+    the weekly report lists the pages most people opened. The figures drop from that day:
+    that is our own work leaving them, not visitors.
+  - Not tested live: a real signup and a real enquiry.
+- **The first build of `ed26817` failed, the second one worked.** All errors were about the
+  font Playfair Display ("next/font/google queries have exactly one entry"); the font code
+  had not changed. The build fetches fonts from Google, so it can happen on any deploy: the
+  old version stays live, try once more. Serving the fonts from the repository
+  (`next/font/local`) would end it. Offered to nobody yet, not urgent.
+- **Waiting for the next deploy (PR #11).** Tested on a local copy:
+  - Signup says so when the connection drops, and keeps what was typed.
   - The WhatsApp number given at signup is saved in the student's profile (owner's word,
     31 Dec; `src/lib/enquiries/parent-number.ts`): new students when they choose a course,
     older accounts at their next sign-in with a password. The admin list shows it, and the
