@@ -51,7 +51,9 @@
     "teacherWhatsapp": "Nomor WhatsApp Anda",
     "addPhoto": "Tambah Foto Profil",
     "rememberMe": "Ingat saya",
-    "newPasswordPlaceholder": "Minimal 8 karakter"
+    "newPasswordPlaceholder": "Minimal 8 karakter",
+    "trialInstead": "Ingin mencoba kelas dulu?",
+    "trialInsteadLink": "Minta masa coba gratis, tanpa akun"
   },
   "onboarding": {
     "title": "Ayo Mulai!",
@@ -679,7 +681,7 @@
     "perMonth": "/bulan",
     "perYear": "/tahun",
     "selectPlan": "Pilih Paket",
-    "startTrial": "Mulai Uji Coba Gratis",
+    "tryAiUstaz": "Coba AI Ustaz Gratis",
     "allCoursePricing": "Harga Semua Kursus",
     "course": "Kursus",
     "plan1Monthly": "Paket 1 (Bulanan)",

@@ -228,12 +228,12 @@ export default function CoursesPageClient({
 
                     {/* Actions */}
                     <div className="mt-3 flex gap-3">
-                      <Link href="/signup" className="flex-1">
+                      <Link href={`/signup?course=${course.key}`} className="flex-1">
                         <Button className="w-full bg-primary hover:bg-primary/90">
                           {t("enroll")}
                         </Button>
                       </Link>
-                      <Link href="/signup" className="flex-1">
+                      <Link href={`/free-trial?course=${course.key}`} className="flex-1">
                         <Button
                           variant="outline"
                           className="w-full border-accent text-foreground hover:bg-accent hover:text-accent-foreground"

@@ -51,7 +51,9 @@
     "teacherWhatsapp": "Votre numéro WhatsApp",
     "addPhoto": "Ajouter une photo de profil",
     "rememberMe": "Se souvenir de moi",
-    "newPasswordPlaceholder": "Minimum 8 caractères"
+    "newPasswordPlaceholder": "Minimum 8 caractères",
+    "trialInstead": "Vous voulez d'abord essayer un cours ?",
+    "trialInsteadLink": "Demandez un essai gratuit, sans compte"
   },
   "onboarding": {
     "title": "Commençons !",
@@ -679,7 +681,7 @@
     "perMonth": "/mois",
     "perYear": "/an",
     "selectPlan": "Choisir le plan",
-    "startTrial": "Commencer l'essai gratuit",
+    "tryAiUstaz": "Essayer l'AI Ustaz gratuitement",
     "allCoursePricing": "Tarifs de tous les cours",
     "course": "Cours",
     "plan1Monthly": "Plan 1 (Mensuel)",

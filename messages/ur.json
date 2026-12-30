@@ -51,7 +51,9 @@
     "teacherWhatsapp": "آپ کا واٹس ایپ نمبر",
     "addPhoto": "پروفائل فوٹو شامل کریں",
     "rememberMe": "مجھے یاد رکھیں",
-    "newPasswordPlaceholder": "کم از کم 8 حروف"
+    "newPasswordPlaceholder": "کم از کم 8 حروف",
+    "trialInstead": "پہلے صرف ایک کلاس آزمانا چاہتے ہیں؟",
+    "trialInsteadLink": "مفت ٹرائل کی درخواست دیں، اکاؤنٹ کی ضرورت نہیں"
   },
   "onboarding": {
     "title": "آئیے شروع کرتے ہیں!",
@@ -679,7 +681,7 @@
     "perMonth": "/ماہ",
     "perYear": "/سال",
     "selectPlan": "پلان منتخب کریں",
-    "startTrial": "مفت ٹرائل شروع کریں",
+    "tryAiUstaz": "AI استاد مفت آزمائیں",
     "allCoursePricing": "تمام کورسز کی قیمتیں",
     "course": "کورس",
     "plan1Monthly": "پلان 1 (ماہانہ)",

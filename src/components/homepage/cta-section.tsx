@@ -29,7 +29,7 @@ export function CtaSection() {
           </div>
 
           <Link
-            href="/signup"
+            href="/free-trial"
             className={cn(
               buttonVariants(),
               "relative z-10 h-12 whitespace-nowrap rounded-full bg-[#C9A84C] px-8 font-semibold text-[#0F2922] shadow-lg hover:bg-[#D4BD6E]",

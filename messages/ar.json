@@ -51,7 +51,9 @@
     "teacherWhatsapp": "رقم واتساب الخاص بك",
     "addPhoto": "أضف صورة الملف الشخصي",
     "rememberMe": "تذكرني",
-    "newPasswordPlaceholder": "8 أحرف على الأقل"
+    "newPasswordPlaceholder": "8 أحرف على الأقل",
+    "trialInstead": "هل تريد تجربة حصة أولًا؟",
+    "trialInsteadLink": "اطلب تجربة مجانية من دون إنشاء حساب"
   },
   "onboarding": {
     "title": "لنبدأ!",
@@ -679,7 +681,7 @@
     "perMonth": "/شهر",
     "perYear": "/سنة",
     "selectPlan": "اختر الخطة",
-    "startTrial": "ابدأ التجربة المجانية",
+    "tryAiUstaz": "جرّب الأستاذ الذكي مجانًا",
     "allCoursePricing": "أسعار جميع الدورات",
     "course": "الدورة",
     "plan1Monthly": "الخطة 1 (شهري)",

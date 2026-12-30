@@ -78,7 +78,7 @@ export function CoursesSection({ pricing }: { pricing: PricingConfig }) {
                           ))}
                         </ul>
                         <div className="mt-4 grid gap-2">
-                          <Link href="/signup">
+                          <Link href={`/free-trial?course=${course.key}`}>
                             <Button className="w-full rounded-full bg-accent font-semibold text-[#0F2922] hover:bg-accent/90">
                               {tc("startFreeTrial")}
                             </Button>

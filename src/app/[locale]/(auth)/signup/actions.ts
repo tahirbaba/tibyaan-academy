@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { notifyAdminNewSignup } from "@/lib/utils/notify-admin";
+import { chosenCourse, chosenPlan } from "@/lib/auth/signup-choice";
 import { selfServiceRole } from "@/lib/auth/signup-role";
 import { captchaTokenFrom } from "@/lib/auth/captcha-token";
 import { checkContact } from "@/lib/enquiries/contact";
@@ -55,19 +56,23 @@ export async function signupWithEmail(formData: FormData) {
   const parentWhatsapp = contact.whatsapp || null;
   const avatarFile = formData.get("avatar") as File | null;
 
+  const metadata = {
+    full_name: fullName,
+    role,
+    preferred_language: language || "ur",
+    needs_onboarding: true,
+    parent_whatsapp: parentWhatsapp,
+    // Filled in already on the next page.
+    chosen_course: chosenCourse(formData.get("course")),
+    chosen_plan: chosenPlan(formData.get("plan")),
+    // The country in front of the number says something only if there is a number.
+    chosen_country: parentWhatsapp ? formData.get("whatsappCountry") : null,
+  };
+
   const { error, data } = await supabase.auth.signUp({
     email,
     password,
-    options: {
-      captchaToken: captchaTokenFrom(formData),
-      data: {
-        full_name: fullName,
-        role,
-        preferred_language: language || "ur",
-        needs_onboarding: true,
-        parent_whatsapp: parentWhatsapp,
-      },
-    },
+    options: { captchaToken: captchaTokenFrom(formData), data: metadata },
   });
 
   if (error) {
@@ -84,14 +89,7 @@ export async function signupWithEmail(formData: FormData) {
         process.env.SUPABASE_SERVICE_ROLE_KEY!
       );
       await admin.auth.admin.updateUserById(data.user.id, {
-        user_metadata: {
-          full_name: fullName,
-          role,
-          preferred_language: language || "ur",
-          needs_onboarding: true,
-          parent_whatsapp: parentWhatsapp,
-          avatar_url: avatarUrl,
-        },
+        user_metadata: { ...metadata, avatar_url: avatarUrl },
       }).catch(() => {});
 
       // Also update users table directly

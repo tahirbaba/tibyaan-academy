@@ -59,7 +59,7 @@ export function HumanAiSection() {
 
         <div className="mt-14 text-center">
           <Link
-            href="/signup"
+            href="/free-trial"
             className="inline-flex items-center justify-center rounded-full bg-primary px-9 py-4 font-semibold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
           >
             {CTA}

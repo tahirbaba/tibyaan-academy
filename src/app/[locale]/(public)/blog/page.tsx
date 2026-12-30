@@ -273,7 +273,7 @@ export default async function BlogPage({
             <p className="mt-3 text-primary-foreground/80">
               {t("startTrialDesc")}
             </p>
-            <Link href="/signup">
+            <Link href="/free-trial">
               <Button
                 size="lg"
                 className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"

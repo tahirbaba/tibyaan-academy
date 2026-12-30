@@ -72,7 +72,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <h1 className="text-4xl md:text-6xl font-bold leading-tight">{t("title")}</h1>
             <p className="mt-6 text-xl text-white/80 max-w-3xl mx-auto leading-relaxed">{t("subtitle")}</p>
             <div className="mt-8 flex flex-wrap gap-4 justify-center">
-              <Link href="/signup" className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-[#1B4332] font-bold px-8 py-3 rounded-xl transition-colors">
+              <Link href="/free-trial" className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-[#1B4332] font-bold px-8 py-3 rounded-xl transition-colors">
                 {locale === "ur" ? "5 دن مفت ٹرائل شروع کریں" :
                  locale === "ar" ? "ابدأ تجربة مجانية 5 أيام" :
                  locale === "fr" ? "Commencer l'essai gratuit" :
@@ -297,7 +297,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
                "Join hundreds of students learning Quran and Islamic sciences online. Your first 5 days are completely free."}
             </p>
             <div className="mt-8 flex flex-wrap gap-4 justify-center">
-              <Link href="/signup" className="bg-white text-[#1B4332] hover:bg-white/90 font-bold px-10 py-4 rounded-xl transition-colors text-lg">
+              <Link href="/free-trial" className="bg-white text-[#1B4332] hover:bg-white/90 font-bold px-10 py-4 rounded-xl transition-colors text-lg">
                 {locale === "ur" ? "مفت ٹرائل شروع کریں" :
                  locale === "ar" ? "ابدأ التجربة المجانية" :
                  locale === "fr" ? "Commencer l'essai gratuit" :

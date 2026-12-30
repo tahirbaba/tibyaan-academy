@@ -4,7 +4,7 @@ import { startTransition, useState, useRef } from "react";
 import { PasswordStrength } from "@/components/auth/password-strength";
 import { Captcha } from "@/components/auth/captcha";
 import { useTranslations } from "next-intl";
-import { unstable_rethrow, useParams } from "next/navigation";
+import { unstable_rethrow, useParams, useSearchParams } from "next/navigation";
 import { Camera } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { EmailNote, WhatsAppInput, WhatsAppNote } from "@/components/shared/contact-fields";
+import { chosenCourse, chosenPlan } from "@/lib/auth/signup-choice";
+import { selfServiceRole } from "@/lib/auth/signup-role";
 import type { ContactProblems } from "@/lib/enquiries/contact";
 import { signupWithEmail } from "./actions";
 import { flag, SIGNUP_COUNTRIES } from "./countries";
@@ -50,15 +52,21 @@ export default function SignupPage() {
   const t = useTranslations("auth");
   const tc = useTranslations("common");
   const te = useTranslations("enrollmentForm");
+  const to = useTranslations("onboarding");
   const params = useParams();
   const locale = params.locale as string;
+  // What the button that led here said: /signup?course=hifz&plan=human_ai
+  const search = useSearchParams();
+  const course = chosenCourse(search.get("course"));
+  const plan = chosenPlan(search.get("plan"));
+  const role = selfServiceRole(search.get("role"));
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [password, setPassword] = useState("");
   // A captcha token is single-use: a failed attempt re-mounts the widget.
   const [captchaKey, setCaptchaKey] = useState(0);
-  const [selectedRole, setSelectedRole] = useState("student");
+  const [selectedRole, setSelectedRole] = useState<string>(role);
   const [email, setEmailValue] = useState("");
   const [country, setCountry] = useState(SIGNUP_COUNTRIES[0]);
   const [whatsapp, setWhatsapp] = useState("");
@@ -125,7 +133,10 @@ export default function SignupPage() {
             {tc("appName")}
           </div>
           <CardTitle className="text-2xl">{t("signupTitle")}</CardTitle>
-          <CardDescription>{t("signupSubtitle")}</CardDescription>
+          <CardDescription>
+            {course && <span className="block font-semibold text-foreground">{to(course)}</span>}
+            {t("signupSubtitle")}
+          </CardDescription>
           <Badge
             variant="secondary"
             className="mx-auto bg-accent/10 text-accent border-accent/30"
@@ -173,6 +184,8 @@ export default function SignupPage() {
 
           {/* Email Signup Form */}
           <form onSubmit={handleSignup} className="space-y-4">
+            <input type="hidden" name="course" value={course ?? ""} />
+            <input type="hidden" name="plan" value={plan ?? ""} />
             {/* Profile Photo */}
             <div className="flex flex-col items-center gap-2">
               <button
@@ -286,7 +299,7 @@ export default function SignupPage() {
               <Label>{t("selectRole")}</Label>
               <Select
                 name="role"
-                defaultValue="student"
+                defaultValue={role}
                 onValueChange={(val) => setSelectedRole(val ?? "student")}
               >
                 <SelectTrigger className="h-12 w-full">
@@ -371,7 +384,16 @@ export default function SignupPage() {
           </form>
         </CardContent>
 
-        <CardFooter className="justify-center">
+        <CardFooter className="flex-col justify-center gap-2 text-center">
+          <p className="text-sm text-muted-foreground">
+            {t("trialInstead")}{" "}
+            <Link
+              href={course ? `/free-trial?course=${course}` : "/free-trial"}
+              className="text-primary font-semibold hover:underline"
+            >
+              {t("trialInsteadLink")}
+            </Link>
+          </p>
           <p className="text-sm text-muted-foreground">
             {t("hasAccount")}{" "}
             <Link

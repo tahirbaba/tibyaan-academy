@@ -182,7 +182,7 @@ export default function LoginPage() {
           </form>
 
           {/* Free Trial CTA */}
-          <Link href="/signup" className="block">
+          <Link href="/free-trial" className="block">
             <Button
               variant="outline"
               className="w-full h-12 border-accent text-foreground hover:bg-accent hover:text-accent-foreground font-semibold"

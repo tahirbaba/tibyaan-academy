@@ -294,7 +294,7 @@ export default async function VideoPage({ params }: Props) {
             Join Tibyaan Academy — 5-day free trial, no credit card required
           </p>
           <Link
-            href="/signup"
+            href="/free-trial"
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-700 text-white text-sm font-medium hover:bg-emerald-800 transition-colors"
           >
             Start Free Trial

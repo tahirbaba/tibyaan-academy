@@ -93,7 +93,7 @@ export function HeroSection() {
             </p>
 
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-              <Link href="/signup">
+              <Link href="/free-trial">
                 <Button
                   size="lg"
                   className="h-14 w-full rounded-full bg-[#C9A84C] px-9 text-lg font-semibold text-[#0F2922] shadow-lg shadow-black/25 transition-transform hover:-translate-y-0.5 hover:bg-[#D4BD6E] sm:w-auto"
