@@ -26,7 +26,7 @@
 
 **Enquiry ka jawab 24 ghante ke andar.** Free trial form par yeh wada likha hai:
 WhatsApp par waqt pakka karein, ya qareeb tareen khali waqt batayein. Email aur
-Admin → Enquiries mein "Put it in Google Calendar" se waqt aap ke calendar mein
+Admin → Enrollment Requests mein "Put it in Google Calendar" se waqt aap ke calendar mein
 aa jata hai.
 
 **Admin → Content Review.** Har mazmoon ke upar likha hota hai kaunsi ayat ya
