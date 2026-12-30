@@ -14,14 +14,11 @@ accounts hi chalenge. Unhein sirf site se jorna hai:
 
 | Aap ka account | Site ko kya chahiye | Waqt |
 |---|---|---|
-| Search Console + Analytics | "Connect Google" ka button (hissa 1) | 10 minute, ek dafa |
+| Search Console + Analytics | **Jur gaye (30 Dec 2026)** | - |
 | Google Ads | Analytics se link (hissa 2). Koi key nahi | 5 minute |
-| Meta (Facebook, Instagram) | Pixel ka number (hissa 3) | 3 minute |
+| Meta (Facebook, Instagram) | **Pixel laga hua hai (30 Dec 2026)** | - |
 | Bing | Search Console se import (hissa 5) | 5 minute |
-| TikTok | Abhi kuch nahi (hissa 4) | - |
-
-**Tarteeb:** pehle hissa 1 ke qadam 1 se 3 aur hissa 3, taake sab values ek hi
-deploy mein chali jayein. Phir deploy, phir button.
+| TikTok | Account muft videos ke liye. Pixel sirf tab jab ads ki ijazat mile (hissa 4) | - |
 
 ---
 
@@ -80,16 +77,41 @@ aap ke on kiye baghair nahi chalta. Sirf yeh do cheezein dekh lein:
 Is ke baad ads se aane wali enquiries hafta-war report mein "Paid Search" ke naam
 se khud nazar aayengi. Campaign lagane ke qadam: [ads-plan.md](./ads-plan.md).
 
-## 3. Meta: Facebook aur Instagram (3 minute)
+## 3. Meta: Facebook aur Instagram (10 minute, muft)
 
-1. <https://business.facebook.com/events_manager2> → **Data sources / Datasets** →
-   apna pixel → us ke naam ke neeche lamba number copy karein. (Ad account ka
-   number alag hota hai, woh nahi.) Pixel na ho to **Connect data → Web**.
-2. Vercel (Production): `NEXT_PUBLIC_META_PIXEL_ID` = woh number.
+**Pixel kya karta hai:** sirf ginta hai ke Meta ke ads se kitni enquiries aayin,
+taake Meta wahi log dhoonde jo waqai enquiry karte hain. Pixel khud koi student
+nahi lata. Is ka faida tab hai jab Meta par paid ads chalein.
+
+Site ka hissa pehle se tayyar hai. **Koi code copy nahi karna, sirf number.**
+
+1. <https://business.facebook.com/events_manager2> kholein. Upar wahi business
+   chunein jis mein Tibyaan ka Facebook page aur Instagram hain. Business na ho to
+   pehle <https://business.facebook.com> par banayein aur page aur Instagram us
+   mein shamil karein.
+2. **Connect data** → **Web** → **Create new dataset** → naam `Tibyaan Academy` →
+   **Create**. Meta ab pixel ko "dataset" kehta hai, cheez wahi hai. Agar pehle se
+   ek bana hua hai to naya na banayein.
+3. Agay jo "install code" ya "partner" ke safhe aayein unhein band kar dein.
+4. Us dataset ka **Settings** tab → **Dataset ID** (sirf hindse, 15 ya 16) copy
+   karein. Ad account ka number alag hota hai, woh nahi.
+5. Usi Settings mein yeh dono **OFF** rakhein:
+   - **Automatic Advanced Matching**: yeh form se email aur phone number utha kar
+     Meta ko deta hai. Hamari privacy policy mein likha hai ke hum yeh nahi dete.
+   - **Automatic events**: site khud batati hai ke enquiry aayi.
+6. Vercel (Production): `NEXT_PUBLIC_META_PIXEL_ID` = woh number. Phir **deploy**.
+7. Jaanch: Admin → Growth par "Meta Pixel: set up". Phir site kholein, cookies
+   **Accept** karein, aur Events Manager → **Test events** mein "PageView" aana
+   chahiye. Enquiry bhejne par "Lead" aata hai.
 
 Domain pehle hi **Verified** hai. Pixel sirf un logon par chalta hai jo cookie
 banner par "Accept" karein. Is liye Meta ki ginti hamesha asal se kam hogi. Sahi
 ginti Admin → Enrollment Requests mein "Came from" se dekhein.
+
+*Meta ke buttons ke naam doosri companies ki guides se liye gaye hain
+([Shopline](https://help.shopline.com/hc/en-001/articles/61119001183385-Creating-a-Meta-Dataset-Pixel-and-Getting-the-Pixel-ID),
+[Meta: get started](https://developers.facebook.com/documentation/meta-pixel/get-started)),
+Meta ka apna safha yahan se nahi khulta. Naam thora mukhtalif ho sakta hai.*
 
 **Baad mein, jab Meta ke ads chal rahe hon:** Meta ka apna Claude connector hai
 (`https://mcp.facebook.com/ads`), jis se Claude ads ke numbers seedhe dekh sakta
@@ -99,13 +121,27 @@ doosri sites se hai, humne chala kar nahi dekha.
 
 ## 4. TikTok (baad mein)
 
-`NEXT_PUBLIC_TIKTOK_PIXEL_ID`. Pehle ads-plan.md ka TikTok hissa parhein:
-mazhabi ads par unki policy saaf nahi.
+**Account banayein, magar muft videos ke liye.** TikTok ki
+[policy](https://ads.tiktok.com/help/article/tiktok-ads-policy-politics-religion-and-culture?lang=en)
+mein likha hai ke mazhabi content wale paid ads ki ijazat nahi. Pixel sirf paid
+ads ginta hai, is liye pehle TikTok support se likhit mein poochein. "Haan" aaye to:
+
+1. TikTok Ads Manager → **Tools → Events Manager** → **Connect data source** →
+   **Web** → site ka pata → **Manual setup** → naam `Tibyaan Academy`.
+2. Code copy nahi karna. Pixel ke naam ke neeche **Pixel ID** hai (bare huroof aur
+   hindse). **Automatic Advanced Matching OFF**, wajah wahi jo Meta mein hai.
+3. Vercel (Production): `NEXT_PUBLIC_TIKTOK_PIXEL_ID` = woh ID. Phir deploy.
 
 ## 5. Bing Webmaster Tools (5 minute, muft)
 
-<https://www.bing.com/webmasters> → "Import from Google Search Console". Naye
-mazameen Bing ko khud bata diye jate hain, yahan sirf nateeja nazar aata hai.
+<https://www.bing.com/webmasters> → "Import your sites from GSC" → **Import** →
+site par tick → neeche dobara **Import**. Ho jane par "Welcome" ki jagah site ka
+dashboard khulta hai.
+
+Phir **Sitemaps → Submit sitemap** mein `https://tibyaanacademy.com/sitemap.xml`,
+agar fehrist khaali ho. Search Console mein bhi yahi ek dafa dekh lein: **Sitemaps**.
+
+Naye mazameen Bing ko khud bata diye jate hain, yahan sirf nateeja nazar aata hai.
 
 ---
 

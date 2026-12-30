@@ -1603,6 +1603,8 @@
     "name": "Name",
     "namePlaceholder": "Your full name",
     "whatsapp": "WhatsApp Number",
+    "whatsappWithCode": "Start with + and your country code.",
+    "whatsappInvalid": "Please check this number. Start with + and your country code, for example {example}.",
     "country": "Country",
     "selectCountry": "Select country",
     "course": "Course",

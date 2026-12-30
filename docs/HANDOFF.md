@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 30 Dec 2026 — growth system LIVE (`1e42428`), Search Console and Analytics connected; first report with their numbers due Fri 1 Jan 2027, see section 11)
+# HANDOFF — read this first (last updated 30 Dec 2026 — growth system, phone number fix and Meta pixel LIVE (`c915919`); first report with Google's numbers due Fri 1 Jan 2027, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -15,10 +15,10 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | PR #7 (growth system) merged 30 Dec 2026 on the owner's word. **Behind production by PR #9** until that is merged. |
-| **Production** (tibyaanacademy.com) | runs commit **`1e42428`** (branch `claude/adoring-planck-qa38dk`, PR #9), deployed 30 Dec 2026 about 10:45 UTC on the owner's say-so: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-5myoyzpsb-hire-ai-1.vercel.app` (`7473be3`, no Google button). |
+| `main` | PRs #7 (growth system) and #9 (Connect Google) merged 30 Dec 2026 on the owner's word. **Behind production by PR #10** until that is merged. |
+| **Production** (tibyaanacademy.com) | runs commit **`c915919`** (PR #10), deployed 30 Dec 2026 about 12:22 UTC on the owner's say-so: `tibyaan-academy-enqtc5fp3-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app` (`1e42428`, old form, no pixel). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR **#7**. Holds PR **#9** (draft, open): the "Connect Google" button (section 11), **live**. Commits after `1e42428` are documents only. |
+| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR #9. Holds PR **#10** (draft, open): the WhatsApp number fix (section 11), **live**. Commits after `c915919` are documents only. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -244,8 +244,8 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
 9. ~~Google access for the weekly report~~ — connected 30 Dec. Free and still open:
-   import the site into Bing Webmaster Tools. Before adverts: the Meta pixel number
-   in Vercel, and Google Ads linked to Analytics.
+   import the site into Bing Webmaster Tools. The screenshot of 30 Dec shows the site chosen but
+   not yet imported. Before adverts: Google Ads linked to Analytics.
 
 ## 7. Known, deliberately not done yet
 
@@ -305,9 +305,23 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   property, one account for both, no problems. **Reading the numbers is not proven
   yet:** the first report that uses them is made on Friday 1 January 2027, after
   04:00 UTC, and the Saturday review reads it, failures included. A new client
-  secret in Google means connecting again. The Meta pixel number is not in Vercel;
-  it is only needed for Facebook and Instagram adverts.
+  secret in Google means connecting again.
   Steps: `docs/growth/access-guide.md`.
+- **WhatsApp numbers of enquiries: live since 30 Dec.** The form saved whatever
+  was typed, so numbers without a calling code gave dead or foreign links. Now the
+  country comes first, its code stands in front of the number, and
+  `src/lib/enquiries/phone.ts` (server only) saves the full number or asks again. The
+  admin list reads old enquiries the same way; the database is not changed.
+  **Still open, not asked for:** the signup page puts "+92" in front of whatever is
+  typed, so "0304…" becomes "+920304…", and teachers type freely. It matters once
+  parent reports go out by WhatsApp.
+- **Pixels.** Meta's is on since 30 Dec. Checked on the live site: nothing before
+  consent, the right number after it. Not seen yet: an event arriving in Meta's
+  Events Manager. TikTok's waits for its id (`docs/growth/access-guide.md`,
+  section 4). Automatic Advanced Matching has to
+  stay off in both, because the privacy page says no email or phone number is sent.
+  TikTok's policy does not allow paid ads with religious content, so its pixel is of
+  no use until TikTok says yes in writing.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
   sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is

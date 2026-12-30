@@ -1614,6 +1614,8 @@
     "name": "Nama",
     "namePlaceholder": "Nama lengkap Anda",
     "whatsapp": "Nomor WhatsApp",
+    "whatsappWithCode": "Awali dengan + dan kode negara Anda.",
+    "whatsappInvalid": "Mohon periksa nomor ini. Awali dengan + dan kode negara Anda, misalnya {example}.",
     "country": "Negara",
     "selectCountry": "Pilih negara",
     "course": "Kursus",

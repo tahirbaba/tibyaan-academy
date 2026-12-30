@@ -1614,6 +1614,8 @@
     "name": "الاسم",
     "namePlaceholder": "اسمك الكامل",
     "whatsapp": "رقم واتساب",
+    "whatsappWithCode": "ابدأ الرقم بعلامة + ثم رمز بلدك.",
+    "whatsappInvalid": "يرجى التحقق من هذا الرقم. ابدأه بعلامة + ثم رمز بلدك، مثل {example}.",
     "country": "الدولة",
     "selectCountry": "اختر الدولة",
     "course": "الدورة",
