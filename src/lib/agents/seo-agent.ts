@@ -137,7 +137,7 @@ ${JSON.stringify(task.input)}
 
 Write for the owner, who is not a marketer and will act on what you say.
 
-"enquiries" is the academy's own count and is always right. "visits", when present, is Google Analytics: which sources bring visitors and enquiries, and which pages people from Google's results arrive on ("stayed" means they did not leave at once). Prefer topics like the pages that bring enquiries.
+"enquiries" is the academy's own count and is always right. "visits", when present, is Google Analytics: which sources bring visitors and enquiries, and which pages people from Google's results arrive on ("stayed" means they did not leave at once), and the pages most people opened ("topPages"). Prefer topics like the pages that bring enquiries.
 
 - summary: 3 to 5 sentences in Roman Urdu. Say plainly whether things went up or down, and why if the numbers show it. If the numbers are too small to mean anything, say exactly that. Never dress up a bad week.
 - actions: at most 4, in Roman Urdu, most valuable first. Each is one thing a person can do this week, and says which number it should move.

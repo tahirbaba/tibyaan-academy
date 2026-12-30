@@ -1,3 +1,4 @@
+import { PRIVATE_PATH_PATTERN } from "@/lib/private-areas";
 import { googleAccess } from "./google-auth";
 
 /**
@@ -11,6 +12,8 @@ export interface Visits {
   channels: { label: string; visits: number; enquiries: number }[];
   /** Where people who found us in Google's results arrived. */
   searchPages: { page: string; visits: number; stayed: number }[];
+  /** The pages most people opened, wherever they came from. Missing from reports saved before 31 Dec 2026. */
+  topPages?: { page: string; people: number; views: number }[];
 }
 
 /** The event the enquiry form sends, marked as a key event in GA4. */
@@ -34,6 +37,16 @@ const only = (fieldName: string, value: string) => ({
   filter: { fieldName, stringFilter: { matchType: "EXACT", value } },
 });
 
+/**
+ * Leaves out the signed-in areas. The tag no longer counts them, but Google
+ * keeps what it counted before, and it would look as if visitors had vanished.
+ */
+const publicOnly = (fieldName: "landingPage" | "pagePath") => ({
+  notExpression: {
+    filter: { fieldName, stringFilter: { matchType: "PARTIAL_REGEXP", value: PRIVATE_PATH_PATTERN } },
+  },
+});
+
 export async function readVisits(): Promise<Visits> {
   const { token, property } = await googleAccess("visits");
   const now = { name: "now", startDate: "28daysAgo", endDate: "yesterday" };
@@ -51,6 +64,7 @@ export async function readVisits(): Promise<Visits> {
             dateRanges: [now, before],
             dimensions: [{ name: channel }],
             metrics: [{ name: "sessions" }],
+            dimensionFilter: publicOnly("landingPage"),
           },
           {
             dateRanges: [now, before],
@@ -66,6 +80,14 @@ export async function readVisits(): Promise<Visits> {
             orderBys: [{ desc: true, metric: { metricName: "sessions" } }],
             limit: "10",
           },
+          {
+            dateRanges: [now],
+            dimensions: [{ name: "pagePath" }],
+            metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }],
+            dimensionFilter: publicOnly("pagePath"),
+            orderBys: [{ desc: true, metric: { metricName: "activeUsers" } }],
+            limit: "15",
+          },
         ],
       }),
     }
@@ -75,8 +97,8 @@ export async function readVisits(): Promise<Visits> {
   }
 
   const { reports = [] } = (await response.json()) as { reports?: Report[] };
-  if (reports.length !== 3) throw new Error(`Google Analytics sent ${reports.length} reports instead of 3`);
-  const [sessions, enquiries, pages] = reports.map(table);
+  if (reports.length !== 4) throw new Error(`Google Analytics sent ${reports.length} reports instead of 4`);
+  const [sessions, enquiries, pages, topPages] = reports.map(table);
 
   const total = (rows: ReturnType<typeof table>, range: string, metric: string) =>
     rows.filter((r) => r.text.dateRange === range).reduce((sum, r) => sum + r.number[metric], 0);
@@ -94,6 +116,11 @@ export async function readVisits(): Promise<Visits> {
       page: r.text.landingPage,
       visits: r.number.sessions,
       stayed: r.number.engagedSessions,
+    })),
+    topPages: topPages.map((r) => ({
+      page: r.text.pagePath,
+      people: r.number.activeUsers,
+      views: r.number.screenPageViews,
     })),
   };
 }
