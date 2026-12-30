@@ -8,6 +8,7 @@ import { notifyEnquiry } from "@/lib/enquiries/notify";
 import { checkContact } from "@/lib/enquiries/contact";
 import { ENQUIRY_COUNTRIES } from "@/lib/enquiries/countries";
 import { internationalNumber } from "@/lib/enquiries/phone";
+import { checkTrialTime, withTrialTime } from "@/lib/enquiries/trial-time";
 
 /** Longest value the database column accepts, per required field. */
 const REQUIRED = { name: 255, email: 255, whatsapp: 50, country: 100, course: 100, plan: 50 } as const;
@@ -33,14 +34,22 @@ export async function POST(req: NextRequest) {
       whatsapp: field("whatsapp"),
       country: ENQUIRY_COUNTRIES.get(field("country"))?.iso,
     });
-    if ("problems" in contact) return NextResponse.json(contact, { status: 400 });
+    const trial = body.trialAt ? checkTrialTime(body.trialAt, body.timeZone) : null;
+    const time = Boolean(body.trialAt) && !trial;
+    if ("problems" in contact || time) {
+      const problems = "problems" in contact ? contact.problems : {};
+      return NextResponse.json({ problems: { ...problems, ...(time && { time }) } }, { status: 400 });
+    }
     enquiry = {
       name: field("name"),
       ...contact,
       country: field("country"),
       course: field("course"),
       plan: field("plan"),
-      message: typeof body.message === "string" ? body.message.trim().slice(0, 5000) || null : null,
+      message: withTrialTime(
+        typeof body.message === "string" ? body.message.trim().slice(0, 5000) || null : null,
+        trial
+      ),
       locale: typeof body.locale === "string" && isSiteLocale(body.locale) ? body.locale : "en",
     };
     attribution = cleanAttribution(body.attribution);

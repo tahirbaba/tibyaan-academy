@@ -2,12 +2,18 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { CalendarPlus, CheckCircle2 } from "lucide-react";
+import { LocalDateTime } from "@/components/cohorts/local-time";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { trackEnrollmentSubmit } from "@/lib/analytics";
 import { currentAttribution } from "@/lib/attribution-client";
 import type { ContactProblems } from "@/lib/enquiries/contact";
 import { ENQUIRY_COUNTRIES } from "@/lib/enquiries/countries";
+import { googleCalendarLink } from "@/lib/enquiries/trial-time";
+import { SOCIAL_LINKS } from "@/lib/social-links";
+import { cn } from "@/lib/utils";
 import { EmailNote, WhatsAppInput, WhatsAppNote } from "./contact-fields";
+import { TrialTimePicker } from "./trial-time-picker";
 
 const COURSES = ["Nazra Quran", "Hifz Quran", "Arabic Language", "Aalim Course"];
 
@@ -26,25 +32,26 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-/** The enquiry form, on the home page and on the ads landing page. */
-export function EnrollmentForm({
-  onSent,
+type Problems = ContactProblems & { time?: true };
+
+/**
+ * Asks for a free trial, on the home page and on the ads landing page. Every
+ * "free trial" button on the site leads here: no account and no password.
+ */
+export function FreeTrialForm({
   country = "",
   course = "",
-  short = false,
 }: {
-  onSent: () => void;
-  /** Chosen beforehand when the ad already said it. */
+  /** Chosen beforehand when the button or the ad already said it. */
   country?: string;
   course?: string;
-  /** Leaves out the plan (it is a trial with a teacher) and the message. */
-  short?: boolean;
 }) {
   const t = useTranslations("enrollmentForm");
   const locale = useLocale();
   const [loading, setLoading] = useState(false);
   const [notSent, setNotSent] = useState(false);
-  const [problems, setProblems] = useState<ContactProblems>({});
+  const [problems, setProblems] = useState<Problems>({});
+  const [sent, setSent] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const whatsappRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({
@@ -53,8 +60,8 @@ export function EnrollmentForm({
     whatsapp: "",
     country,
     course,
-    plan: short ? "plan1" : "",
-    message: "",
+    /** "" is as soon as possible. */
+    trialAt: "",
   });
   const set = (field: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm({ ...form, [field]: e.target.value });
@@ -73,19 +80,26 @@ export function EnrollmentForm({
       const res = await fetch("/api/enrollment-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, locale, attribution: currentAttribution() }),
+        body: JSON.stringify({
+          ...form,
+          plan: "plan1", // The trial is with a teacher.
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          locale,
+          attribution: currentAttribution(),
+        }),
       });
       if (res.status === 400) {
-        const { problems } = (await res.json()) as { problems?: ContactProblems };
+        const { problems } = (await res.json()) as { problems?: Problems };
         if (problems) {
           setProblems(problems);
-          (problems.email ? emailRef : whatsappRef).current?.focus();
+          if (problems.email) emailRef.current?.focus();
+          else if (problems.whatsapp) whatsappRef.current?.focus();
           return;
         }
       }
       if (!res.ok) throw new Error(`enrollment request ${res.status}`);
       trackEnrollmentSubmit(form.country, form.course);
-      onSent();
+      setSent(true);
     } catch {
       // This used to show the success screen even when the request failed, so
       // a family who filled in the form believed they had enquired and the
@@ -97,6 +111,7 @@ export function EnrollmentForm({
     }
   };
 
+  if (sent) return <TrialRequested course={form.course} at={form.trialAt} />;
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <Field label={t("name")} required>
@@ -168,26 +183,15 @@ export function EnrollmentForm({
         <WhatsAppNote id="whatsapp-note" country={chosenCountry} invalid={!!problems.whatsapp} />
       </div>
 
-      {!short && (
-        <>
-          <Field label={t("plan")} required>
-            <select required value={form.plan} onChange={set("plan")} className={INPUT}>
-              <option value="">{t("selectPlan")}</option>
-              <option value="plan1">{t("plan1")}</option>
-              <option value="plan2">{t("plan2")}</option>
-            </select>
-          </Field>
-          <Field label={t("message")}>
-            <textarea
-              rows={3}
-              value={form.message}
-              onChange={set("message")}
-              className={`${INPUT} resize-none`}
-              placeholder={t("messagePlaceholder")}
-            />
-          </Field>
-        </>
-      )}
+      <TrialTimePicker
+        value={form.trialAt}
+        onChange={(trialAt) => {
+          setForm({ ...form, trialAt });
+          setProblems({ ...problems, time: undefined });
+        }}
+        invalid={!!problems.time}
+        selectClassName={INPUT}
+      />
 
       <Button
         type="submit"
@@ -206,12 +210,35 @@ export function EnrollmentForm({
   );
 }
 
-export function EnrollmentSent() {
+function TrialRequested({ course, at }: { course: string; at: string }) {
   const t = useTranslations("enrollmentForm");
   return (
-    <>
-      <h2 className="text-2xl font-bold text-primary">{t("successTitle")}</h2>
-      <p className="mt-2 text-muted-foreground">{t("successDesc")}</p>
-    </>
+    <div role="status" className="py-6 text-center">
+      <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-accent" />
+      <p className="text-2xl font-bold text-primary">{t("successTitle")}</p>
+      {at ? (
+        <>
+          <p className="mt-3 text-lg font-semibold text-foreground">
+            <LocalDateTime iso={at} />
+          </p>
+          <p className="mt-2 text-muted-foreground">{t("trialToConfirm")}</p>
+          <a
+            href={googleCalendarLink({
+              title: t("calendarTitle"),
+              details: `${course}. ${t("trialToConfirm")}\n${SOCIAL_LINKS.whatsapp}`,
+              at: new Date(at),
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-6 h-12 gap-2 rounded-full px-6")}
+          >
+            <CalendarPlus className="h-5 w-5" aria-hidden />
+            {t("addToGoogleCalendar")}
+          </a>
+        </>
+      ) : (
+        <p className="mt-2 text-muted-foreground">{t("successDesc")}</p>
+      )}
+    </div>
   );
 }
