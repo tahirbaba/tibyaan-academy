@@ -8,7 +8,7 @@ import { enquiryOrigins } from "@/lib/enquiries/store";
 import { MAIL_FROM, SITE_URL, SUPPORT_EMAIL } from "@/lib/site-config";
 import { cleanSuggestedTopics, type ArticleTopic } from "./article-plan";
 import { articlePlanProgress, GROWTH_REPORT, usedArticleSlugs } from "./article-queue";
-import { googleConfigured } from "./google-auth";
+import { googleStatus } from "./google-auth";
 import { findOpportunities, type Opportunities } from "./opportunities";
 import {
   openSearchConsole,
@@ -17,7 +17,7 @@ import {
   type SearchRow,
 } from "./search-console";
 import { checkSite, searchSnippet, type SiteCheck } from "./site-check";
-import { readVisits, visitsConfigured, type Visits } from "./visits";
+import { readVisits, type Visits } from "./visits";
 
 /**
  * What happened this week, from the academy's own records and from Google.
@@ -162,12 +162,11 @@ export async function buildGrowthReport(): Promise<GrowthReport> {
     }
   };
 
-  const connected = googleConfigured();
-  const countsVisits = visitsConfigured();
+  const google = await googleStatus();
   const week = Math.floor(Date.now() / WEEK);
   const [search, visits, enquiries, signups, articles, site] = await Promise.all([
-    connected ? part("Search Console", readSearch) : null,
-    countsVisits ? part("Google Analytics", readVisits) : null,
+    google.search ? part("Search Console", readSearch) : null,
+    google.visits ? part("Google Analytics", readVisits) : null,
     part("Enquiries", readEnquiries),
     part("Sign-ups", readSignups),
     part("Articles", readArticles),
@@ -204,8 +203,8 @@ export async function buildGrowthReport(): Promise<GrowthReport> {
 
   return {
     createdAt: new Date().toISOString(),
-    search: connected ? (search?.summary ?? null) : "not_connected",
-    visits: countsVisits ? visits : "not_connected",
+    search: google.search ? (search?.summary ?? null) : "not_connected",
+    visits: google.visits ? visits : "not_connected",
     enquiries,
     signups,
     articles,

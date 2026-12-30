@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 30 Dec 2026 — the growth system is LIVE (`7473be3`) and merged into `main` (PR #7); AI Ustaz answers again; next: Google access, see section 11)
+# HANDOFF — read this first (last updated 30 Dec 2026 — growth system LIVE (`1e42428`), Search Console and Analytics connected; first report with their numbers due Fri 1 Jan 2027, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -15,10 +15,10 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | holds everything production runs: PR #7 (growth system) merged 30 Dec 2026 on the owner's word. |
-| **Production** (tibyaanacademy.com) | runs commit **`7473be3`** (branch `claude/adoring-planck-qa38dk`, PR #7), deployed 30 Dec 2026 about 07:23 UTC on the owner's say-so: `tibyaan-academy-5myoyzpsb-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-1jc5gf0ry-hire-ai-1.vercel.app` (`2e0d80c`, new key, old sitemap). |
+| `main` | PR #7 (growth system) merged 30 Dec 2026 on the owner's word. **Behind production by PR #9** until that is merged. |
+| **Production** (tibyaanacademy.com) | runs commit **`1e42428`** (branch `claude/adoring-planck-qa38dk`, PR #9), deployed 30 Dec 2026 about 10:45 UTC on the owner's say-so: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-5myoyzpsb-hire-ai-1.vercel.app` (`7473be3`, no Google button). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | the growth system (sections 10 and 11), PR **#7**, merged 30 Dec. New work starts again from `main` under the same name. |
+| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR **#7**. Holds PR **#9** (draft, open): the "Connect Google" button (section 11), **live**. Commits after `1e42428` are documents only. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -243,7 +243,9 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    has no backups**.
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
-9. Google access for the weekly report (section 11, `docs/growth/access-guide.md`).
+9. ~~Google access for the weekly report~~ — connected 30 Dec. Free and still open:
+   import the site into Bing Webmaster Tools. Before adverts: the Meta pixel number
+   in Vercel, and Google Ads linked to Analytics.
 
 ## 7. Known, deliberately not done yet
 
@@ -294,9 +296,18 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   "email not found" when a service account made after about 23 April 2026 is added
   as a user. Google knows, no fix was announced, and a report of 8 December still
   has it (found by search; Google's own pages could not be opened from here). So
-  the way in the access guide until 30 Dec would have failed. The owner already
-  has a Google project "In production" for the login; signing in with it is the
-  way being built next.
+  the service account was replaced by a "Connect Google" button on Admin →
+  Growth (`src/lib/seo/google-auth.ts`), which uses the Google project the login
+  already has. It finds the Search Console entry and the Analytics property
+  itself, and the two may belong to different Google accounts.
+- **Live and connected since 30 Dec.** The owner signed in with Google on Admin →
+  Growth; the page shows the Search Console domain entry and the Analytics
+  property, one account for both, no problems. **Reading the numbers is not proven
+  yet:** the first report that uses them is made on Friday 1 January 2027, after
+  04:00 UTC, and the Saturday review reads it, failures included. A new client
+  secret in Google means connecting again. The Meta pixel number is not in Vercel;
+  it is only needed for Facebook and Instagram adverts.
+  Steps: `docs/growth/access-guide.md`.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
   sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is
@@ -329,7 +340,7 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
 - `docs/audit-2026-12.md` — the December audit (Roman Urdu), findings 1–16 and fix status.
 - `docs/AUDIT-2026-09.md`, `docs/phase-*` — earlier phases.
 - `docs/silent-failure-sites.md` — the silent-failure register.
-- PR #5, #6, #7 and #8 (all merged) descriptions on GitHub.
+- PR #5, #6, #7 and #8 (merged) and #9 (open) descriptions on GitHub.
 
 ## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 to 28 Dec 2026) — LIVE since 29 Dec 2026
 

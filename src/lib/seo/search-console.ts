@@ -1,12 +1,8 @@
-import { SITE_URL } from "@/lib/site-config";
-import { googleToken } from "./google-auth";
+import { googleAccess } from "./google-auth";
 
 /**
  * Google Search Console, read only: what people searched, where we ranked.
- *
- * The academy adds the service account's email as a "Restricted" user in Search
- * Console, so it can read and nothing else.
- * Setup: docs/growth/access-guide.md.
+ * Connected on Admin → Growth, see google-auth.ts.
  */
 export interface SearchRow {
   /** The query, page or country, depending on what was asked for. */
@@ -16,11 +12,6 @@ export interface SearchRow {
   /** 0 to 1. */
   ctr: number;
   position: number;
-}
-
-/** "sc-domain:…" covers the whole domain; a URL covers one address only. */
-function property(): string {
-  return process.env.GOOGLE_SEARCH_CONSOLE_PROPERTY?.trim() || `sc-domain:${new URL(SITE_URL).hostname}`;
 }
 
 export interface SearchPeriod {
@@ -39,8 +30,8 @@ export function reportPeriods(today = new Date()): { current: SearchPeriod; prev
 }
 
 export async function openSearchConsole() {
-  const token = await googleToken("webmasters.readonly");
-  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property())}/searchAnalytics/query`;
+  const { token, property } = await googleAccess("search");
+  const endpoint = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property)}/searchAnalytics/query`;
 
   /** `by: null` gives one row with the totals. */
   return async function query(
@@ -59,11 +50,7 @@ export async function openSearchConsole() {
       }),
     });
     if (!response.ok) {
-      const hint =
-        response.status === 403
-          ? " Add the service account's email as a user in Search Console, and check GOOGLE_SEARCH_CONSOLE_PROPERTY."
-          : "";
-      throw new Error(`Search Console returned HTTP ${response.status}.${hint} ${(await response.text()).slice(0, 300)}`);
+      throw new Error(`Search Console returned HTTP ${response.status}. ${(await response.text()).slice(0, 300)}`);
     }
     const { rows = [] } = (await response.json()) as { rows?: (Omit<SearchRow, "key"> & { keys?: string[] })[] };
     return rows.map(({ keys, clicks, impressions, ctr, position }) => ({
