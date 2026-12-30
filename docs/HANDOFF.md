@@ -294,9 +294,15 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   "email not found" when a service account made after about 23 April 2026 is added
   as a user. Google knows, no fix was announced, and a report of 8 December still
   has it (found by search; Google's own pages could not be opened from here). So
-  the way in the access guide until 30 Dec would have failed. The owner already
-  has a Google project "In production" for the login; signing in with it is the
-  way being built next.
+  the service account was replaced by a "Connect Google" button on Admin →
+  Growth (`src/lib/seo/google-auth.ts`), which uses the Google project the login
+  already has. It finds the Search Console entry and the Analytics property
+  itself, and the two may belong to different Google accounts.
+- **Waits for the owner, in this order:** three APIs and one OAuth client in Google
+  Cloud, its two values (and the Meta pixel number) in Vercel, a deploy, then the
+  button. Steps: `docs/growth/access-guide.md`. Tested with a local database and
+  a fake Google, and the addresses compared with Google's published API
+  descriptions; **not tested against the real Google**.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
   sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is
