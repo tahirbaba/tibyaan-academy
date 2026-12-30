@@ -154,8 +154,8 @@ Jo khud chal jaye, sirf usi par paisa lagayein.
 
 ### TikTok
 
-TikTok ki policy mazhabi ads par saaf nahi. Ek safha kehta hai mazhab ki
-tauheen mana hai, doosra kehta hai mazhabi content wale ads ki ijazat hi nahi.
+TikTok ki policy mein likha hai ke mazhabi content wale paid ads ki ijazat nahi.
+Quran ki classes ka alag zikr humein nahi mila.
 Is liye wahan **muft** videos dalein, aur paid ad se pehle TikTok support se
 poochein. ([policy](https://ads.tiktok.com/help/article/tiktok-ads-policy-politics-religion-and-culture?lang=en))
 
