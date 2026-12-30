@@ -18,7 +18,7 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | `main` | holds everything production runs: PR #7 (growth system) merged 30 Dec 2026 on the owner's word. |
 | **Production** (tibyaanacademy.com) | runs commit **`7473be3`** (branch `claude/adoring-planck-qa38dk`, PR #7), deployed 30 Dec 2026 about 07:23 UTC on the owner's say-so: `tibyaan-academy-5myoyzpsb-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-1jc5gf0ry-hire-ai-1.vercel.app` (`2e0d80c`, new key, old sitemap). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | the growth system (sections 10 and 11), PR **#7**, merged 30 Dec. New work starts again from `main` under the same name. |
+| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR **#7** was merged. Holds PR **#9** (draft, open): the "Connect Google" button (section 11). **Not live**; wait for the owner's two values and their word. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -335,7 +335,7 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
 - `docs/audit-2026-12.md` — the December audit (Roman Urdu), findings 1–16 and fix status.
 - `docs/AUDIT-2026-09.md`, `docs/phase-*` — earlier phases.
 - `docs/silent-failure-sites.md` — the silent-failure register.
-- PR #5, #6, #7 and #8 (all merged) descriptions on GitHub.
+- PR #5, #6, #7 and #8 (merged) and #9 (open) descriptions on GitHub.
 
 ## 10. Growth system (branch `claude/adoring-planck-qa38dk`, 25 to 28 Dec 2026) — LIVE since 29 Dec 2026
 
