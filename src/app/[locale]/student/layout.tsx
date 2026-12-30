@@ -24,13 +24,16 @@ export default async function StudentLayout({
 
   // Verify student role
   const dbUser = await getUserById(user.id);
-  if (dbUser && dbUser.role !== "student") {
+  // They left before choosing a course. Until they do, the academy has no record
+  // of them and every page here is empty.
+  if (!dbUser) redirect(`/${locale}/onboarding`);
+  if (dbUser.role !== "student") {
     // Their own dashboard, not the home page (which looked like a failed login).
     redirect(dashboardFor(dbUser.role, locale));
   }
 
   const userName =
-    dbUser?.fullName ||
+    dbUser.fullName ||
     user.user_metadata?.full_name ||
     user.email?.split("@")[0] ||
     "Student";
