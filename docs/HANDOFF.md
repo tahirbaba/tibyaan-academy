@@ -15,10 +15,10 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | PRs #7 (growth system) and #9 (Connect Google) merged 30 Dec 2026 on the owner's word. **Behind production by PR #10** until that is merged. |
+| `main` | PRs #7 (growth system), #9 (Connect Google) and #10 (WhatsApp numbers) merged 30 Dec 2026 on the owner's word. Same code as production. |
 | **Production** (tibyaanacademy.com) | runs commit **`c915919`** (PR #10), deployed 30 Dec 2026 about 12:22 UTC on the owner's say-so: `tibyaan-academy-enqtc5fp3-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app` (`1e42428`, old form, no pixel). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR #9. Holds PR **#10** (draft, open): the WhatsApp number fix (section 11), **live**. Commits after `c915919` are documents only. |
+| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR #10. Only documents so far. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -244,8 +244,7 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
 9. ~~Google access for the weekly report~~ — connected 30 Dec. Free and still open:
-   import the site into Bing Webmaster Tools. The screenshot of 30 Dec shows the site chosen but
-   not yet imported. Before adverts: Google Ads linked to Analytics.
+   submit the sitemap in Bing Webmaster Tools. Before adverts: Google Ads linked to Analytics.
 
 ## 7. Known, deliberately not done yet
 
@@ -316,12 +315,24 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   typed, so "0304…" becomes "+920304…", and teachers type freely. It matters once
   parent reports go out by WhatsApp.
 - **Pixels.** Meta's is on since 30 Dec. Checked on the live site: nothing before
-  consent, the right number after it. Not seen yet: an event arriving in Meta's
-  Events Manager. TikTok's waits for its id (`docs/growth/access-guide.md`,
+  consent, the right number after it. On 31 Dec Meta's Events Manager lists
+  "Meta pixel" for the dataset (before: "No integrations"), but still counts 0 events. TikTok's waits for its id (`docs/growth/access-guide.md`,
   section 4). Automatic Advanced Matching has to
   stay off in both, because the privacy page says no email or phone number is sent.
   TikTok's policy does not allow paid ads with religious content, so its pixel is of
   no use until TikTok says yes in writing.
+- **Bing:** site imported (owner's screenshot, 31 Dec). Its sitemap is still to be
+  submitted there.
+- **Google Analytics, 3 to 30 Dec** (Google's own email to the owner): 138 active
+  users, 90 the month before; 26 seconds average. Small numbers, so percentages mean
+  little. Two things found while reading it, **not fixed, offered to the owner:**
+  Analytics also counts the admin, teacher and student pages, so our own work is in
+  the figures and in the weekly report; and login and signup have no title of their
+  own ("… | Tibyaan Academy" twice).
+- **TikTok account "from the USA":** advised against. TikTok sets the region from the
+  SIM and IP at sign-up and calls hiding the real location deceptive. Ways that are
+  fine: an ordinary account with English videos, or one run by a person who lives
+  there. See `docs/growth/access-guide.md`, section 4.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
   sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is

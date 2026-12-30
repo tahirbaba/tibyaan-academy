@@ -17,7 +17,7 @@ accounts hi chalenge. Unhein sirf site se jorna hai:
 | Search Console + Analytics | **Jur gaye (30 Dec 2026)** | - |
 | Google Ads | Analytics se link (hissa 2). Koi key nahi | 5 minute |
 | Meta (Facebook, Instagram) | **Pixel laga hua hai (30 Dec 2026)** | - |
-| Bing | Search Console se import (hissa 5) | 5 minute |
+| Bing | **Jur gaya (31 Dec 2026)**, sitemap dena baqi (hissa 5) | 1 minute |
 | TikTok | Account muft videos ke liye. Pixel sirf tab jab ads ki ijazat mile (hissa 4) | - |
 
 ---
@@ -120,6 +120,16 @@ account chunein aur badalne wale kaam par "hamesha poochein" rakhein. Yeh maloom
 doosri sites se hai, humne chala kar nahi dekha.
 
 ## 4. TikTok (baad mein)
+
+**"USA ka account" Pakistan se:** TikTok account ka mulk SIM aur internet se
+[khud tay karta hai](https://www.tiktok.com/support/faq_detail?id=7543896418571033093).
+VPN ya kisi aur mulk ki SIM se asal jagah chhupane ko TikTok
+[dhokay wala tareeqa](https://www.tiktok.com/safety/en/transparency/tc-blog-3) ginta
+hai, aur account band ho sakta hai. Khareeda hua account bhi na lein. Sahi raste:
+
+- Aam account Pakistan se, videos **English** mein, USA aur UK ke waqt par.
+- Ya USA/UK mein rehne wala aap ka bharosemand rishtedar ya teacher apne phone se
+  account banaye aur **khud chalaye**.
 
 **Account banayein, magar muft videos ke liye.** TikTok ki
 [policy](https://ads.tiktok.com/help/article/tiktok-ads-policy-politics-religion-and-culture?lang=en)
