@@ -258,7 +258,7 @@ All agents extend `BaseAgent` which handles Claude API calls and logging to `age
 - `GET /api/dars/generate` — Tue/Thu 5AM: ONE dars into the review queue; the subject area waiting longest, never a subject already covered; stops while 4 wait
 - `GET /api/recordings/cleanup` — Daily midnight: Delete expired R2 recordings
 - `GET /api/parent-reports/weekly` — Sunday 8AM: WhatsApp weekly reports
-- `GET /api/dars-circles/reminders` — Hourly: Circle reminder notifications
+- `GET /api/dars-circles/reminders` — Daily 07:00: Circle reminder notifications
 
 ### Student Features
 - `POST /api/tajweed/check` — Audio upload + Whisper transcription + Claude analysis
