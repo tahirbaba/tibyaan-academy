@@ -9,6 +9,11 @@ Key dalne ke baad ek naya deploy zaroori hai, warna site ko nazar nahi aati.
 
 Kya jur gaya aur kya baqi hai, yeh hamesha **Admin → Growth** par nazar aata hai.
 
+> **30 December 2026: hissa 1 aur 2 abhi shuru na karein.** Google naye "service
+> account" ka email Search Console aur Analytics mein qabool nahi kar raha ("email
+> not found"). Yeh Google ki taraf ki kharabi hai. Is ki jagah ek asaan rasta ban
+> raha hai jo aap ke pehle se bane hue Google project se chalega.
+
 ---
 
 ## 1. Search Console (15 minute, muft)
