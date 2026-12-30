@@ -16,7 +16,7 @@ accounts hi chalenge. Unhein sirf site se jorna hai:
 |---|---|---|
 | Search Console + Analytics | **Jur gaye (30 Dec 2026)** | - |
 | Google Ads | Analytics se link (hissa 2). Koi key nahi | 5 minute |
-| Meta (Facebook, Instagram) | Pixel ka number (hissa 3) | 10 minute |
+| Meta (Facebook, Instagram) | **Pixel laga hua hai (30 Dec 2026)** | - |
 | Bing | Search Console se import (hissa 5) | 5 minute |
 | TikTok | Account muft videos ke liye. Pixel sirf tab jab ads ki ijazat mile (hissa 4) | - |
 
