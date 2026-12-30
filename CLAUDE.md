@@ -68,7 +68,7 @@ Defined in `.env.local` (see `.env.example`):
 | `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` | Error tracking |
 | `NEXT_PUBLIC_SITE_URL` | Canonical public base URL (metadata, canonicals, sitemap, robots, share links) |
 | `NEXT_PUBLIC_META_PIXEL_ID` / `NEXT_PUBLIC_TIKTOK_PIXEL_ID` | Ad pixels, loaded only after cookie consent |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` / `GOOGLE_SEARCH_CONSOLE_PROPERTY` / `GA4_PROPERTY_ID` | Search Console and Analytics, read only, for the weekly growth report |
+| `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | The "Connect Google" button on Admin → Growth: Search Console and Analytics, read only, for the weekly report |
 | `WHATSAPP_ACCESS_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` | WhatsApp API |
 
 ## Project Structure

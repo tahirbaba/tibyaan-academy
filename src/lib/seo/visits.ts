@@ -1,4 +1,4 @@
-import { googleConfigured, googleToken } from "./google-auth";
+import { googleAccess } from "./google-auth";
 
 /**
  * Google Analytics (GA4), read only: where visitors come from and which of
@@ -15,20 +15,6 @@ export interface Visits {
 
 /** The event the enquiry form sends, marked as a key event in GA4. */
 const ENQUIRY_EVENT = "enrollment_submit";
-
-export function visitsConfigured(): boolean {
-  return googleConfigured() && Boolean(process.env.GA4_PROPERTY_ID?.trim());
-}
-
-function propertyId(): string {
-  const id = process.env.GA4_PROPERTY_ID?.trim() ?? "";
-  if (!/^\d+$/.test(id)) {
-    throw new Error(
-      "GA4_PROPERTY_ID must be the numeric Property ID (Admin, Property details), not the G- measurement ID"
-    );
-  }
-  return id;
-}
 
 interface Report {
   dimensionHeaders?: { name: string }[];
@@ -49,14 +35,13 @@ const only = (fieldName: string, value: string) => ({
 });
 
 export async function readVisits(): Promise<Visits> {
-  const property = propertyId();
-  const token = await googleToken("analytics.readonly");
+  const { token, property } = await googleAccess("visits");
   const now = { name: "now", startDate: "28daysAgo", endDate: "yesterday" };
   const before = { name: "before", startDate: "56daysAgo", endDate: "29daysAgo" };
   const channel = "sessionDefaultChannelGroup";
 
   const response = await fetch(
-    `https://analyticsdata.googleapis.com/v1beta/properties/${property}:batchRunReports`,
+    `https://analyticsdata.googleapis.com/v1beta/${property}:batchRunReports`,
     {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -86,11 +71,7 @@ export async function readVisits(): Promise<Visits> {
     }
   );
   if (!response.ok) {
-    const hint =
-      response.status === 403
-        ? " Enable the Google Analytics Data API, and add the service account's email as a Viewer in GA4."
-        : "";
-    throw new Error(`Google Analytics returned HTTP ${response.status}.${hint} ${(await response.text()).slice(0, 300)}`);
+    throw new Error(`Google Analytics returned HTTP ${response.status}. ${(await response.text()).slice(0, 300)}`);
   }
 
   const { reports = [] } = (await response.json()) as { reports?: Report[] };

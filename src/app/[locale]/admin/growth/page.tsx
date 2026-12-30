@@ -2,13 +2,16 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, Circle, TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { requireDbAdmin } from "@/lib/db-role";
 import { cn } from "@/lib/utils";
 import { agentStatus } from "@/lib/growth/agent";
 import { articlePlanProgress } from "@/lib/seo/article-queue";
+import { googleStatus } from "@/lib/seo/google-auth";
 import type { SearchRow } from "@/lib/seo/search-console";
 import { latestGrowthReport, type GrowthReport, type Tally } from "@/lib/seo/weekly-report";
+import { SITE_URL } from "@/lib/site-config";
 import { ClaudePanel } from "./claude-panel";
 
 /**
@@ -17,16 +20,23 @@ import { ClaudePanel } from "./claude-panel";
  * Nothing here is caught: if the report cannot be read the page errors, because
  * a page of zeros would be believed.
  */
-export default async function GrowthPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function GrowthPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ google?: string }>;
+}) {
+  const [{ locale }, { google: signIn }] = await Promise.all([params, searchParams]);
   const admin = await requireDbAdmin();
   if (!admin.ok) redirect(`/${locale}`);
 
-  const [t, report, plan, claude] = await Promise.all([
+  const [t, report, plan, claude, google] = await Promise.all([
     getTranslations("admin"),
     latestGrowthReport(),
     articlePlanProgress(),
     agentStatus(),
+    googleStatus(),
   ]);
 
   return (
@@ -43,7 +53,11 @@ export default async function GrowthPage({ params }: { params: Promise<{ locale:
         </div>
       </header>
 
-      <Connections />
+      <Connections google={google} />
+
+      <Panel title="Google: what people search and where visitors come from">
+        <GoogleAccess {...google} signIn={signIn} />
+      </Panel>
 
       <Panel title="Claude on a schedule">
         <ClaudePanel {...claude} />
@@ -74,14 +88,62 @@ export default async function GrowthPage({ params }: { params: Promise<{ locale:
   );
 }
 
-function Connections() {
+type GoogleState = Awaited<ReturnType<typeof googleStatus>>;
+
+/** What to say when Google has sent the admin back here. */
+const SIGN_IN_FAILED: Record<string, string> = {
+  cancelled: "Nothing was changed: Google was not given permission.",
+  expired: "The sign-in took too long or was started elsewhere. Press the button again.",
+  failed: "The access could not be saved. Press the button again; the academy has been emailed about it.",
+};
+
+function GoogleAccess({ canSignIn, search, visits, problems, signIn }: GoogleState & { signIn?: string }) {
+  const complete = search && visits;
+  const notices = [...(signIn && SIGN_IN_FAILED[signIn] ? [SIGN_IN_FAILED[signIn]] : []), ...problems];
+  return (
+    <div className="space-y-4 text-sm">
+      <p className="text-foreground">
+        Search Console: <bdi className="font-medium">{search ?? "not connected"}</bdi>. Analytics:{" "}
+        <bdi className="font-medium">{visits ?? "not connected"}</bdi>.
+      </p>
+      <p className="text-muted-foreground">
+        Sign in with the Google account that opens them. This site can then read their numbers for the weekly report, and
+        change nothing. If they belong to two accounts, connect twice.
+      </p>
+      {notices.length > 0 && (
+        <ul role="alert" className="space-y-1 break-words text-red-700 dark:text-red-400">
+          {notices.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
+      {canSignIn ? (
+        // A plain link: it leaves the site, and must not be opened ahead of the click.
+        <Button
+          variant={complete ? "outline" : "default"}
+          nativeButton={false}
+          render={<a href={`${SITE_URL}/api/admin/growth/google`} />}
+        >
+          {complete ? "Connect again" : "Connect Google"}
+        </Button>
+      ) : (
+        <p className="text-foreground">
+          First save GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in Vercel and deploy. The steps are in
+          docs/growth/access-guide.md.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Connections({ google }: { google: GoogleState }) {
   const has = (name: string) => Boolean(process.env[name]?.trim());
   const items = [
     { name: "AI (Claude)", on: has("ANTHROPIC_API_KEY"), use: "writes and checks articles" },
     { name: "Email (Resend)", on: has("RESEND_API_KEY"), use: "sends enquiries and this report" },
     { name: "Google Analytics", on: has("NEXT_PUBLIC_GA_ID"), use: "counts visits and enquiries for Google Ads" },
-    { name: "Search Console", on: has("GOOGLE_SERVICE_ACCOUNT_JSON"), use: "shows what people search" },
-    { name: "Analytics in this report", on: has("GOOGLE_SERVICE_ACCOUNT_JSON") && has("GA4_PROPERTY_ID"), use: "shows which sources bring enquiries" },
+    { name: "Search Console", on: google.search !== null, use: "shows what people search" },
+    { name: "Analytics in this report", on: google.visits !== null, use: "shows which sources bring enquiries" },
     { name: "Meta Pixel", on: has("NEXT_PUBLIC_META_PIXEL_ID"), use: "counts enquiries from Facebook and Instagram ads" },
     { name: "TikTok Pixel", on: has("NEXT_PUBLIC_TIKTOK_PIXEL_ID"), use: "counts enquiries from TikTok ads" },
   ];
