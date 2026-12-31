@@ -14,6 +14,7 @@ export const SIGNUP_COUNTRIES: SignupCountry[] = [
   { iso: "GB", name: "UK", callingCode: "+44", example: "7400 123456" },
   { iso: "IN", name: "India", callingCode: "+91", example: "81234 56789" },
   { iso: "BD", name: "Bangladesh", callingCode: "+880", example: "1812 345678" },
+  { iso: "AF", name: "Afghanistan", callingCode: "+93", example: "70 123 4567" },
   { iso: "ID", name: "Indonesia", callingCode: "+62", example: "812 345 678" },
   { iso: "MY", name: "Malaysia", callingCode: "+60", example: "12 345 6789" },
   { iso: "EG", name: "Egypt", callingCode: "+20", example: "10 01234567" },
