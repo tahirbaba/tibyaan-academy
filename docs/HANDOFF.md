@@ -16,9 +16,9 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 | Thing | State |
 |---|---|
 | `main` | PRs #7 (growth system), #9 (Connect Google) and #10 (WhatsApp numbers) merged 30 Dec 2026 on the owner's word. Same code as production. |
-| **Production** (tibyaanacademy.com) | runs commit **`ed26817`** (PR #11 up to there), deployed 30 Dec 2026 about 21:56 UTC on the owner's say-so: `tibyaan-academy-nnymj6uiz-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-enqtc5fp3-hire-ai-1.vercel.app` (`c915919`). |
+| **Production** (tibyaanacademy.com) | runs commit **`7c8a441`** (PR #11 up to there), deployed 31 Dec 2026 about 04:55 UTC on the owner's word ("7c8a441 live karo"): `tibyaan-academy-3vnk72d1f-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-nnymj6uiz-hire-ai-1.vercel.app` (`ed26817`). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | PR **#11**, open. Live up to `ed26817`. **Not live** (owner, 31 Dec: "abhi live na kro"): the free trial at a time the family chooses, every button sent where its label says, the signup number saved, and four smaller fixes (section 11, "Waiting for the next deploy"). No migration, no new setting. |
+| Branch `claude/adoring-planck-qa38dk` | PR **#11**, open, not merged. Live up to `7c8a441`. **Not live:** Afghanistan back in the country list. No migration, no new setting. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -349,7 +349,12 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   had not changed. The build fetches fonts from Google, so it can happen on any deploy: the
   old version stays live, try once more. Serving the fonts from the repository
   (`next/font/local`) would end it. Offered to nobody yet, not urgent.
-- **Waiting for the next deploy (PR #11).** Tested on a local copy:
+- **Waiting for the next deploy:** Afghanistan in the country list of signup and onboarding.
+  The old onboarding list had it; it was lost when both pages took one list, so since
+  `7c8a441` those families have to choose "Other".
+- **Live since 31 Dec (`7c8a441`).** Tested on a local copy, looked at live by reading only.
+  Not tried live: a real trial request with a time (email, admin list, calendar), a real
+  signup through to the course, the payments page.
   - **Which button goes where** (owner's word, 31 Dec). Free trial with a teacher:
     `/free-trial`, the short form, no account, with `?course=` or `?country=` when the
     page knows it. Enroll or Select plan: `/signup?course=…&plan=human_ai`. AI-only
