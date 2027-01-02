@@ -14,7 +14,7 @@ accounts hi chalenge. Unhein sirf site se jorna hai:
 
 | Aap ka account | Site ko kya chahiye | Waqt |
 |---|---|---|
-| Search Console + Analytics | **Jur gaye (30 Dec 2026)** | - |
+| Search Console + Analytics | 30 Dec ko jure, 1 Jan ko Google ne ijazat khatam kar di. **Dobara jorein** (hissa 1, "Ijazat khatam ho jaye to") | 3 minute |
 | Google Ads | Analytics se link (hissa 2). Koi key nahi | 5 minute |
 | Meta (Facebook, Instagram) | **Pixel laga hua hai (30 Dec 2026)** | - |
 | Bing | **Jur gaya, sitemap bhi de diya (30 Dec 2026)** | - |
@@ -60,6 +60,16 @@ nahi sakti. Wapas lena ho to <https://myaccount.google.com/connections>.
 Usi page par foran likha aa jata hai ke kya jur gaya. Kuch reh gaya ho to wajah
 surkh mein, seedhi Google ke alfaz mein. Report har Jumma ko banti hai; abhi
 dekhni ho to Vercel → **Cron Jobs** → `/api/seo/weekly` → **Run**.
+
+### Ijazat khatam ho jaye to ("Token has been expired or revoked")
+
+1. <https://console.cloud.google.com/auth/audience> par "Publishing status" dekhein.
+   **Testing** likha ho to **Publish app** dabayein, warna ijazat har 7 din baad khatam
+   hogi ([Google](https://developers.google.com/identity/protocols/oauth2)).
+2. **Admin → Growth → Connect again** → wahi Google account → **dono box tick**. Google
+   poochhe ke ijazat kitne waqt ke liye hai, to baghair muddat wali chunein.
+3. Google ki security email aaye ("new access to your account") to us mein ijazat
+   **remove na karein**: yeh aap ki apni site hai.
 
 *Purani guide mein "service account" ka tareeqa tha. April 2026 se Google naye
 service account Search Console aur Analytics mein qabool nahi kar raha ("email not

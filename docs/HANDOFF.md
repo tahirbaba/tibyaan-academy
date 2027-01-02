@@ -299,11 +299,9 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   Growth (`src/lib/seo/google-auth.ts`), which uses the Google project the login
   already has. It finds the Search Console entry and the Analytics property
   itself, and the two may belong to different Google accounts.
-- **Live and connected since 30 Dec.** The owner signed in with Google on Admin →
+- **Connected on 30 Dec, lost by 1 Jan (see below).** The owner signed in with Google on Admin →
   Growth; the page shows the Search Console domain entry and the Analytics
-  property, one account for both, no problems. **Reading the numbers is not proven
-  yet:** the first report that uses them is made on Friday 1 January 2027, after
-  04:00 UTC, and the Saturday review reads it, failures included. A new client
+  property, one account for both, no problems. A new client
   secret in Google means connecting again.
   Steps: `docs/growth/access-guide.md`.
 - **WhatsApp numbers of enquiries: live since 30 Dec.** The form saved whatever
@@ -388,12 +386,24 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
     family discount starts to work. Parent reports stay off (`PARENT_REPORTS_ENABLED`).
     Accounts made with Google give no number, and a teacher's number is still not saved
     anywhere: `teacher_profiles` has no column for it, so that needs a migration.
-- **Found on 31 Dec, not changed, waiting for the owner:**
-  - **The family discount counts a sibling on a free trial,** and a trial never ends by
-     itself (`status` stays `trial`; nothing looks at `trial_end_date`). A second account
-     that never pays is enough for 15% off for good. No money is lost while online payment
-     is off. Advice: count only a sibling who pays (`active`), in `familyChildIndex` in
-     `src/app/api/payments/checkout/route.ts`, before online payment is switched on.
+- **Family discount: only a sibling who pays counts** (owner's word, 1 Jan 2027;
+  `familyChildIndex` in `src/app/api/payments/checkout/route.ts`; waits for the next
+  deploy). Free trials, paused, cancelled and failed Stripe payments do not count. The
+  order is who started paying first, not who signed up first, so an elder child who
+  starts second still gets it. Fourteen family cases checked on a local database.
+  **Limit:** for a family that pays outside Stripe, "pays" means that an admin confirmed
+  the schedule (the enrollment becomes `active`); the site has no record of the money.
+- **Google's access ended by 1 Jan 2027, two days after connecting.** The first Friday
+  report could read neither Search Console nor Analytics: `invalid_grant`, "Token has
+  been expired or revoked". So the numbers have never been read yet. The cause is not
+  known. The 7 days of an app in "Testing" do not fit; what fits is access removed in the
+  Google account, or given for a limited time. The owner has to press "Connect again" on
+  Admin → Growth and look at two settings (`docs/growth/access-guide.md`, section 1).
+  The page keeps saying "set up" after access ends; only the report of Friday tells.
+  Offered: a daily check with an email.
+- **Articles on 2 Jan:** 3 of 58 live (Ramadan in English, Urdu and Arabic, 3 of 11), none
+  written by the site's own writer. The run of 1 Jan worked by itself, and the owner
+  approved its article and its lesson the same day.
 - **TikTok account "from the USA":** advised against. TikTok sets the region from the
   SIM and IP at sign-up and calls hiding the real location deceptive. Ways that are
   fine: an ordinary account with English videos, or one run by a person who lives
