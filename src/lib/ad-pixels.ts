@@ -15,6 +15,7 @@ type Fbq = ((...args: unknown[]) => void) & {
   loaded: boolean;
   version: string;
   disablePushState: boolean;
+  allowDuplicatePageViews: boolean;
 };
 
 interface TikTok {
@@ -52,6 +53,9 @@ function loadMeta(id: string): void {
   // Otherwise the pixel reports every client-side page change by itself,
   // including the ones inside the student dashboard.
   fbq.disablePushState = true;
+  // trackPixelPage() reports them instead, and without this Meta drops every
+  // PageView after the first one until the visitor reloads.
+  fbq.allowDuplicatePageViews = true;
   w().fbq = fbq;
   w()._fbq = fbq;
 

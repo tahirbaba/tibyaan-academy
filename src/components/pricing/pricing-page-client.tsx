@@ -201,7 +201,7 @@ export default function PricingPageClient({
                     );
                   })}
                 </ul>
-                <Link href="/signup" className="block mt-8">
+                <Link href="/signup?plan=human_ai" className="block mt-8">
                   <Button
                     size="lg"
                     className="w-full bg-primary hover:bg-primary/90 font-semibold"
@@ -266,13 +266,13 @@ export default function PricingPageClient({
                     );
                   })}
                 </ul>
-                <Link href="/signup" className="block mt-8">
+                <Link href="/signup?plan=pure_ai" className="block mt-8">
                   <Button
                     size="lg"
                     variant="outline"
                     className="w-full border-accent text-foreground hover:bg-accent hover:text-accent-foreground font-semibold"
                   >
-                    {t("startTrial")}
+                    {t("tryAiUstaz")}
                   </Button>
                 </Link>
               </motion.div>
@@ -424,7 +424,7 @@ export default function PricingPageClient({
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
             >
-              <Link href="/signup">
+              <Link href="/free-trial">
                 <Button
                   size="lg"
                   className="mt-8 h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"

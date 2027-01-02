@@ -1,5 +1,5 @@
-import { parsePhoneNumberFromString, type PhoneNumber } from "libphonenumber-js/max";
-import { ENQUIRY_COUNTRIES, hasCallingCode, westernDigits } from "./countries";
+import { parsePhoneNumberFromString, type CountryCode, type PhoneNumber } from "libphonenumber-js/max";
+import { hasCallingCode, westernDigits } from "./countries";
 
 /** WhatsApp is on mobiles. In the USA and Canada nobody can tell the two apart. */
 function isMobile(number: PhoneNumber | undefined): boolean {
@@ -21,19 +21,18 @@ function isMobile(number: PhoneNumber | undefined): boolean {
  * is taken on its length alone if need be, because the rules can be older than
  * a newly opened range, and that must not turn a family away.
  */
-export function internationalNumber(typed: string, country: string): string | null {
+export function internationalNumber(typed: string, country?: CountryCode): string | null {
   const text = westernDigits(typed);
   const withCode = hasCallingCode(text);
   const typedDigits = text.replace(/\D/g, "");
   const digits = withCode ? typedDigits.replace(/^00/, "") : typedDigits;
-  const iso = ENQUIRY_COUNTRIES.get(country)?.iso;
 
   const worldwide = parsePhoneNumberFromString(`+${digits}`);
   // Also tried after a "+": people put one in front of the local number.
-  const local = iso ? parsePhoneNumberFromString(digits, iso) : undefined;
+  const local = country ? parsePhoneNumberFromString(digits, country) : undefined;
 
-  // "Other" says nothing about the country, so there the code must be typed.
-  const readings = withCode ? [worldwide, local] : iso ? [local, worldwide] : [];
+  // Without a country ("Other") the code must be typed.
+  const readings = withCode ? [worldwide, local] : country ? [local, worldwide] : [];
   const number =
     readings.find(isMobile) ?? (withCode && worldwide?.isPossible() ? worldwide : undefined);
   return number ? number.formatInternational() : null;

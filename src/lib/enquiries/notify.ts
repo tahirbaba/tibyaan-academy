@@ -2,6 +2,7 @@ import { MAIL_FROM, SITE_URL, SUPPORT_EMAIL } from "@/lib/site-config";
 import { sendFailureAlert } from "@/lib/alerts";
 import { sourceLabel, type Attribution } from "@/lib/attribution";
 import { enquiriesInLastHour, type Enquiry } from "./store";
+import { googleCalendarLink, readTrialTime, trialTimeForAcademy } from "./trial-time";
 
 /**
  * Emails the academy the moment a family enquires.
@@ -46,6 +47,15 @@ export async function notifyEnquiry(e: Enquiry, attribution: Attribution | null)
     if (!key) throw new Error("RESEND_API_KEY is not set");
 
     const digits = e.whatsapp.replace(/\D/g, "");
+    const { message, trial } = readTrialTime(e.message);
+    const calendar =
+      trial &&
+      googleCalendarLink({
+        title: `Free trial: ${e.name}, ${e.course}`,
+        details: `${e.country}, WhatsApp ${e.whatsapp}\nhttps://wa.me/${digits}`,
+        at: trial.at,
+        guest: e.email,
+      });
     const rows: [string, string][] = [
       ["Name", e.name],
       ["WhatsApp", e.whatsapp],
@@ -54,7 +64,8 @@ export async function notifyEnquiry(e: Enquiry, attribution: Attribution | null)
       ["Course", e.course],
       ["Plan", e.plan === "plan1" ? "Human teacher + AI" : "AI only"],
       ["Language", e.locale.toUpperCase()],
-      ["Message", e.message || "—"],
+      ["Free trial", trial ? trialTimeForAcademy(trial) : "As soon as possible"],
+      ["Message", message || "—"],
       ["Came from", sourceLabel(attribution)],
     ];
     const adminUrl = `${SITE_URL}/en/admin/enrollment-requests`;
@@ -71,6 +82,7 @@ export async function notifyEnquiry(e: Enquiry, attribution: Attribution | null)
           ...rows.map(([k, v]) => `${k}: ${v}`),
           "",
           `WhatsApp: https://wa.me/${digits}`,
+          ...(calendar ? [`Put it in Google Calendar: ${calendar}`] : []),
           `All enquiries: ${adminUrl}`,
         ].join("\n"),
         html: `<div style="font-family:Arial,sans-serif;max-width:520px">
@@ -81,7 +93,7 @@ export async function notifyEnquiry(e: Enquiry, attribution: Attribution | null)
               `<tr><td style="padding:6px 12px 6px 0;color:#666;vertical-align:top">${k}</td><td style="padding:6px 0"><strong>${escapeHtml(v)}</strong></td></tr>`
           )
           .join("")}</table>
-<p style="margin-top:16px"><a href="https://wa.me/${digits}">Answer on WhatsApp</a> &nbsp;|&nbsp; <a href="${adminUrl}">All enquiries</a></p>
+<p style="margin-top:16px"><a href="https://wa.me/${digits}">Answer on WhatsApp</a>${calendar ? ` &nbsp;|&nbsp; <a href="${escapeHtml(calendar)}">Put it in Google Calendar</a>` : ""} &nbsp;|&nbsp; <a href="${adminUrl}">All enquiries</a></p>
 <p style="color:#666;font-size:13px">Replying to this email writes to the family directly.</p>
 </div>`,
       }),

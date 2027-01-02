@@ -265,6 +265,9 @@ export function reportAsText(r: GrowthReport): string {
       `Visits: ${compare(visits.now.visits, visits.before.visits)}`,
       ...visits.channels.slice(0, 6).map((c) => `  ${c.label}: ${c.visits} visits, ${c.enquiries} enquiries`),
     ]);
+    if (visits.topPages?.length) {
+      section("Pages most people opened, last 28 days", visits.topPages.slice(0, 10).map((p) => `  ${p.page}: ${p.people} people`));
+    }
   }
 
   if (r.enquiries) {

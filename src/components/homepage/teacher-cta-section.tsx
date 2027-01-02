@@ -58,7 +58,7 @@ export function TeacherCtaSection({ pricing }: { pricing: PricingConfig }) {
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <Link href="/signup">
+                <Link href="/signup?role=teacher">
                   <Button
                     size="lg"
                     className="w-full gap-2 rounded-full bg-primary px-8 text-primary-foreground shadow-lg hover:bg-primary/90 sm:w-auto"

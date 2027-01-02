@@ -5,8 +5,10 @@ import { cleanAttribution } from "@/lib/attribution";
 import { isSiteLocale } from "@/lib/site-config";
 import { listEnquiries, saveEnquiry, type Enquiry } from "@/lib/enquiries/store";
 import { notifyEnquiry } from "@/lib/enquiries/notify";
-import { BAD_WHATSAPP_NUMBER } from "@/lib/enquiries/countries";
+import { checkContact } from "@/lib/enquiries/contact";
+import { ENQUIRY_COUNTRIES } from "@/lib/enquiries/countries";
 import { internationalNumber } from "@/lib/enquiries/phone";
+import { checkTrialTime, withTrialTime } from "@/lib/enquiries/trial-time";
 
 /** Longest value the database column accepts, per required field. */
 const REQUIRED = { name: 255, email: 255, whatsapp: 50, country: 100, course: 100, plan: 50 } as const;
@@ -27,18 +29,27 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: `${key} is too long` }, { status: 400 });
       }
     }
-    const whatsapp = internationalNumber(field("whatsapp"), field("country"));
-    if (!whatsapp) {
-      return NextResponse.json({ error: BAD_WHATSAPP_NUMBER }, { status: 400 });
+    const contact = await checkContact({
+      email: field("email"),
+      whatsapp: field("whatsapp"),
+      country: ENQUIRY_COUNTRIES.get(field("country"))?.iso,
+    });
+    const trial = body.trialAt ? checkTrialTime(body.trialAt, body.timeZone) : null;
+    const time = Boolean(body.trialAt) && !trial;
+    if ("problems" in contact || time) {
+      const problems = "problems" in contact ? contact.problems : {};
+      return NextResponse.json({ problems: { ...problems, ...(time && { time }) } }, { status: 400 });
     }
     enquiry = {
       name: field("name"),
-      email: field("email"),
-      whatsapp,
+      ...contact,
       country: field("country"),
       course: field("course"),
       plan: field("plan"),
-      message: typeof body.message === "string" ? body.message.trim().slice(0, 5000) || null : null,
+      message: withTrialTime(
+        typeof body.message === "string" ? body.message.trim().slice(0, 5000) || null : null,
+        trial
+      ),
       locale: typeof body.locale === "string" && isSiteLocale(body.locale) ? body.locale : "en",
     };
     attribution = cleanAttribution(body.attribution);
@@ -74,7 +85,7 @@ export async function GET() {
       // Older ones were saved as typed, many without a calling code.
       requests: enquiries.map((e) => ({
         ...e,
-        whatsapp_international: internationalNumber(e.whatsapp, e.country),
+        whatsapp_international: internationalNumber(e.whatsapp, ENQUIRY_COUNTRIES.get(e.country)?.iso),
       })),
     });
   } catch (error) {

@@ -14,10 +14,10 @@ accounts hi chalenge. Unhein sirf site se jorna hai:
 
 | Aap ka account | Site ko kya chahiye | Waqt |
 |---|---|---|
-| Search Console + Analytics | **Jur gaye (30 Dec 2026)** | - |
+| Search Console + Analytics | 30 Dec ko jure, 1 Jan ko Google ne ijazat khatam kar di. **Dobara jorein** (hissa 1, "Ijazat khatam ho jaye to") | 3 minute |
 | Google Ads | Analytics se link (hissa 2). Koi key nahi | 5 minute |
 | Meta (Facebook, Instagram) | **Pixel laga hua hai (30 Dec 2026)** | - |
-| Bing | Search Console se import (hissa 5) | 5 minute |
+| Bing | **Jur gaya, sitemap bhi de diya (30 Dec 2026)** | - |
 | TikTok | Account muft videos ke liye. Pixel sirf tab jab ads ki ijazat mile (hissa 4) | - |
 
 ---
@@ -61,6 +61,16 @@ Usi page par foran likha aa jata hai ke kya jur gaya. Kuch reh gaya ho to wajah
 surkh mein, seedhi Google ke alfaz mein. Report har Jumma ko banti hai; abhi
 dekhni ho to Vercel → **Cron Jobs** → `/api/seo/weekly` → **Run**.
 
+### Ijazat khatam ho jaye to ("Token has been expired or revoked")
+
+1. <https://console.cloud.google.com/auth/audience> par "Publishing status" dekhein.
+   **Testing** likha ho to **Publish app** dabayein, warna ijazat har 7 din baad khatam
+   hogi ([Google](https://developers.google.com/identity/protocols/oauth2)).
+2. **Admin → Growth → Connect again** → wahi Google account → **dono box tick**. Google
+   poochhe ke ijazat kitne waqt ke liye hai, to baghair muddat wali chunein.
+3. Google ki security email aaye ("new access to your account") to us mein ijazat
+   **remove na karein**: yeh aap ki apni site hai.
+
 *Purani guide mein "service account" ka tareeqa tha. April 2026 se Google naye
 service account Search Console aur Analytics mein qabool nahi kar raha ("email not
 found"), is liye woh hata diya.*
@@ -100,9 +110,18 @@ Site ka hissa pehle se tayyar hai. **Koi code copy nahi karna, sirf number.**
      Meta ko deta hai. Hamari privacy policy mein likha hai ke hum yeh nahi dete.
    - **Automatic events**: site khud batati hai ke enquiry aayi.
 6. Vercel (Production): `NEXT_PUBLIC_META_PIXEL_ID` = woh number. Phir **deploy**.
-7. Jaanch: Admin → Growth par "Meta Pixel: set up". Phir site kholein, cookies
-   **Accept** karein, aur Events Manager → **Test events** mein "PageView" aana
-   chahiye. Enquiry bhejne par "Lead" aata hai.
+7. Jaanch: Admin → Growth par "Meta Pixel: set up". Phir:
+   1. Events Manager → dataset → **Test events** kholein, website ke khane mein
+      `https://tibyaanacademy.com/en` likh kar **Open website** dabayein.
+   2. Site ke neeche footer mein **Cookie settings** → **Accept**. Pehle kabhi mana
+      kiya ho to pixel band rehta hai, chahe site kitni bhi dafa kholein.
+   3. Safha dobara load karein. "PageView" chand second mein Test events mein aata hai.
+      Woh tab khula rakhein. Jaanch "Overview" se na karein, woh live nahi hota
+      ([tafseel](https://pixelpro.world/posts/meta-pixel-test-events-tool/)).
+
+   Kuch na aaye to ad blocker ya Brave ya Safari ki rok dekhein. Admin, teacher aur
+   student ke safhon par pixel jaan boojh kar band hai. Enquiry bhejne par "Lead" aata hai.
+   Dataset ke saath laal nishan ho to **Diagnostics** tab mein us ki wajah likhi hoti hai.
 
 Domain pehle hi **Verified** hai. Pixel sirf un logon par chalta hai jo cookie
 banner par "Accept" karein. Is liye Meta ki ginti hamesha asal se kam hogi. Sahi
@@ -120,6 +139,16 @@ account chunein aur badalne wale kaam par "hamesha poochein" rakhein. Yeh maloom
 doosri sites se hai, humne chala kar nahi dekha.
 
 ## 4. TikTok (baad mein)
+
+**"USA ka account" Pakistan se:** TikTok account ka mulk SIM aur internet se
+[khud tay karta hai](https://www.tiktok.com/support/faq_detail?id=7543896418571033093).
+VPN ya kisi aur mulk ki SIM se asal jagah chhupane ko TikTok
+[dhokay wala tareeqa](https://www.tiktok.com/safety/en/transparency/tc-blog-3) ginta
+hai, aur account band ho sakta hai. Khareeda hua account bhi na lein. Sahi raste:
+
+- Aam account Pakistan se, videos **English** mein, USA aur UK ke waqt par.
+- Ya USA/UK mein rehne wala aap ka bharosemand rishtedar ya teacher apne phone se
+  account banaye aur **khud chalaye**.
 
 **Account banayein, magar muft videos ke liye.** TikTok ki
 [policy](https://ads.tiktok.com/help/article/tiktok-ads-policy-politics-religion-and-culture?lang=en)

@@ -1,6 +1,7 @@
 import { ApprovedReviews } from "@/components/shared/approved-reviews";
 import { approvedReviews } from "@/lib/reviews";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Navbar } from "@/components/shared/navbar";
 import { HeroSection } from "@/components/homepage/hero-section";
 import { FeaturesSection } from "@/components/homepage/features-section";
@@ -16,7 +17,7 @@ import { TeacherCtaSection } from "@/components/homepage/teacher-cta-section";
 import { TeacherVideosSection } from "@/components/homepage/teacher-videos-section";
 import { DailyDarsSection } from "@/components/homepage/daily-dars-section";
 import { DashboardPreviewSection } from "@/components/homepage/dashboard-preview-section";
-import { EnrollmentFormSection } from "@/components/homepage/enrollment-form-section";
+import { FreeTrialSection } from "@/components/homepage/free-trial-section";
 import { Footer } from "@/components/shared/footer";
 import { TeachersSection } from "@/components/homepage/teachers-section";
 import { GroupClassesSection } from "@/components/homepage/group-classes-section";
@@ -80,7 +81,11 @@ export default async function HomePage() {
   // One read of the pricing config for the whole page; every price shown
   // below comes from it. If it cannot be read the page fails loudly
   // (getPricing alerts) instead of showing prices nobody set.
-  const [pricing, reviews] = await Promise.all([getPricing(), approvedReviews()]);
+  const [pricing, reviews, trial] = await Promise.all([
+    getPricing(),
+    approvedReviews(),
+    getTranslations("freeTrialPage"),
+  ]);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -103,7 +108,7 @@ export default async function HomePage() {
           <TrustSignalsSection />
           <DashboardPreviewSection />
           <PricingTeaserSection pricing={pricing} />
-          <EnrollmentFormSection />
+          <FreeTrialSection title={trial("formTitle")} subtitle={trial("formSubtitle")} />
           <TeacherCtaSection pricing={pricing} />
           <SocialLinksSection />
           <CtaSection />

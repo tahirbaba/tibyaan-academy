@@ -1,3 +1,5 @@
+import type { CountryCode } from "libphonenumber-js/max";
+
 /**
  * The countries on the enquiry form. The names are saved with each enquiry and
  * the ads landing page sends them, so do not reword one.
@@ -7,7 +9,7 @@
  */
 export interface EnquiryCountry {
   /** ISO code, for the phone rules. Not there: any country, so any calling code. */
-  iso?: "PK" | "GB" | "US" | "AE" | "CA" | "AU" | "SA" | "DE" | "FR" | "ID";
+  iso?: CountryCode;
   callingCode?: string;
   /** What a mobile number looks like there, after the calling code. */
   example: string;
@@ -26,9 +28,6 @@ export const ENQUIRY_COUNTRIES = new Map<string, EnquiryCountry>([
   ["Indonesia", { iso: "ID", callingCode: "+62", example: "812 345 678" }],
   ["Other", { example: "+31 6 12345678" }],
 ]);
-
-/** The API's answer when the number cannot be a phone number as typed. */
-export const BAD_WHATSAPP_NUMBER = "whatsapp_number";
 
 /** Arabic and Urdu keyboards type ٠١٢ and ۰۱۲. */
 export function westernDigits(text: string): string {

@@ -240,6 +240,14 @@ function Report({ report }: { report: GrowthReport }) {
               rows={visits.searchPages.map((p) => [p.page, p.visits, p.stayed])}
             />
           </Panel>
+          {visits.topPages && (
+            <Panel title="Pages most people opened" hint="In 28 days, wherever they came from. Admin, teacher and student pages are not counted.">
+              <Numbers
+                columns={["Page", "People", "Views"]}
+                rows={visits.topPages.map((p) => [p.page, p.people, p.views])}
+              />
+            </Panel>
+          )}
         </div>
       )}
 

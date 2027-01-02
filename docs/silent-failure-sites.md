@@ -396,3 +396,6 @@ swallowed database errors, are gone: lessons no longer carry a country link.
 |---|---|---|---|
 | Sitemap refresh | `revalidate = 3600` in the code, a valid file, status 200 | Vercel served the build's copy as a static file and never made a new one, so an approved article was missing until the next deploy | Made on every request (`dynamic = "force-dynamic"`) |
 | `ANTHROPIC_API_KEY` in `/api/health` | "set" | Anthropic rejected the key (401); health only looks whether the variable exists | Owner replaced the key; the cron's own alert is what reports it |
+| Student payments page | Subscribe, Upgrade, Choose plan and Apply code were ordinary buttons | None had any code behind it | The plans open WhatsApp; the code box is gone, the discount goes by the parent's number |
+| Cancel subscription, Confirm | The question closed, as after a success | Nothing was sent; the family would have gone on paying | Asks `/api/payments/cancel` and says "NOT cancelled" when that fails |
+| Student who never chose a course | A working dashboard, empty | No row in `users`, so no admin page showed them | The student pages send them to choose a course |

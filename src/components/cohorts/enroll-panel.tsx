@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { LocalDateTime } from "./local-time";
@@ -31,6 +31,7 @@ export function EnrollPanel(props: EnrollPanelProps) {
   const t = useTranslations("cohorts");
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const [busy, setBusy] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -137,7 +138,7 @@ export function EnrollPanel(props: EnrollPanelProps) {
 
       {!signedIn ? (
         <>
-          <Link href="/login">
+          <Link href={`/login?redirect=${encodeURIComponent(`/${locale}${pathname}`)}`}>
             <Button className="w-full" size="lg">
               {full ? t("loginToJoinWaitlist") : t("loginToEnroll")}
             </Button>

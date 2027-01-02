@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Clock, Megaphone, Users, RefreshCw } from "lucide-react";
+import { CalendarClock, CheckCircle2, Clock, Megaphone, Users, RefreshCw } from "lucide-react";
 import { sourceLabel, type Attribution } from "@/lib/attribution";
+import { googleCalendarLink, readTrialTime, trialTimeForAcademy } from "@/lib/enquiries/trial-time";
 
 interface Request {
   id: string;
@@ -98,7 +99,9 @@ export default function EnrollmentRequestsClient() {
       )}
 
       <div className="space-y-3">
-        {requests.map((req) => (
+        {requests.map((req) => {
+          const { message, trial } = readTrialTime(req.message);
+          return (
           <div
             key={req.id}
             className="border rounded-xl p-5 bg-card hover:shadow-sm transition-shadow"
@@ -128,8 +131,27 @@ export default function EnrollmentRequestsClient() {
                   {" · "}
                   <span className="text-muted-foreground">{req.plan === "plan1" ? "Human Teacher + AI" : "AI Only"}</span>
                 </div>
-                {req.message && (
-                  <p className="text-xs text-muted-foreground italic mt-1">&ldquo;{req.message}&rdquo;</p>
+                {trial && (
+                  <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium text-foreground">
+                    <CalendarClock className="h-4 w-4 text-accent" aria-hidden />
+                    Free trial: {trialTimeForAcademy(trial)}
+                    <a
+                      href={googleCalendarLink({
+                        title: `Free trial: ${req.name}, ${req.course}`,
+                        details: `${req.country}, WhatsApp ${req.whatsapp_international ?? req.whatsapp}`,
+                        at: trial.at,
+                        guest: req.email,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline"
+                    >
+                      Put it in Google Calendar
+                    </a>
+                  </p>
+                )}
+                {message && (
+                  <p className="text-xs text-muted-foreground italic mt-1">&ldquo;{message}&rdquo;</p>
                 )}
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Megaphone className="w-3 h-3" />
@@ -152,7 +174,8 @@ export default function EnrollmentRequestsClient() {
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {pending.length > 0 && contacted.length > 0 && (

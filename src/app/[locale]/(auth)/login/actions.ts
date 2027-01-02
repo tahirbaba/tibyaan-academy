@@ -8,6 +8,8 @@ import { SITE_URL } from "@/lib/site-config";
 import { getDashboardPath } from "@/lib/auth/get-dashboard-path";
 import { getUserById } from "@/lib/db/queries";
 import { captchaTokenFrom } from "@/lib/auth/captcha-token";
+import { sendFailureAlert } from "@/lib/alerts";
+import { saveParentNumber } from "@/lib/enquiries/parent-number";
 
 /**
  * Record the "Remember me" choice BEFORE the session cookies are written, so
@@ -23,10 +25,14 @@ async function setRemember(remember: boolean) {
   }
 }
 
-/** Is `path` in the same part of the site as this dashboard (/en/admin/...)? */
-function isInside(path: string, dashboard: string): boolean {
+/** Is `path` in the same part of the site as this dashboard (/en/admin/...), or a group class? */
+function isInside(path: string, dashboard: string, locale: string): boolean {
   const area = dashboard.slice(0, dashboard.lastIndexOf("/") + 1);
-  return path.startsWith(area) && !path.includes("..") && !path.includes("\\");
+  return (
+    (path.startsWith(area) || path.startsWith(`/${locale}/group-classes/`)) &&
+    !path.includes("..") &&
+    !path.includes("\\")
+  );
 }
 
 export async function loginWithEmail(formData: FormData) {
@@ -76,16 +82,30 @@ export async function loginWithEmail(formData: FormData) {
     });
   }
 
+  // For accounts made before onboarding saved it. Not worth refusing a sign-in.
+  if (dbRole === "student") {
+    try {
+      await saveParentNumber(data.user);
+    } catch (error) {
+      await sendFailureAlert({
+        source: "login",
+        summary: "A student signed in, but the parent's WhatsApp number could not be copied to the profile.",
+        error,
+        context: { userId: data.user.id },
+      });
+    }
+  }
+
   const dashboardPath = await getDashboardPath(
     data.user.id,
     locale,
     dbRole || metadataRole
   );
   // A page they were sent here from, such as the link in an approval email. Only
-  // a page inside their own area: anything else in the address is ignored, so
+  // a page inside their own area, or the group class they were about to join: anything else in the address is ignored, so
   // the login link cannot be used to send people to another site.
   const next = formData.get("next");
-  redirect(typeof next === "string" && isInside(next, dashboardPath) ? next : dashboardPath);
+  redirect(typeof next === "string" && isInside(next, dashboardPath, locale) ? next : dashboardPath);
 }
 
 export async function loginWithGoogle(locale: string, remember = true) {

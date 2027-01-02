@@ -19,10 +19,15 @@
 | Naya draft aate hi | "Approval chahiye" email, seedha us cheez ka link | `src/lib/growth/review-mail.ts` |
 | Roz 03:20 | Yaad dehani, jab koi cheez 1, 3 ya 7 din se ruki ho | `/api/growth/reminder` |
 | Jumma 04:00 | Report: Google, enquiries, site ki jaanch, AI ka mashwara → email aur Admin → Growth | `/api/seo/weekly` |
-| Har enquiry par | Fori email, aur kahan se aaya | `src/lib/enquiries/notify.ts` |
+| Har enquiry par | Fori email: trial ka waqt (Pakistan aur family ka), Google Calendar ka link, aur kahan se aaya | `src/lib/enquiries/notify.ts` |
 | Har approval par | Bing ko khabar | `src/lib/seo/indexnow.ts` |
 
 ## Aap ka kaam: hafte mein ~20 minute
+
+**Enquiry ka jawab 24 ghante ke andar.** Free trial form par yeh wada likha hai:
+WhatsApp par waqt pakka karein, ya qareeb tareen khali waqt batayein. Email aur
+Admin → Enrollment Requests mein "Put it in Google Calendar" se waqt aap ke calendar mein
+aa jata hai.
 
 **Admin → Content Review.** Har mazmoon ke upar likha hota hai kaunsi ayat ya
 hadith check karni hai, aur English mein khulasa. Approve, ya note likh kar

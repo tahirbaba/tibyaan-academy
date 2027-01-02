@@ -3,14 +3,14 @@ import { getTranslations } from "next-intl/server";
 import { Check, MessageCircle } from "lucide-react";
 import { ApprovedReviews } from "@/components/shared/approved-reviews";
 import { Footer } from "@/components/shared/footer";
+import { FreeTrialForm } from "@/components/shared/free-trial-form";
 import { Link } from "@/i18n/navigation";
 import { feeSentence, type CourseKey } from "@/lib/pricing";
 import { getPricing } from "@/lib/pricing-server";
 import { absoluteUrl, openGraphBase } from "@/lib/site-config";
-import { FreeTrialForm } from "./free-trial-form";
 
 /**
- * Where every ad sends people: one promise, one form, no menu to wander into.
+ * Where every ad and every "free trial" button sends people: one promise, one form, no menu to wander into.
  *
  * ?course=hifz&country=uk makes the headline repeat the ad and fills in the
  * form. Kept out of Google's results, because the same words are already on the
@@ -109,12 +109,9 @@ export default async function FreeTrialPage({
           </div>
 
           <div className="premium-card p-6 hover:!translate-y-0 md:p-8">
-            <FreeTrialForm
-              title={t("formTitle")}
-              subtitle={t("formSubtitle")}
-              course={chosen?.name ?? ""}
-              country={country}
-            />
+            <h2 className="text-2xl font-bold text-primary">{t("formTitle")}</h2>
+            <p className="mt-1 mb-6 text-muted-foreground">{t("formSubtitle")}</p>
+            <FreeTrialForm course={chosen?.name ?? ""} country={country} />
           </div>
 
           <section className="lg:hidden">

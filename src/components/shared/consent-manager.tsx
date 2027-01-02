@@ -5,9 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { readConsent, saveConsent, subscribeConsent } from "@/lib/consent";
 import { loadPixels, trackPixelPage } from "@/lib/ad-pixels";
-
-/** Signed-in areas. Advertising tools never see what a student does. */
-const PRIVATE_PREFIXES = ["/student", "/teacher", "/admin"];
+import { isPrivatePath } from "@/lib/private-areas";
 
 interface Props {
   /** Is anything configured that needs an answer? */
@@ -24,7 +22,8 @@ export function ConsentManager({ needed, metaPixelId, tiktokPixelId }: Props) {
   const consent = useSyncExternalStore(subscribeConsent, readConsent, () => "denied" as const);
   const pixelsLoaded = useRef(false);
 
-  const isPrivate = PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  // Advertising tools never see what a student does.
+  const isPrivate = isPrivatePath(pathname);
 
   useEffect(() => {
     if (consent === "granted" && !isPrivate) {

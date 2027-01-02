@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { startTransition, useState, useRef } from "react";
 import { PasswordStrength } from "@/components/auth/password-strength";
 import { Captcha } from "@/components/auth/captcha";
 import { useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
+import { unstable_rethrow, useParams, useSearchParams } from "next/navigation";
 import { Camera } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,12 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { EmailNote, WhatsAppInput, WhatsAppNote } from "@/components/shared/contact-fields";
+import { chosenCourse, chosenPlan } from "@/lib/auth/signup-choice";
+import { selfServiceRole } from "@/lib/auth/signup-role";
+import type { ContactProblems } from "@/lib/enquiries/contact";
 import { signupWithEmail } from "./actions";
+import { flag, SIGNUP_COUNTRIES } from "./countries";
 import { loginWithGoogle } from "../login/actions";
 
 const languages = [
@@ -39,76 +44,72 @@ const languages = [
   { value: "id", label: "Bahasa Indonesia" },
 ];
 
-// Country phone codes with flags
-const COUNTRY_CODES = [
-  { code: "+92", flag: "🇵🇰", name: "Pakistan" },
-  { code: "+966", flag: "🇸🇦", name: "Saudi Arabia" },
-  { code: "+971", flag: "🇦🇪", name: "UAE" },
-  { code: "+1", flag: "🇺🇸", name: "USA" },
-  { code: "+44", flag: "🇬🇧", name: "UK" },
-  { code: "+91", flag: "🇮🇳", name: "India" },
-  { code: "+880", flag: "🇧🇩", name: "Bangladesh" },
-  { code: "+62", flag: "🇮🇩", name: "Indonesia" },
-  { code: "+60", flag: "🇲🇾", name: "Malaysia" },
-  { code: "+20", flag: "🇪🇬", name: "Egypt" },
-  { code: "+212", flag: "🇲🇦", name: "Morocco" },
-  { code: "+213", flag: "🇩🇿", name: "Algeria" },
-  { code: "+216", flag: "🇹🇳", name: "Tunisia" },
-  { code: "+90", flag: "🇹🇷", name: "Turkey" },
-  { code: "+98", flag: "🇮🇷", name: "Iran" },
-  { code: "+964", flag: "🇮🇶", name: "Iraq" },
-  { code: "+962", flag: "🇯🇴", name: "Jordan" },
-  { code: "+961", flag: "🇱🇧", name: "Lebanon" },
-  { code: "+965", flag: "🇰🇼", name: "Kuwait" },
-  { code: "+974", flag: "🇶🇦", name: "Qatar" },
-  { code: "+973", flag: "🇧🇭", name: "Bahrain" },
-  { code: "+968", flag: "🇴🇲", name: "Oman" },
-  { code: "+249", flag: "🇸🇩", name: "Sudan" },
-  { code: "+251", flag: "🇪🇹", name: "Ethiopia" },
-  { code: "+234", flag: "🇳🇬", name: "Nigeria" },
-  { code: "+254", flag: "🇰🇪", name: "Kenya" },
-  { code: "+27", flag: "🇿🇦", name: "South Africa" },
-  { code: "+33", flag: "🇫🇷", name: "France" },
-  { code: "+49", flag: "🇩🇪", name: "Germany" },
-  { code: "+61", flag: "🇦🇺", name: "Australia" },
-  { code: "+64", flag: "🇳🇿", name: "New Zealand" },
-  { code: "+81", flag: "🇯🇵", name: "Japan" },
-  { code: "+82", flag: "🇰🇷", name: "South Korea" },
-  { code: "+86", flag: "🇨🇳", name: "China" },
-];
+// 16px on phones: iOS zooms the page into any smaller input.
+const PHONE_FIELD =
+  "h-12 rounded-lg border bg-background px-3 text-base outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm";
 
 export default function SignupPage() {
   const t = useTranslations("auth");
   const tc = useTranslations("common");
+  const te = useTranslations("enrollmentForm");
+  const to = useTranslations("onboarding");
   const params = useParams();
   const locale = params.locale as string;
+  // What the button that led here said: /signup?course=hifz&plan=human_ai
+  const search = useSearchParams();
+  const course = chosenCourse(search.get("course"));
+  const plan = chosenPlan(search.get("plan"));
+  const role = selfServiceRole(search.get("role"));
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [password, setPassword] = useState("");
   // A captcha token is single-use: a failed attempt re-mounts the widget.
   const [captchaKey, setCaptchaKey] = useState(0);
-  const [selectedRole, setSelectedRole] = useState("student");
-  const [countryCode, setCountryCode] = useState("+92");
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [selectedRole, setSelectedRole] = useState<string>(role);
+  const [email, setEmailValue] = useState("");
+  const [country, setCountry] = useState(SIGNUP_COUNTRIES[0]);
+  const [whatsapp, setWhatsapp] = useState("");
+  const [problems, setProblems] = useState<ContactProblems>({});
+  const emailRef = useRef<HTMLInputElement>(null);
+  const whatsappRef = useRef<HTMLInputElement>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
-  async function handleSignup(formData: FormData) {
-    if (!termsAccepted) return;
+  function setEmail(value: string) {
+    setEmailValue(value);
+    setProblems({ ...problems, email: undefined });
+  }
+
+  // onSubmit, not action: React empties the form after an action, so somebody
+  // with one mistake in it had to type everything again.
+  function handleSignup(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!termsAccepted || loading) return;
+    const formData = new FormData(event.currentTarget);
+    formData.append("locale", locale);
     setLoading(true);
     setError(null);
-    formData.append("locale", locale);
-    // Combine country code + phone for student WhatsApp
-    if (selectedRole === "student" && phoneNumber) {
-      formData.set("parentWhatsapp", countryCode + phoneNumber);
-    }
-    const result = await signupWithEmail(formData);
-    if (result?.error) {
-      setError(result.error);
-      setCaptchaKey((k) => k + 1);
+    startTransition(async () => {
+      let result: Awaited<ReturnType<typeof signupWithEmail>>;
+      try {
+        result = await signupWithEmail(formData);
+      } catch (failure) {
+        // A redirect arrives as an error too, and that one is the good ending.
+        unstable_rethrow(failure);
+        console.error("[signup] could not be sent", failure);
+        result = { error: te("submitFailed") };
+      }
+      if (!result) return;
+      if ("problems" in result) {
+        setProblems(result.problems);
+        (result.problems.email ? emailRef : whatsappRef).current?.focus();
+      } else {
+        setError(result.error);
+        setCaptchaKey((k) => k + 1);
+      }
       setLoading(false);
-    }
+    });
   }
 
   async function handleGoogleLogin() {
@@ -132,7 +133,10 @@ export default function SignupPage() {
             {tc("appName")}
           </div>
           <CardTitle className="text-2xl">{t("signupTitle")}</CardTitle>
-          <CardDescription>{t("signupSubtitle")}</CardDescription>
+          <CardDescription>
+            {course && <span className="block font-semibold text-foreground">{to(course)}</span>}
+            {t("signupSubtitle")}
+          </CardDescription>
           <Badge
             variant="secondary"
             className="mx-auto bg-accent/10 text-accent border-accent/30"
@@ -179,7 +183,9 @@ export default function SignupPage() {
           </div>
 
           {/* Email Signup Form */}
-          <form action={handleSignup} className="space-y-4">
+          <form onSubmit={handleSignup} className="space-y-4">
+            <input type="hidden" name="course" value={course ?? ""} />
+            <input type="hidden" name="plan" value={plan ?? ""} />
             {/* Profile Photo */}
             <div className="flex flex-col items-center gap-2">
               <button
@@ -234,13 +240,20 @@ export default function SignupPage() {
             <div className="space-y-2">
               <Label htmlFor="email">{t("email")}</Label>
               <Input
+                ref={emailRef}
                 id="email"
                 name="email"
                 type="email"
                 placeholder={t("emailPlaceholder")}
                 required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={!!problems.email}
+                aria-describedby="email-note"
                 className="h-12"
               />
+              <EmailNote id="email-note" problem={problems.email} onUse={setEmail} />
             </div>
 
             {/* Password */}
@@ -286,7 +299,7 @@ export default function SignupPage() {
               <Label>{t("selectRole")}</Label>
               <Select
                 name="role"
-                defaultValue="student"
+                defaultValue={role}
                 onValueChange={(val) => setSelectedRole(val ?? "student")}
               >
                 <SelectTrigger className="h-12 w-full">
@@ -301,52 +314,45 @@ export default function SignupPage() {
               </Select>
             </div>
 
-            {/* Parent WhatsApp with country code — students only */}
-            {selectedRole === "student" && (
-              <div className="space-y-2">
-                <Label htmlFor="parentWhatsapp">{t("parentWhatsapp")}</Label>
-                <div className="flex gap-2">
-                  {/* Country code selector */}
-                  <select
-                    value={countryCode}
-                    onChange={(e) => setCountryCode(e.target.value)}
-                    className="h-12 rounded-lg border bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-primary/20 shrink-0 w-[140px]"
-                  >
-                    {COUNTRY_CODES.map((c) => (
-                      <option key={c.code + c.name} value={c.code}>
-                        {c.flag} {c.name} ({c.code})
-                      </option>
-                    ))}
-                  </select>
-                  {/* Phone number input */}
-                  <Input
-                    id="parentWhatsapp"
-                    type="tel"
-                    placeholder="300-1234567"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    className="h-12 flex-1"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Combined: {countryCode}{phoneNumber || "XXXXXXXXXX"}
-                </p>
-              </div>
-            )}
-
-            {/* Teacher WhatsApp — teachers enter their own number directly */}
-            {selectedRole === "teacher" && (
-              <div className="space-y-2">
-                <Label htmlFor="teacherWhatsapp">Your WhatsApp Number</Label>
-                <Input
-                  id="teacherWhatsapp"
-                  name="parentWhatsapp"
-                  type="tel"
-                  placeholder="+92-300-1234567"
-                  className="h-12"
+            {/* The parents' number for a student, their own for a teacher */}
+            <div className="space-y-2">
+              <Label htmlFor="whatsapp">
+                {selectedRole === "teacher" ? t("teacherWhatsapp") : t("parentWhatsapp")}
+              </Label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <select
+                  name="whatsappCountry"
+                  aria-label={te("country")}
+                  value={country.name}
+                  onChange={(e) => {
+                    setCountry(SIGNUP_COUNTRIES.find((c) => c.name === e.target.value) ?? SIGNUP_COUNTRIES[0]);
+                    setProblems({ ...problems, whatsapp: undefined });
+                  }}
+                  className={`${PHONE_FIELD} shrink-0 sm:w-[140px]`}
+                >
+                  {SIGNUP_COUNTRIES.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {flag(c.iso)} {c.name}
+                    </option>
+                  ))}
+                </select>
+                <WhatsAppInput
+                  ref={whatsappRef}
+                  id="whatsapp"
+                  name="whatsapp"
+                  country={country}
+                  value={whatsapp}
+                  onChange={(value) => {
+                    setWhatsapp(value);
+                    setProblems({ ...problems, whatsapp: undefined });
+                  }}
+                  aria-invalid={!!problems.whatsapp}
+                  aria-describedby="whatsapp-note"
+                  className={`${PHONE_FIELD} w-full`}
                 />
               </div>
-            )}
+              <WhatsAppNote id="whatsapp-note" country={country} invalid={!!problems.whatsapp} />
+            </div>
 
             {/* Terms Checkbox */}
             <div className="flex items-center gap-2">
@@ -378,7 +384,16 @@ export default function SignupPage() {
           </form>
         </CardContent>
 
-        <CardFooter className="justify-center">
+        <CardFooter className="flex-col justify-center gap-2 text-center">
+          <p className="text-sm text-muted-foreground">
+            {t("trialInstead")}{" "}
+            <Link
+              href={course ? `/free-trial?course=${course}` : "/free-trial"}
+              className="text-primary font-semibold hover:underline"
+            >
+              {t("trialInsteadLink")}
+            </Link>
+          </p>
           <p className="text-sm text-muted-foreground">
             {t("hasAccount")}{" "}
             <Link

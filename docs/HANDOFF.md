@@ -1,4 +1,4 @@
-# HANDOFF — read this first (last updated 30 Dec 2026 — growth system, phone number fix and Meta pixel LIVE (`c915919`); first report with Google's numbers due Fri 1 Jan 2027, see section 11)
+# HANDOFF — read this first (last updated 31 Dec 2026 — LIVE is `ed26817`: growth system, form checks, cleaner Analytics, Meta pixel per page; the signup number in the profile is ready on PR #11, not live; first report with Google's numbers due Fri 1 Jan 2027, see section 11)
 
 This file is the single source of truth for **where the work stands**. A new
 Claude Code session — on any account — should read it top to bottom before
@@ -15,10 +15,10 @@ The owner writes in Roman Urdu. Reply in Roman Urdu, short and plain.
 
 | Thing | State |
 |---|---|
-| `main` | PRs #7 (growth system) and #9 (Connect Google) merged 30 Dec 2026 on the owner's word. **Behind production by PR #10** until that is merged. |
-| **Production** (tibyaanacademy.com) | runs commit **`c915919`** (PR #10), deployed 30 Dec 2026 about 12:22 UTC on the owner's say-so: `tibyaan-academy-enqtc5fp3-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-2uv9bwrvg-hire-ai-1.vercel.app` (`1e42428`, old form, no pixel). |
+| `main` | PRs #7 (growth system), #9 (Connect Google) and #10 (WhatsApp numbers) merged 30 Dec 2026 on the owner's word. Same code as production. |
+| **Production** (tibyaanacademy.com) | runs commit **`7c8a441`** (PR #11 up to there), deployed 31 Dec 2026 about 04:55 UTC on the owner's word ("7c8a441 live karo"): `tibyaan-academy-3vnk72d1f-hire-ai-1.vercel.app`. To go back: `tibyaan-academy-nnymj6uiz-hire-ai-1.vercel.app` (`ed26817`). |
 | Branch `claude/adoring-allen-8m52d3` | everything below, PR **#6** (merged 27 Dec). Last preview: `tibyaan-academy-m6is0c6hf-hire-ai-1.vercel.app` (protected; tested 24 Dec, section 2a) |
-| Branch `claude/adoring-planck-qa38dk` | started again from `main` after PR #9. Holds PR **#10** (draft, open): the WhatsApp number fix (section 11), **live**. Commits after `c915919` are documents only. |
+| Branch `claude/adoring-planck-qa38dk` | PR **#11**, open, not merged. Live up to `7c8a441`. **Not live:** Afghanistan back in the country list. No migration, no new setting. |
 | Vercel | **no Git integration** — merging does NOT deploy. Deploys are done with the Vercel CLI (section 5). |
 | Supabase captcha (Turnstile) | ON in Supabase (owner did it). Widget "always" visible. |
 | Supabase SMTP | Resend, sender on tibyaanacademy.com. Reset mail works but lands in spam (DMARC missing — owner task). |
@@ -243,9 +243,8 @@ Preview `DATABASE_URL` is the **same database as production** — previews write
    has no backups**.
 7. ~~Decide on `course-pdfs`~~ — owner: free, keep public (27 Dec).
 8. ~~Test the preview, then say "production deploy karo"~~ — done, 29 Dec.
-9. ~~Google access for the weekly report~~ — connected 30 Dec. Free and still open:
-   import the site into Bing Webmaster Tools. The screenshot of 30 Dec shows the site chosen but
-   not yet imported. Before adverts: Google Ads linked to Analytics.
+9. ~~Google access for the weekly report~~ — connected 30 Dec. ~~Sitemap in Bing~~ — submitted
+   30 Dec. Before adverts: Google Ads linked to Analytics.
 
 ## 7. Known, deliberately not done yet
 
@@ -300,11 +299,9 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   Growth (`src/lib/seo/google-auth.ts`), which uses the Google project the login
   already has. It finds the Search Console entry and the Analytics property
   itself, and the two may belong to different Google accounts.
-- **Live and connected since 30 Dec.** The owner signed in with Google on Admin →
+- **Connected on 30 Dec, lost by 1 Jan (see below).** The owner signed in with Google on Admin →
   Growth; the page shows the Search Console domain entry and the Analytics
-  property, one account for both, no problems. **Reading the numbers is not proven
-  yet:** the first report that uses them is made on Friday 1 January 2027, after
-  04:00 UTC, and the Saturday review reads it, failures included. A new client
+  property, one account for both, no problems. A new client
   secret in Google means connecting again.
   Steps: `docs/growth/access-guide.md`.
 - **WhatsApp numbers of enquiries: live since 30 Dec.** The form saved whatever
@@ -312,16 +309,105 @@ them by email or WhatsApp whenever an approval is needed, and prefer free ways.
   country comes first, its code stands in front of the number, and
   `src/lib/enquiries/phone.ts` (server only) saves the full number or asks again. The
   admin list reads old enquiries the same way; the database is not changed.
-  **Still open, not asked for:** the signup page puts "+92" in front of whatever is
-  typed, so "0304…" becomes "+920304…", and teachers type freely. It matters once
-  parent reports go out by WhatsApp.
+  Signup has the same check since the deploy of `ed26817`.
 - **Pixels.** Meta's is on since 30 Dec. Checked on the live site: nothing before
-  consent, the right number after it. Not seen yet: an event arriving in Meta's
-  Events Manager. TikTok's waits for its id (`docs/growth/access-guide.md`,
+  consent, the right number after it. Meta's Events Manager shows one PageView from
+  30 Dec, so the connection works. Later tests of the owner did not show up. Run with
+  Meta's real script on the live site (its reports caught, not sent): one event each
+  time a page is loaded after "Accept", none after "No, thank you", none when a page is
+  opened by a click. The last one was our mistake, live since `ed26817`: run again on the live
+  site, a click now reports its page too. A test also
+  shows nothing with an ad blocker, or after an earlier "No, thank you": footer →
+  Cookie settings. The dataset had a red triangle on 31 Dec: its Diagnostics tab is
+  still to be read. TikTok's waits for its id (`docs/growth/access-guide.md`,
   section 4). Automatic Advanced Matching has to
   stay off in both, because the privacy page says no email or phone number is sent.
   TikTok's policy does not allow paid ads with religious content, so its pixel is of
   no use until TikTok says yes in writing.
+- **Bing:** site imported and sitemap submitted 30 Dec, status "Processing", no errors
+  (owner's screenshots). Nothing more to do there.
+- **Google Analytics, 3 to 30 Dec** (Google's own email to the owner): 138 active
+  users, 90 the month before; 26 seconds average. Small numbers, so percentages mean
+  little. Our own work in the admin, teacher and student pages is in them; since
+  30 Dec 21:56 UTC it is no longer counted. **Offered, not asked for:** login and signup have no title of their
+  own ("… | Tibyaan Academy" twice).
+- **Live since 30 Dec, 21:56 UTC (`ed26817`), checked on the live site:**
+  - Signup and the enquiry form refuse an email whose domain takes no mail and a number
+    that cannot be a mobile in the chosen country, and say so under the field
+    (`src/lib/enquiries/contact.ts`). The mail lookup works on Vercel. It cannot tell
+    whether a mailbox or a WhatsApp account exists.
+  - The box at the end of the homepage asked for name and email and **sent them nowhere**.
+    It is now a button to signup.
+  - Analytics no longer counts `/student`, `/teacher`, `/admin` (`src/lib/private-areas.ts`);
+    the weekly report lists the pages most people opened. The figures drop from that day:
+    that is our own work leaving them, not visitors.
+  - Not tested live: a real signup and a real enquiry.
+- **The first build of `ed26817` failed, the second one worked.** All errors were about the
+  font Playfair Display ("next/font/google queries have exactly one entry"); the font code
+  had not changed. The build fetches fonts from Google, so it can happen on any deploy: the
+  old version stays live, try once more. Serving the fonts from the repository
+  (`next/font/local`) would end it. Offered to nobody yet, not urgent.
+- **Waiting for the next deploy:** Afghanistan in the country list of signup and onboarding.
+  The old onboarding list had it; it was lost when both pages took one list, so since
+  `7c8a441` those families have to choose "Other".
+- **Live since 31 Dec (`7c8a441`).** Tested on a local copy, looked at live by reading only.
+  Not tried live: a real trial request with a time (email, admin list, calendar), a real
+  signup through to the course, the payments page.
+  - **Which button goes where** (owner's word, 31 Dec). Free trial with a teacher:
+    `/free-trial`, the short form, no account, with `?course=` or `?country=` when the
+    page knows it. Enroll or Select plan: `/signup?course=…&plan=human_ai`. AI-only
+    cards: `/signup?plan=pure_ai`, with a label that says AI. Join as teacher:
+    `/signup?role=teacher`. Keep to this when adding a button. The course, plan and
+    country travel in the account's metadata (`src/lib/auth/signup-choice.ts`) and are
+    filled in already on the onboarding page.
+  - **The family chooses the time of the free trial** (`trial-time-picker.tsx`,
+    `src/lib/enquiries/trial-time.ts`): eight days, half hours, in their own time zone,
+    from 24 hours ahead. It is a request, confirmed by a person on WhatsApp within
+    24 hours; nothing checks whether a teacher is free. Stored as the last line of the
+    enquiry's `message` (no migration): read it with `readTrialTime()`. Google Calendar
+    is a link that opens a filled-in event, for the family and for the academy, so there
+    is no Google sign-in or key. Its format is documented by the community, not by
+    Google. Not tried: saving the event in a real Google account.
+  - **Payments page of the student:** subscribe, upgrade, choose plan and the family
+    code did nothing, and confirming a cancellation cancelled nothing. The plan buttons
+    now open WhatsApp and cancelling asks Stripe. **Still missing:** no page sends a
+    student to `/api/payments/checkout`, so one-to-one plans need a pay button when
+    online payment is switched on (group classes have theirs).
+  - **A student who left before choosing a course** is sent back to choose one
+    (`student/layout.tsx`). They used to land on an empty dashboard with no row in
+    `users`, so no admin page showed them.
+  - Signing in from a group class returns to that class.
+  - The teacher's lessons page lost its "mark complete" button: nothing in the code
+    creates a lesson, so that page is always empty. Not decided what to do with it.
+  - Signup says so when the connection drops, and keeps what was typed.
+  - The WhatsApp number given at signup is saved in the student's profile (owner's word,
+    31 Dec; `src/lib/enquiries/parent-number.ts`): new students when they choose a course,
+    older accounts at their next sign-in with a password. The admin list shows it, and the
+    family discount starts to work. Parent reports stay off (`PARENT_REPORTS_ENABLED`).
+    Accounts made with Google give no number, and a teacher's number is still not saved
+    anywhere: `teacher_profiles` has no column for it, so that needs a migration.
+- **Family discount: only a sibling who pays counts** (owner's word, 1 Jan 2027;
+  `familyChildIndex` in `src/app/api/payments/checkout/route.ts`; waits for the next
+  deploy). Free trials, paused, cancelled and failed Stripe payments do not count. The
+  order is who started paying first, not who signed up first, so an elder child who
+  starts second still gets it. Fourteen family cases checked on a local database.
+  **Limit:** for a family that pays outside Stripe, "pays" means that an admin confirmed
+  the schedule (the enrollment becomes `active`); the site has no record of the money.
+- **Google's access ended by 1 Jan 2027, two days after connecting.** The first Friday
+  report could read neither Search Console nor Analytics: `invalid_grant`, "Token has
+  been expired or revoked". So the numbers have never been read yet. The cause is not
+  known. The 7 days of an app in "Testing" do not fit; what fits is access removed in the
+  Google account, or given for a limited time. The owner has to press "Connect again" on
+  Admin → Growth and look at two settings (`docs/growth/access-guide.md`, section 1).
+  The page keeps saying "set up" after access ends; only the report of Friday tells.
+  Offered: a daily check with an email.
+- **Articles on 2 Jan:** 3 of 58 live (Ramadan in English, Urdu and Arabic, 3 of 11), none
+  written by the site's own writer. The run of 1 Jan worked by itself, and the owner
+  approved its article and its lesson the same day.
+- **TikTok account "from the USA":** advised against. TikTok sets the region from the
+  SIM and IP at sign-up and calls hiding the real location deceptive. Ways that are
+  fine: an ordinary account with English videos, or one run by a person who lives
+  there. See `docs/growth/access-guide.md`, section 4.
 - **References.** The owner allowed `quran.com`, `api.quran.com` and `sunnah.com`
   in `tibyaan-growth` on 30 Dec. Every ayah is now read from api.quran.com.
   sunnah.com turns automatic visitors away (its own bot check, 403), so a hadith is

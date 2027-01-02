@@ -465,6 +465,9 @@ All three rules in Phase 10.4 are currently unmet.
 
 ## 15. Is Parent WhatsApp captured anywhere?
 
+*Fixed on 31 Dec 2026 (PR #11): `src/lib/enquiries/parent-number.ts` saves it. What follows
+is how it was.*
+
 **It is collected at signup and then thrown away. Nothing ever writes it to the database.**
 
 - The signup form passes `parentWhatsapp` into `supabase.auth.signUp({ options: { data: … } })`

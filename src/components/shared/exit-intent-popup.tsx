@@ -14,8 +14,8 @@ import { useUser } from "@/hooks/use-user";
 const SEEN_KEY = "trial_popup_seen_at";
 const ONCE_PER_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** Signed-in areas. The trial offer is for visitors, not for students. */
-const PRIVATE_PREFIXES = ["/student", "/teacher", "/admin", "/login", "/signup", "/onboarding"];
+/** Not for students, and not for somebody who is already filling in a form. */
+const PRIVATE_PREFIXES = ["/student", "/teacher", "/admin", "/login", "/signup", "/onboarding", "/free-trial"];
 
 function seenWithinTheWeek(): boolean {
   try {
@@ -135,7 +135,7 @@ export function ExitIntentPopup() {
         <p className="mt-3 text-muted-foreground">{t.subheading}</p>
 
         <Link
-          href="/signup"
+          href="/free-trial"
           onClick={dismiss}
           className="mt-6 inline-flex items-center justify-center w-full bg-[#1B4332] hover:bg-[#1B4332]/90 text-white font-bold px-8 py-3 rounded-xl transition-colors"
         >

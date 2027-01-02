@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Link } from "@/i18n/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
 export function CtaSection() {
@@ -27,27 +28,15 @@ export function CtaSection() {
             </p>
           </div>
 
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="relative z-10 flex flex-col sm:flex-row gap-3 w-full md:w-auto"
+          <Link
+            href="/free-trial"
+            className={cn(
+              buttonVariants(),
+              "relative z-10 h-12 whitespace-nowrap rounded-full bg-[#C9A84C] px-8 font-semibold text-[#0F2922] shadow-lg hover:bg-[#D4BD6E]",
+            )}
           >
-            <Input
-              type="text"
-              placeholder={t("namePlaceholder")}
-              className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-accent min-w-0 sm:w-44 rounded-full"
-            />
-            <Input
-              type="email"
-              placeholder={t("emailPlaceholder")}
-              className="h-12 bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:border-accent min-w-0 sm:w-52 rounded-full"
-            />
-            <Button
-              type="submit"
-              className="h-12 whitespace-nowrap rounded-full bg-[#C9A84C] px-8 font-semibold text-[#0F2922] shadow-lg hover:bg-[#D4BD6E]"
-            >
-              {t("button")}
-            </Button>
-          </form>
+            {t("button")}
+          </Link>
         </motion.div>
       </div>
     </section>

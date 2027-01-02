@@ -170,7 +170,7 @@ export function Navbar() {
                 {t("login")}
               </Button>
             </Link>
-            <Link href="/signup">
+            <Link href="/free-trial">
               <Button
                 size="sm"
                 className="bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
@@ -244,7 +244,7 @@ export function Navbar() {
                   {t("login")}
                 </Button>
               </Link>
-              <Link href="/signup" className="flex-1" onClick={() => setMobileOpen(false)}>
+              <Link href="/free-trial" className="flex-1" onClick={() => setMobileOpen(false)}>
                 <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
                   {t("startFreeTrial")}
                 </Button>

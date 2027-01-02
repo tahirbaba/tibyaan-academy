@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
  * local time on hydration. useSyncExternalStore gives a mismatch-free
  * "am I in the browser" flag without a setState-in-effect.
  */
-function useIsClient(): boolean {
+export function useIsClient(): boolean {
   return useSyncExternalStore(
     () => () => {},
     () => true,
@@ -20,7 +20,7 @@ function useIsClient(): boolean {
 }
 
 /** Latin digits for every locale, so "19:00" reads the same next to "$30". */
-function intlLocale(locale: string): string {
+export function intlLocale(locale: string): string {
   if (locale === "ar") return "ar-u-nu-latn";
   if (locale === "ur") return "ur-PK-u-nu-latn";
   return locale;

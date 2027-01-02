@@ -205,7 +205,7 @@ export default function CourseDetailClient({
                 {guide.duration}
               </Badge>
               <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                <Link href="/signup">
+                <Link href={`/signup?course=${k}`}>
                   <Button
                     size="lg"
                     className="h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"
@@ -549,7 +549,7 @@ export default function CourseDetailClient({
                       <span>{tp("certificates")}</span>
                     </li>
                   </ul>
-                  <Link href="/signup" className="block mt-6">
+                  <Link href={`/signup?course=${k}&plan=human_ai`} className="block mt-6">
                     <Button className="w-full bg-primary hover:bg-primary/90">
                       {t("enrollNow")}
                     </Button>
@@ -594,12 +594,12 @@ export default function CourseDetailClient({
                       <span>{tp("kidsActivities")}</span>
                     </li>
                   </ul>
-                  <Link href="/signup" className="block mt-6">
+                  <Link href={`/signup?course=${k}&plan=pure_ai`} className="block mt-6">
                     <Button
                       variant="outline"
                       className="w-full border-accent text-foreground hover:bg-accent hover:text-accent-foreground"
                     >
-                      {t("startTrial")}
+                      {tpr("tryAiUstaz")}
                     </Button>
                   </Link>
                 </div>
@@ -711,7 +711,7 @@ export default function CourseDetailClient({
               transition={{ duration: 0.5, delay: 0.2 }}
               className="mt-8 flex flex-col sm:flex-row gap-4 justify-center"
             >
-              <Link href="/signup">
+              <Link href={`/signup?course=${k}`}>
                 <Button
                   size="lg"
                   className="h-12 px-8 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold shadow-lg"
