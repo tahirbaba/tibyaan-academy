@@ -1085,7 +1085,7 @@
     "invoice": "Facture",
     "download": "Télécharger",
     "familyDiscount": "Réduction Familiale",
-    "familyInfo": "Nous reconnaissons les frères et sœurs grâce au numéro WhatsApp des parents. Donnez le même numéro à l'inscription de chaque enfant.",
+    "familyInfo": "Nous reconnaissons les frères et sœurs grâce au numéro WhatsApp des parents. Donnez le même numéro à l'inscription de chaque enfant. Seuls comptent les enfants dont les cours sont déjà payés, pas ceux en essai gratuit.",
     "family2nd": "2e enfant : {percent} % de réduction",
     "family3rd": "À partir du 3e enfant : {percent} % de réduction",
     "yourCode": "Votre Code Famille",

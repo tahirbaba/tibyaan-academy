@@ -1085,7 +1085,7 @@
     "invoice": "Faktur",
     "download": "Unduh",
     "familyDiscount": "Diskon Keluarga",
-    "familyInfo": "Kami mengenali saudara kandung dari nomor WhatsApp orang tua. Gunakan nomor yang sama saat mendaftarkan setiap anak.",
+    "familyInfo": "Kami mengenali saudara kandung dari nomor WhatsApp orang tua. Gunakan nomor yang sama saat mendaftarkan setiap anak. Yang dihitung hanya anak yang sudah membayar biaya, bukan yang masih uji coba gratis.",
     "family2nd": "Anak ke-2: diskon {percent}%",
     "family3rd": "Anak ke-3 dan seterusnya: diskon {percent}%",
     "yourCode": "Kode Keluarga Anda",

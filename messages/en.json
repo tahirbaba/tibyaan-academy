@@ -1076,7 +1076,7 @@
     "invoice": "Invoice",
     "download": "Download",
     "familyDiscount": "Family Discount",
-    "familyInfo": "We recognise brothers and sisters by the parent's WhatsApp number. Give the same number when each child signs up.",
+    "familyInfo": "We recognise brothers and sisters by the parent's WhatsApp number. Give the same number when each child signs up. Only children who already pay a fee are counted, not those on a free trial.",
     "family2nd": "2nd child: {percent}% off",
     "family3rd": "3rd child onward: {percent}% off",
     "yourCode": "Your Family Code",

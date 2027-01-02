@@ -14,32 +14,45 @@ import {
 } from "@/lib/pricing";
 
 /**
- * Which child of the family this student is (1 = first).
+ * Which fee-paying child of the family this student is (1 = first).
  *
  * There is no family table. Siblings are recognised by the parent WhatsApp
- * number on their student profile: a student is the Nth child when N-1 OTHER
- * students with the same parent number already hold an active or trial
- * enrollment and enrolled earlier. No parent number -> first child, no
- * discount. The number is self-declared at onboarding, so this is a
- * convenience rule, not a verified one — see the PR's "Found issues".
+ * number on their student profile. Only a sibling who pays counts, and only one
+ * who started paying before this student: a free trial never ends by itself, so
+ * counting trials gave the discount for an account nobody ever pays for, and
+ * going by sign-up date would refuse it to an elder child who starts paying
+ * second.
+ *
+ * "Pays" is an `active` enrollment: set by Stripe after checkout, or by an admin
+ * confirming the schedule of a family that pays another way. One whose Stripe
+ * payment failed or was cancelled does not count.
+ *
+ * No parent number -> first child, no discount. The number is self-declared at
+ * signup, so this is a convenience rule, not a verified one.
  */
 async function familyChildIndex(studentId: string): Promise<number> {
   const db = getDb();
   const result = await db.execute(sql`
-    SELECT count(DISTINCT other.user_id)::int AS earlier_siblings
-    FROM student_profiles me
-    JOIN student_profiles other
-      ON other.parent_whatsapp = me.parent_whatsapp
-     AND other.user_id <> me.user_id
-     AND other.created_at < me.created_at
-    WHERE me.user_id = ${studentId}
-      AND me.parent_whatsapp IS NOT NULL
-      AND btrim(me.parent_whatsapp) <> ''
-      AND EXISTS (
-        SELECT 1 FROM enrollments e
-        WHERE e.student_id = other.user_id
-          AND e.status IN ('active', 'trial')
-      )
+    WITH paying AS (
+      SELECT p.user_id,
+             min(coalesce(e.subscription_start_date, e.created_at)) AS since
+      FROM student_profiles me
+      JOIN student_profiles p ON p.parent_whatsapp = me.parent_whatsapp
+      JOIN enrollments e ON e.student_id = p.user_id AND e.status = 'active'
+      WHERE me.user_id = ${studentId}
+        AND btrim(me.parent_whatsapp) <> ''
+        AND NOT EXISTS (
+          SELECT 1 FROM subscriptions s
+          WHERE s.stripe_subscription_id = e.stripe_subscription_id
+            AND s.status <> 'active'
+        )
+      GROUP BY p.user_id
+    )
+    SELECT count(*)::int AS earlier_siblings
+    FROM paying other
+    LEFT JOIN paying mine ON mine.user_id = ${studentId}
+    WHERE other.user_id <> ${studentId}
+      AND (mine.since IS NULL OR other.since < mine.since)
   `);
   const earlier = Number(
     (result.rows[0] as { earlier_siblings?: number } | undefined)
